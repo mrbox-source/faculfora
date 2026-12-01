@@ -43,9 +43,9 @@ def http_get(url: str, timeout: int = 120) -> bytes:
     raise RuntimeError(f"Falha ao baixar {url}: {last}")
 
 
-def _valid(p: Path) -> bool:
+def _valid(p: Path, suffix: str | None = None) -> bool:
     """Arquivos .zip/.xlsx precisam começar com a assinatura ZIP (evita salvar páginas de erro HTML)."""
-    if p.suffix.lower() in (".zip", ".xlsx"):
+    if (suffix or p.suffix).lower() in (".zip", ".xlsx"):
         with open(p, "rb") as f:
             return f.read(2) == b"PK"
     return p.stat().st_size > 0
@@ -67,7 +67,7 @@ def download(url: str, dest: Path, timeout: int = 900) -> Path:
             if not chunk:
                 break
             f.write(chunk)
-    if not _valid(tmp):
+    if not _valid(tmp, dest.suffix):
         tmp.unlink()
         raise RuntimeError(f"Conteúdo inválido (não é ZIP/XLSX) em {url}")
     tmp.rename(dest)
