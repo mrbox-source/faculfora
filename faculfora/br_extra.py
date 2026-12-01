@@ -267,6 +267,19 @@ def load_enem(zpath: Path | None) -> dict:
         return {"municipios": [], "ufs": [], "ano": None}
     ano = int(re.findall(r"(\d{4})", Path(zpath).name)[0])
     notas = ["NU_NOTA_CN", "NU_NOTA_CH", "NU_NOTA_LC", "NU_NOTA_MT", "NU_NOTA_REDACAO"]
+    import subprocess  # noqa: PLC0415
+
+    def _open(z, member):
+        """Os zips do ENEM usam Deflate64, que o zipfile do Python não lê: usa o `unzip` do sistema."""
+        try:
+            info = z.getinfo(member)
+            if info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                return z.open(member)
+        except KeyError:
+            pass
+        proc = subprocess.Popen(["unzip", "-p", str(zpath), member], stdout=subprocess.PIPE)
+        return proc.stdout
+
     with zipfile.ZipFile(zpath) as z:
         csvs = [n for n in z.namelist() if n.lower().endswith(".csv")]
         name = next((n for n in csvs if "RESULTADO" in n.upper()), None) or next(
@@ -274,8 +287,9 @@ def load_enem(zpath: Path | None) -> dict:
         if not name:
             log.error("ENEM: CSV não encontrado em %s", csvs[:10])
             return {"municipios": [], "ufs": [], "ano": None}
-        with z.open(name) as f:
-            head = f.readline().decode("latin-1")
+        f = _open(z, name)
+        head = f.readline().decode("latin-1")
+        f.close()
         sep = ";" if head.count(";") > head.count(",") else ","
         cols = [c.strip().strip('"') for c in head.strip().split(sep)]
         need = ["CO_MUNICIPIO_ESC", "NO_MUNICIPIO_ESC", "SG_UF_ESC", "TP_DEPENDENCIA_ADM_ESC"] + notas
@@ -284,7 +298,8 @@ def load_enem(zpath: Path | None) -> dict:
             log.error("ENEM: colunas da escola ausentes (%s)", cols[:40])
             return {"municipios": [], "ufs": [], "ano": None}
         acc = {}
-        with z.open(name) as f:
+        f = _open(z, name)
+        if True:
             for ch in pd.read_csv(io.TextIOWrapper(f, encoding="latin-1"), sep=sep, usecols=use, chunksize=400_000,
                                   dtype={"CO_MUNICIPIO_ESC": str}):
                 ch = ch.dropna(subset=["CO_MUNICIPIO_ESC"] + [c for c in notas if c in ch.columns])

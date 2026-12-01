@@ -33,8 +33,20 @@ def _latest(urls: list[str]) -> list[str]:
 SISU_DOCS = "https://www.gov.br/mec/pt-br/sisu/documentos"
 
 
+SISU_REL = "https://www.gov.br/mec/pt-br/assuntos/es/sisu/relatorios/"
+
+
 def sisu(raw: Path) -> dict:
-    links = find_links(SISU_DOCS, r"\.xlsx")
+    try:
+        links = find_links(SISU_DOCS, r"\.xlsx")
+    except Exception as e:  # noqa: BLE001
+        log.warning("Página de documentos do Sisu: %s", e)
+        links = []
+    log.info("Sisu: %d planilhas encontradas na página do MEC", len(links))
+    y0 = dt.date.today().year
+    for y in range(y0, y0 - 3, -1):  # padrões conhecidos dos nomes de arquivo
+        links += [f"{SISU_REL}portal-sisu-sisu-{y}-inscricoes-e-notas-de-corte.xlsx",
+                  f"{SISU_REL}portal-sisu-{y}-vagas-ofertadas.xlsx"]
     out = {}
     for kind, pat in (("notas", r"inscricoes-e-notas-de-corte"), ("vagas", r"vagas-ofertadas\.xlsx")):
         for url in _latest([l for l in links if re.search(pat, l) and "semestre" not in l]):
