@@ -3,6 +3,7 @@
 {% set nome = (i.sigla ~ " – " if i.sigla else "") ~ i.nome %}
 {% block title %}{{ nome }}: nota no MEC (IGC/CPC), cursos, Sisu e mensalidades{% endblock %}
 {% block desc %}{{ i.nome }} ({{ i.municipio }}{{ "/" if i.municipio }}{{ i.uf }}): {% if i.igc %}IGC {{ i.igc.faixa|num }} no MEC, {% endif %}{{ i.matriculas|num }} alunos, cursos com nota Enade/CPC{% if i.sisu %}, notas de corte do Sisu{% endif %}{% if i.prouni %} e bolsas ProUni{% endif %}.{% endblock %}
+{% block head %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":{{ i.nome|tojson }}{% if i.sigla %},"alternateName":{{ i.sigla|tojson }}{% endif %},"address":{"@type":"PostalAddress"{% if i.municipio %},"addressLocality":{{ i.municipio|tojson }}{% endif %},"addressRegion":{{ i.uf|tojson }},"addressCountry":"BR"}}</script>{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Instituições", "/brasil/instituicoes/"), (i.sigla or i.nome, None)]) }}{% endblock %}
 {% block body %}
 <article>

@@ -3,6 +3,7 @@
 {% set total4 = (u.cost * 4) if u.cost else ((u.tuition * 4) if u.tuition else None) %}
 {% block title %}{{ u.nome }}: custo em reais, admissão e salários{% endblock %}
 {% block desc %}{{ u.nome }} ({{ u.cidade }}, {{ u.estado }}): mensalidade de {{ u.tuition|usd }} ({{ u.tuition|brl }}) por ano, taxa de aceitação {{ u.adm|pct(1) }}, salário mediano de {{ u.earn10|usd }} e cursos com dados de retorno.{% endblock %}
+{% block head %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollegeOrUniversity","name":{{ u.nome|tojson }},{% if u.url %}"sameAs":{{ u.url|tojson }},{% endif %}"address":{"@type":"PostalAddress","addressLocality":{{ u.cidade|tojson }},"addressRegion":{{ u.uf|tojson }},"addressCountry":"US"}}</script>{% endblock %}
 {% block crumbs %}{{ m.crumbs([("EUA", "/eua/"), (u.estado, None), (u.nome, None)]) }}{% endblock %}
 {% block body %}
 <article>

@@ -9,7 +9,9 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
+import hashlib
 import math
+import re
 
 from jinja2 import Environment, FileSystemLoader, Undefined, select_autoescape
 
@@ -40,11 +42,27 @@ def fmt_data(iso):
     return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
+_RE_SCRIPT = re.compile(r"<(script|style)[^>]*>.*?</\1>", re.S | re.I)
+_RE_TAG = re.compile(r"<[^>]+>")
+_RE_VOLATIL = re.compile(r"\d|" + "|".join(MESES), re.I)
+
+
+def fingerprint(html: str) -> str:
+    """Impressão digital do conteúdo, ignorando números e datas (câmbio diário),
+    para que o lastmod do sitemap só mude quando o texto da página muda de fato."""
+    t = _RE_SCRIPT.sub(" ", html)
+    t = _RE_TAG.sub(" ", t)
+    t = _RE_VOLATIL.sub("", t)
+    t = " ".join(t.split())
+    return hashlib.sha1(t.encode("utf-8")).hexdigest()[:16]
+
+
 class Site:
     def __init__(self, out: Path, ctx: dict):
         self.out = out
         self.ctx = ctx
         self.urls: list[tuple[str, float]] = []
+        self.fp: dict[str, str] = {}
         self.env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                                autoescape=select_autoescape(["html", "xml"]),
                                trim_blocks=True, lstrip_blocks=True)
@@ -77,6 +95,7 @@ class Site:
         path = self.out / url.strip("/") / "index.html" if url.endswith("/") else self.out / url.lstrip("/")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html, encoding="utf-8")
+        self.fp[url] = fingerprint(html)
         if sitemap:
             self.urls.append((url, prio))
 
@@ -93,6 +112,8 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
         "adsense_client": os.environ.get("ADSENSE_CLIENT", "").strip(),
         "adsense_slot": os.environ.get("ADSENSE_SLOT", "").strip(),
         "ga_id": os.environ.get("GA_ID", "").strip(),
+        "google_verif": os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip(),
+        "bing_verif": os.environ.get("BING_SITE_VERIFICATION", "").strip(),
         "contato_email": os.environ.get("CONTATO_EMAIL", "contato@faculfora.com.br"),
         "ano_inep": br.get("ano"), "eu_revisado": europe.REVISADO,
     }
@@ -183,8 +204,11 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
            + [{"t": u["nome"], "u": f"/universidade/{u['slug']}/", "k": u["uf"]} for u in unis])
     (out / "busca.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-    write_sitemaps(out, site_url, s.urls, hoje)
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site_url}/sitemap.xml\n")
+    write_sitemaps(out, site_url, s.urls, hoje, s.fp)
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\n\nSitemap: {site_url}/sitemap.xml\n")
+    key = os.environ.get("INDEXNOW_KEY", "").strip()
+    if re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):
+        (out / f"{key}.txt").write_text(key)
     if ctx["adsense_client"]:
         pub = ctx["adsense_client"].replace("ca-", "")
         (out / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
@@ -203,17 +227,43 @@ def states_lookup(states, uf):
     return []
 
 
-def write_sitemaps(out: Path, site_url: str, urls, hoje):
+def write_sitemaps(out: Path, site_url: str, urls, hoje, fp=None):
+    """Sitemaps por seção, com lastmod estável: a data só muda quando a impressão digital
+    da página muda (estado guardado em lastmod.json ao lado das builds)."""
+    fp = fp or {}
+    state_path = out.parent / "lastmod.json"
+    try:
+        state = json.loads(state_path.read_text())
+    except Exception:  # noqa: BLE001
+        state = {}
+    novo = {}
+    for u, _ in urls:
+        h = fp.get(u, "")
+        old = state.get(u)
+        novo[u] = old if old and old[0] == h else [h, hoje]
+    tmp = state_path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(novo, separators=(",", ":")))
+    os.replace(tmp, state_path)
+
+    secoes = defaultdict(list)
+    for u, p in urls:
+        seg = u.strip("/").split("/")[0] or "home"
+        seg = re.sub(r"[^a-z0-9-]", "", seg.lower().replace(".", "-")) or "outros"
+        secoes[seg].append((u, p))
+    for sec in [k for k, v in secoes.items() if len(v) < 50 and k != "geral"]:
+        secoes["geral"].extend(secoes.pop(sec))
     chunk = 40000
-    parts = [urls[i:i + chunk] for i in range(0, len(urls), chunk)] or [[]]
-    names = []
-    for i, part in enumerate(parts, 1):
-        name = f"sitemap-{i}.xml"
-        names.append(name)
-        body = "".join(f"<url><loc>{site_url}{u}</loc><lastmod>{hoje}</lastmod><priority>{p:.1f}</priority></url>"
-                       for u, p in part)
-        (out / name).write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
-                                f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>')
-    idx = "".join(f"<sitemap><loc>{site_url}/{n}</loc><lastmod>{hoje}</lastmod></sitemap>" for n in names)
+    idx = []
+    for sec in sorted(secoes):
+        lst = secoes[sec]
+        for i in range(0, len(lst), chunk):
+            part = lst[i:i + chunk]
+            name = f"sitemap-{sec}.xml" if len(lst) <= chunk else f"sitemap-{sec}-{i // chunk + 1}.xml"
+            body = "".join(f"<url><loc>{site_url}{u}</loc><lastmod>{novo[u][1]}</lastmod>"
+                           f"<priority>{p:.1f}</priority></url>" for u, p in part)
+            (out / name).write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                    f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>')
+            idx.append((name, max(novo[u][1] for u, _ in part)))
+    body = "".join(f"<sitemap><loc>{site_url}/{n}</loc><lastmod>{lm}</lastmod></sitemap>" for n, lm in idx)
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
-                                     f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{idx}</sitemapindex>')
+                                     f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</sitemapindex>')

@@ -12,7 +12,16 @@
 <meta property="og:description" content="{{ self.desc() }}">
 <meta property="og:url" content="{{ site_url }}{{ url }}">
 <meta property="og:locale" content="pt_BR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{{ site_url }}/static/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ site_url }}/static/og.png">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+{% if google_verif %}<meta name="google-site-verification" content="{{ google_verif }}">
+{% endif %}{% if bing_verif %}<meta name="msvalidate.01" content="{{ bing_verif }}">
+{% endif %}
+<link rel="alternate" hreflang="pt-BR" href="{{ site_url }}{{ url }}">
 <meta name="theme-color" content="#0f4c5c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/style.css?v=3">
@@ -22,6 +31,9 @@
 {% if ga_id %}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ ga_id }}');</script>
+{% endif %}
+{% if url == "/" %}
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ site_url }}/#org","name":"Faculfora","url":"{{ site_url }}/","logo":"{{ site_url }}/static/og.png","email":"{{ contato_email }}"},{"@type":"WebSite","@id":"{{ site_url }}/#site","name":"Faculfora","url":"{{ site_url }}/","inLanguage":"pt-BR","publisher":{"@id":"{{ site_url }}/#org"}}]}</script>
 {% endif %}
 {% block head %}{% endblock %}
 </head>
