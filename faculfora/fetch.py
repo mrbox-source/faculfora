@@ -6,12 +6,26 @@ import json
 import logging
 import os
 import re
+import ssl
 import time
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 log = logging.getLogger("faculfora.fetch")
 UA = "Mozilla/5.0 (compatible; faculfora-bot/1.0; +https://faculfora.com.br/sobre/)"
+# download.inep.gov.br serve a cadeia de certificados incompleta (falta o intermediário),
+# então para esse host público de dados abertos a verificação é desativada.
+INSECURE_HOSTS = {"download.inep.gov.br"}
+
+
+def _ctx(url: str):
+    if urlparse(url).hostname in INSECURE_HOSTS:
+        c = ssl.create_default_context()
+        c.check_hostname = False
+        c.verify_mode = ssl.CERT_NONE
+        return c
+    return None
 
 
 def http_get(url: str, timeout: int = 120) -> bytes:
@@ -19,7 +33,7 @@ def http_get(url: str, timeout: int = 120) -> bytes:
     last = None
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=timeout, context=_ctx(url)) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001
             last = e
@@ -36,7 +50,7 @@ def download(url: str, dest: Path, timeout: int = 900) -> Path:
     tmp = dest.with_suffix(dest.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     log.info("Baixando %s", url)
-    with urllib.request.urlopen(req, timeout=timeout) as r, open(tmp, "wb") as f:
+    with urllib.request.urlopen(req, timeout=timeout, context=_ctx(url)) as r, open(tmp, "wb") as f:
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
@@ -47,13 +61,19 @@ def download(url: str, dest: Path, timeout: int = 900) -> Path:
 
 
 def find_links(page_url: str, pattern: str) -> list[str]:
+    """Procura URLs (em href ou em qualquer lugar do HTML/JS) que casem com pattern."""
     html = http_get(page_url).decode("utf-8", "replace")
-    links = re.findall(r'href="([^"]+)"', html)
-    return [l for l in links if re.search(pattern, l, re.I)]
+    urls = set(re.findall(r'https?://[^\s"\'<>()]+', html)) | set(re.findall(r'href="([^"]+)"', html))
+    return sorted(u for u in urls if re.search(pattern, u, re.I))
 
 
 # ---------------------------------------------------------------- College Scorecard
 SCORECARD_PAGE = "https://collegescorecard.ed.gov/data/"
+# Usados quando a página (renderizada por JavaScript) não expõe os links no HTML.
+SCORECARD_DEFAULT = {
+    "Institution": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip",
+    "Field-of-Study": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_10152026.zip",
+}
 
 
 def scorecard_files(raw: Path) -> dict[str, Path]:
@@ -64,11 +84,17 @@ def scorecard_files(raw: Path) -> dict[str, Path]:
         log.error("Página do Scorecard indisponível: %s", e)
         links = []
     for kind, pat in (("institution", "Institution"), ("fos", "Field-of-Study")):
-        url = next((l for l in links if pat in l), None)
-        if url:
-            out[kind] = download(url, raw / "scorecard" / url.rsplit("/", 1)[-1])
-        else:  # usa a versão mais recente já baixada
-            cached = sorted((raw / "scorecard").glob(f"Most-Recent-Cohorts-{pat}*.zip"))
+        cands = [l for l in links if pat in l and l.startswith("http")]
+        cands = sorted(cands, key=lambda u: re.findall(r"_(\d{8})\.zip", u)[-1][4:] + re.findall(r"_(\d{8})\.zip", u)[-1][:4]
+                       if re.findall(r"_(\d{8})\.zip", u) else "", reverse=True)
+        for url in cands + [SCORECARD_DEFAULT[pat]]:
+            try:
+                out[kind] = download(url, raw / "scorecard" / url.rsplit("/", 1)[-1])
+                break
+            except Exception as e:  # noqa: BLE001
+                log.error("Scorecard %s: %s", url, e)
+        if kind not in out:  # usa a versão mais recente já baixada
+            cached = sorted((raw / "scorecard").glob(f"Most-Recent-Cohorts-{pat}*.zip"), key=lambda p: p.stat().st_mtime)
             if cached:
                 out[kind] = cached[-1]
     return out
@@ -119,7 +145,7 @@ def ppp_brasil() -> dict:
     for ind in ("PA.NUS.PRVT.PP", "PA.NUS.PPP"):
         try:
             url = f"https://api.worldbank.org/v2/country/BRA/indicator/{ind}?format=json&mrnev=1"
-            j = json.loads(http_get(url, timeout=60))
+            j = json.loads(http_get(url, timeout=30))
             row = j[1][0]
             if row.get("value"):
                 return {"valor": float(row["value"]), "ano": row["date"], "indicador": ind}
