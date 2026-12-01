@@ -70,7 +70,6 @@ def find_links(page_url: str, pattern: str) -> list[str]:
 
 # ---------------------------------------------------------------- College Scorecard
 SCORECARD_PAGE = "https://collegescorecard.ed.gov/data/"
-MIRROR = os.environ.get("SCORECARD_MIRROR", "https://github.com/mrbox-source/faculfora/releases/download/scorecard-data/")
 # Usados quando a página (renderizada por JavaScript) não expõe os links no HTML.
 SCORECARD_DEFAULT = {
     "Institution": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip",
@@ -95,16 +94,6 @@ def scorecard_files(raw: Path) -> dict[str, Path]:
                 break
             except Exception as e:  # noqa: BLE001
                 log.error("Scorecard %s: %s", url, e)
-        if kind not in out:  # espelho no GitHub (o ed.gov bloqueia IPs fora dos EUA)
-            try:
-                src = dict(l.split("=", 1) for l in http_get(MIRROR + "SOURCE.txt", timeout=60).decode().split() if "=" in l)
-                name = src.get(kind)
-                if name:
-                    fixed = {"institution": "Most-Recent-Cohorts-Institution.zip", "fos": "Most-Recent-Cohorts-Field-of-Study.zip"}[kind]
-                    out[kind] = download(MIRROR + fixed, raw / "scorecard" / name)
-                    log.info("Scorecard %s via espelho GitHub (%s)", kind, name)
-            except Exception as e:  # noqa: BLE001
-                log.error("Espelho Scorecard: %s", e)
         if kind not in out:  # usa a versão mais recente já baixada
             cached = sorted((raw / "scorecard").glob(f"*{pat}*.zip"), key=lambda p: p.stat().st_mtime)
             if cached:
