@@ -1,0 +1,21 @@
+{% macro ad() %}
+{% if adsense_client and adsense_slot %}
+<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{{ adsense_client }}" data-ad-slot="{{ adsense_slot }}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+{% endif %}
+{% endmacro %}
+
+{% macro crumbs(items) %}
+<nav class="crumbs" aria-label="breadcrumb"><a href="/">Início</a>{% for name, href in items %} › {% if href %}<a href="{{ href }}">{{ name }}</a>{% else %}<span>{{ name }}</span>{% endif %}{% endfor %}</nav>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"{{ site_url }}/"}{% for name, href in items %},{"@type":"ListItem","position":{{ loop.index + 1 }},"name":{{ name|tojson }}{% if href %},"item":"{{ site_url }}{{ href }}"{% endif %}}{% endfor %}]}</script>
+{% endmacro %}
+
+{% macro faq(items) %}
+<section class="faq"><h2>Perguntas frequentes</h2>
+{% for q, a in items %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
+</section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for q, a in items %}{"@type":"Question","name":{{ q|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ a|tojson }}}}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+{% endmacro %}
+
+{% macro stat(label, value, sub=None) %}
+<div class="stat"><span class="stat-l">{{ label }}</span><span class="stat-v">{{ value }}</span>{% if sub %}<span class="stat-s">{{ sub }}</span>{% endif %}</div>
+{% endmacro %}

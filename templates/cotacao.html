@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Dólar e euro hoje para estudantes (PTAX): quanto custa estudar fora{% endblock %}
+{% block desc %}Cotação PTAX do dólar (R$ {{ usd.valor|num(2) }}) e do euro (R$ {{ eur.valor|num(2) }}) e o que ela significa para quem vai pagar mensalidade e custo de vida no exterior.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Câmbio para estudantes", None)]) }}{% endblock %}
+{% block body %}
+<h1>Câmbio para estudantes: dólar e euro PTAX</h1>
+<div class="grid3 kpis">
+  {{ m.stat("Dólar PTAX (venda)", "R$ " ~ usd.valor|num(4), usd.data|data) }}
+  {{ m.stat("Euro PTAX (venda)", "R$ " ~ eur.valor|num(4), eur.data|data) }}
+  {{ m.stat("PPC Brasil (Banco Mundial)", "R$ " ~ ppp.valor|num(2), "por dólar internacional, " ~ (ppp.ano or "")) }}
+</div>
+<p>A PTAX é a taxa de câmbio de referência calculada pelo Banco Central do Brasil. Ela é usada em contratos e serve como base para comparar custos; bancos e corretoras cobram spread e IOF adicionais na remessa para pagamento de educação no exterior.</p>
+{{ m.ad() }}
+<h2>Quanto custam valores típicos de estudo</h2>
+<table class="t">
+<thead><tr><th>Valor</th><th>Em reais</th></tr></thead>
+<tbody>
+{% for v in [1000, 10000, 25000, 40000, 60000] %}<tr><td>US$ {{ v|num }}</td><td>{{ v|brl }}</td></tr>{% endfor %}
+{% for v in [1000, 3000, 11904, 20000] %}<tr><td>€ {{ v|num }}</td><td>{{ v|eur_brl }}</td></tr>{% endfor %}
+</tbody></table>
+<h2>Câmbio nominal × poder de compra</h2>
+<p>Pela conversão direta, um salário de US$ 80.000 equivale a {{ 80000|brl }}. Mas, pela paridade do poder de compra do Banco Mundial, ele compra no Brasil o mesmo que cerca de {{ 80000|ppp }} por ano. Por isso as páginas da Faculfora mostram os dois números.</p>
+{% endblock %}

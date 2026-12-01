@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Sobre a Faculfora{% endblock %}
+{% block desc %}A Faculfora reúne dados públicos oficiais para ajudar estudantes e famílias brasileiras a decidir onde fazer a faculdade.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sobre", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Sobre a Faculfora</h1>
+<p>A Faculfora nasceu para responder duas perguntas que toda família brasileira faz antes de investir numa graduação no exterior: <strong>quanto custa</strong> e <strong>quanto rende</strong>.</p>
+<p>Em vez de rankings de prestígio, usamos dados públicos e oficiais: mensalidades e salários dos formados de cada universidade americana (Departamento de Educação dos EUA), regras de mensalidade da Europa (Eurydice e agências nacionais) e a oferta de cursos no Brasil (Censo da Educação Superior do INEP). Tudo convertido em reais pela cotação PTAX do Banco Central e atualizado automaticamente.</p>
+<p>A Faculfora é independente, não vende cursos e não é afiliada a nenhuma universidade ou agência de intercâmbio. O site é mantido por publicidade.</p>
+<p>Veja a <a href="/metodologia/">metodologia e as fontes</a> ou fale com a gente pela página de <a href="/contato/">contato</a>.</p>
+</article>
+{% endblock %}

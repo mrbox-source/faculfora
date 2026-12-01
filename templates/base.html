@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Faculfora{% endblock %}</title>
+<meta name="description" content="{% block desc %}Quanto custa e quanto rende estudar fora: dados oficiais de universidades dos EUA, Europa e Brasil em reais.{% endblock %}">
+<link rel="canonical" href="{{ site_url }}{{ url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Faculfora">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.desc() }}">
+<meta property="og:url" content="{{ site_url }}{{ url }}">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=3">
+{% if adsense_client %}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
+{% endif %}
+{% if ga_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ ga_id }}');</script>
+{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="/"><span class="logo-mark">f</span>faculfora</a>
+    <nav>
+      <a href="/eua/">EUA</a>
+      <a href="/estudar-na-europa/">Europa</a>
+      <a href="/brasil/cursos/">Brasil</a>
+      <a href="/cursos/">Cursos</a>
+      <a href="/simulador/custo-graduacao-exterior/" class="cta">Simulador</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{% block crumbs %}{% endblock %}
+{% block body %}{% endblock %}
+</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="logo"><span class="logo-mark">f</span>faculfora</p>
+      <p class="muted">Dados oficiais e gratuitos para decidir onde estudar. Cotação PTAX do Banco Central de {{ usd.data|data }}: US$ 1 = R$ {{ usd.valor|num(2) }} · € 1 = R$ {{ eur.valor|num(2) }}.</p>
+    </div>
+    <div>
+      <p><strong>Explorar</strong></p>
+      <a href="/eua/">Universidades nos EUA</a><a href="/cursos/">Cursos e salários</a><a href="/estudar-na-europa/">Estudar na Europa</a><a href="/brasil/cursos/">Cursos no Brasil</a><a href="/cotacao-dolar-euro-estudante/">Câmbio para estudantes</a>
+    </div>
+    <div>
+      <p><strong>Faculfora</strong></p>
+      <a href="/sobre/">Sobre</a><a href="/metodologia/">Metodologia e fontes</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos de uso</a><a href="/contato/">Contato</a>
+    </div>
+  </div>
+  <div class="wrap muted small">Fontes: U.S. Department of Education (College Scorecard), INEP/MEC (Censo da Educação Superior), Banco Central do Brasil (PTAX), Banco Mundial (PPC), Eurydice e portais oficiais de estudo. Informação de caráter orientativo; confirme valores com as instituições.</div>
+</footer>
+<div id="cookie" class="cookie" hidden>
+  <p>Usamos cookies para medir audiência e exibir anúncios. Veja a <a href="/privacidade/">Política de Privacidade</a>.</p>
+  <button onclick="try{localStorage.setItem('ck','1')}catch(e){};this.parentNode.hidden=true">Entendi</button>
+</div>
+<script>try{if(!localStorage.getItem('ck'))document.getElementById('cookie').hidden=false}catch(e){}</script>
+<script src="/static/sort.js?v=1" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ c.nome }} no Brasil: vagas, concorrência e onde estudar ({{ ano_inep }}){% endblock %}
+{% block desc %}{{ c.nome }}: {{ c.cursos|num }} cursos, {{ c.vagas|num }} vagas, {{ c.conc|num(1) }} candidatos por vaga e {{ c.concluintes|num }} concluintes por ano no Brasil. Compare com estudar no exterior.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Cursos no Brasil", "/brasil/cursos/"), (c.nome, None)]) }}{% endblock %}
+{% block body %}
+<article>
+<h1>{{ c.nome }} no Brasil: vagas, concorrência e instituições</h1>
+<p class="lead">Segundo o Censo da Educação Superior {{ ano_inep }}, o Brasil tem {{ c.cursos|num }} cursos de {{ c.nome }}, com {{ c.matriculas|num }} alunos matriculados. {{ c.pct_publica|pct100 }} dos cursos são de instituições públicas e {{ c.pct_ead|pct100 }} são a distância (EAD).</p>
+<div class="grid4">
+  {{ m.stat("Vagas oferecidas", c.vagas|num) }}
+  {{ m.stat("Candidatos por vaga", c.conc|num(1), c.inscritos|num ~ " inscritos") }}
+  {{ m.stat("Ingressantes", c.ingressantes|num) }}
+  {{ m.stat("Concluintes no ano", c.concluintes|num) }}
+</div>
+{% if c.grau %}<p>Grau acadêmico: {% for g, n in c.grau.items() %}{{ g }} ({{ n|num }} cursos){% if not loop.last %}, {% endif %}{% endfor %}. Área Cine Brasil: {{ c.area }} ({{ c.area_geral }}).</p>{% endif %}
+{{ m.ad() }}
+<h2>Instituições com mais alunos de {{ c.nome }}</h2>
+<div class="scroll"><table class="t">
+<thead><tr><th>Instituição</th><th>Cidade</th><th>Rede</th><th>Modalidade</th><th>Vagas</th><th>Matrículas</th><th>Concluintes</th></tr></thead>
+<tbody>{% for r in c.top %}<tr><td>{{ r.ies }}</td><td>{{ r.mun }}/{{ r.uf }}</td><td>{{ r.rede }}</td><td>{{ r.mod }}</td><td>{{ r.vagas|num }}</td><td>{{ r.mat|num }}</td><td>{{ r.conc|num }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>{{ c.nome }} por estado</h2>
+<div class="scroll"><table class="t sortable">
+<thead><tr><th>Estado</th><th>Cursos</th><th>Vagas</th><th>Candidatos/vaga</th><th>Matrículas</th></tr></thead>
+<tbody>{% for u in c.ufs %}<tr><td>{% if u.top and u.cursos >= 3 %}<a href="/brasil/curso/{{ c.slug }}/{{ u.slug }}/">{{ u.nome }}</a>{% else %}{{ u.nome }}{% endif %}</td><td>{{ u.cursos|num }}</td><td>{{ u.vagas|num }}</td><td>{{ u.conc|num(1) }}</td><td>{{ u.matriculas|num }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{{ m.ad() }}
+{% if us_rel %}
+<h2>Estudar {{ c.nome }} no exterior</h2>
+<p>Quanto custa e quanto ganha quem se forma na mesma área nos Estados Unidos:</p>
+<div class="cards">{% for x in us_rel %}<a class="card" href="/curso/{{ x.slug }}-eua/"><strong>{{ x.nome }} nos EUA</strong><span>Salário 4 anos: {{ x.e4_mediana|usd }} ({{ x.e4_mediana|brl }})</span></a>{% endfor %}</div>
+{% endif %}
+<p><a href="/estudar-na-europa/">Compare também com universidades europeias →</a></p>
+{{ m.faq([
+  ("Quantas vagas de " ~ c.nome ~ " existem no Brasil?", "O Censo da Educação Superior " ~ ano_inep|string ~ " registrou " ~ c.vagas|num ~ " vagas em " ~ c.cursos|num ~ " cursos de " ~ c.nome ~ "."),
+  ("Qual a concorrência em " ~ c.nome ~ "?", "Em média foram " ~ c.conc|num(1) ~ " inscritos por vaga, somando instituições públicas e privadas."),
+  ("Onde há mais alunos de " ~ c.nome ~ "?", ("O estado com mais matrículas é " ~ c.ufs[0].nome ~ ".") if c.ufs else "Sem dados por estado."),
+]) }}
+<p class="muted small">Fonte: INEP – Microdados do Censo da Educação Superior {{ ano_inep }}.</p>
+</article>
+{% endblock %}

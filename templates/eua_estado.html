@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Universidades em {{ st.nome }} (EUA): custo em reais e admissão{% endblock %}
+{% block desc %}{{ st.unis|length }} universidades em {{ st.nome }} com mensalidade para estrangeiros em reais, taxa de aceitação e salário dos formados.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("EUA", "/eua/"), (st.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Universidades em {{ st.nome }}</h1>
+<p class="lead">{{ st.unis|length }} instituições de bacharelado em {{ st.nome }}, ordenadas pelo número de alunos.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable">
+<thead><tr><th>Universidade</th><th>Cidade</th><th>Tipo</th><th>Alunos</th><th>Aceitação</th><th>Mensalidade</th><th>Em reais</th><th>Salário 10 anos</th></tr></thead>
+<tbody>{% for u in st.unis %}<tr><td><a href="/universidade/{{ u.slug }}/">{{ u.nome }}</a></td><td>{{ u.cidade }}</td><td>{{ u.control }}</td><td>{{ u.ugds|num }}</td><td>{{ u.adm|pct }}</td><td>{{ u.tuition|usd }}</td><td>{{ u.tuition|brl }}</td><td>{{ u.earn10|usd }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted small">Fonte: College Scorecard. Câmbio PTAX de {{ usd.data|data }}.</p>
+{% endblock %}

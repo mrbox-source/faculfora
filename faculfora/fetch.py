@@ -1,0 +1,167 @@
+"""Download das fontes públicas com cache em disco (DATA_DIR/raw)."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import logging
+import os
+import re
+import time
+import urllib.request
+from pathlib import Path
+
+log = logging.getLogger("faculfora.fetch")
+UA = "Mozilla/5.0 (compatible; faculfora-bot/1.0; +https://faculfora.com.br/sobre/)"
+
+
+def http_get(url: str, timeout: int = 120) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            log.warning("GET %s falhou (%s), tentativa %d", url, e, attempt + 1)
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"Falha ao baixar {url}: {last}")
+
+
+def download(url: str, dest: Path, timeout: int = 900) -> Path:
+    """Baixa para dest se ainda não existir (nome do arquivo versionado pela fonte)."""
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    log.info("Baixando %s", url)
+    with urllib.request.urlopen(req, timeout=timeout) as r, open(tmp, "wb") as f:
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk:
+                break
+            f.write(chunk)
+    tmp.rename(dest)
+    return dest
+
+
+def find_links(page_url: str, pattern: str) -> list[str]:
+    html = http_get(page_url).decode("utf-8", "replace")
+    links = re.findall(r'href="([^"]+)"', html)
+    return [l for l in links if re.search(pattern, l, re.I)]
+
+
+# ---------------------------------------------------------------- College Scorecard
+SCORECARD_PAGE = "https://collegescorecard.ed.gov/data/"
+
+
+def scorecard_files(raw: Path) -> dict[str, Path]:
+    out = {}
+    try:
+        links = find_links(SCORECARD_PAGE, r"Most-Recent-Cohorts-.*\.zip")
+    except Exception as e:  # noqa: BLE001
+        log.error("Página do Scorecard indisponível: %s", e)
+        links = []
+    for kind, pat in (("institution", "Institution"), ("fos", "Field-of-Study")):
+        url = next((l for l in links if pat in l), None)
+        if url:
+            out[kind] = download(url, raw / "scorecard" / url.rsplit("/", 1)[-1])
+        else:  # usa a versão mais recente já baixada
+            cached = sorted((raw / "scorecard").glob(f"Most-Recent-Cohorts-{pat}*.zip"))
+            if cached:
+                out[kind] = cached[-1]
+    return out
+
+
+# ---------------------------------------------------------------- INEP
+INEP_PAGE = "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-da-educacao-superior"
+
+
+def inep_zip(raw: Path) -> tuple[Path | None, int | None]:
+    try:
+        links = find_links(INEP_PAGE, r"microdados.*superior.*\d{4}\.zip")
+    except Exception as e:  # noqa: BLE001
+        log.error("Página do INEP indisponível: %s", e)
+        links = []
+    links = sorted(set(links), key=lambda u: re.findall(r"(\d{4})\.zip", u)[0], reverse=True)
+    for url in links[:2]:
+        year = int(re.findall(r"(\d{4})\.zip", url)[0])
+        try:
+            return download(url, raw / "inep" / url.rsplit("/", 1)[-1], timeout=1800), year
+        except Exception as e:  # noqa: BLE001
+            log.error("Falha INEP %s: %s", url, e)
+    cached = sorted((raw / "inep").glob("*.zip"))
+    if cached:
+        y = re.findall(r"(\d{4})\.zip", cached[-1].name)
+        return cached[-1], int(y[0]) if y else None
+    return None, None
+
+
+# ---------------------------------------------------------------- BCB PTAX
+def ptax(moeda: str = "USD") -> dict:
+    hoje = dt.date.today()
+    ini = hoje - dt.timedelta(days=12)
+    url = (
+        "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"
+        "CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)"
+        f"?@moeda='{moeda}'&@dataInicial='{ini:%m-%d-%Y}'&@dataFinalCotacao='{hoje:%m-%d-%Y}'"
+        "&$format=json&$select=cotacaoVenda,dataHoraCotacao,tipoBoletim"
+    )
+    data = json.loads(http_get(url, timeout=60))["value"]
+    fech = [v for v in data if v.get("tipoBoletim") == "Fechamento"] or data
+    last = fech[-1]
+    return {"valor": float(last["cotacaoVenda"]), "data": last["dataHoraCotacao"][:10]}
+
+
+# ---------------------------------------------------------------- World Bank PPP
+def ppp_brasil() -> dict:
+    for ind in ("PA.NUS.PRVT.PP", "PA.NUS.PPP"):
+        try:
+            url = f"https://api.worldbank.org/v2/country/BRA/indicator/{ind}?format=json&mrnev=1"
+            j = json.loads(http_get(url, timeout=60))
+            row = j[1][0]
+            if row.get("value"):
+                return {"valor": float(row["value"]), "ano": row["date"], "indicador": ind}
+        except Exception as e:  # noqa: BLE001
+            log.warning("PPP %s falhou: %s", ind, e)
+    return {}
+
+
+def cached_json(path: Path, fn, fallback):
+    """Executa fn(); em caso de erro usa o último valor salvo; senão fallback."""
+    try:
+        v = fn()
+        if v:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(v))
+            return v
+    except Exception as e:  # noqa: BLE001
+        log.error("Falha em %s: %s", path.name, e)
+    if path.exists():
+        return json.loads(path.read_text())
+    return fallback
+
+
+def fetch_all(data_dir: Path) -> dict:
+    raw = data_dir / "raw"
+    offline = os.environ.get("FACULFORA_OFFLINE") == "1"
+    res: dict = {}
+    if offline:
+        sc = raw / "scorecard"
+        res["scorecard"] = {
+            "institution": next(iter(sorted(sc.glob("*Institution*"))), None),
+            "fos": next(iter(sorted(sc.glob("*Field-of-Study*"))), None),
+        }
+        inep = sorted((raw / "inep").glob("*.zip"))
+        res["inep"] = (inep[-1], 2024) if inep else (None, None)
+    else:
+        res["scorecard"] = scorecard_files(raw)
+        res["inep"] = inep_zip(raw)
+    fb_usd = {"valor": 5.4, "data": None}
+    res["usd"] = fb_usd if offline else cached_json(raw / "ptax_usd.json", lambda: ptax("USD"), fb_usd)
+    fb_eur = {"valor": 6.2, "data": None}
+    res["eur"] = fb_eur if offline else cached_json(raw / "ptax_eur.json", lambda: ptax("EUR"), fb_eur)
+    fb_ppp = {"valor": 2.5, "ano": None, "indicador": None}
+    res["ppp"] = fb_ppp if offline else cached_json(raw / "ppp.json", ppp_brasil, fb_ppp)
+    return res

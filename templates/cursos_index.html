@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Salários por curso nos EUA: ranking de {{ courses|length }} graduações{% endblock %}
+{% block desc %}Quanto ganha quem se forma em cada curso nos Estados Unidos: salário mediano 1 e 4 anos após o bacharelado, em dólares e reais.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Cursos", None)]) }}{% endblock %}
+{% block body %}
+<h1>Salário por curso nos EUA</h1>
+<p class="lead">{{ courses|length }} áreas de bacharelado com dados de salário dos formados (College Scorecard). Clique no curso para ver o ranking de universidades por custo-benefício.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable">
+<thead><tr><th>Curso</th><th>Universidades</th><th>Formados/ano</th><th>Salário 1 ano</th><th>Salário 4 anos</th><th>Em reais</th></tr></thead>
+<tbody>{% for c in courses %}<tr><td><a href="/curso/{{ c.slug }}-eua/">{{ c.nome }}</a></td><td>{{ c.n_unis }}</td><td>{{ c.formados|num }}</td><td>{{ c.e1_mediana|usd }}</td><td>{{ c.e4_mediana|usd }}</td><td>{{ c.e4_mediana|brl }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

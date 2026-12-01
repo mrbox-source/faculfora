@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set total4 = (u.cost * 4) if u.cost else ((u.tuition * 4) if u.tuition else None) %}
+{% block title %}{{ u.nome }}: custo em reais, admissão e salários{% endblock %}
+{% block desc %}{{ u.nome }} ({{ u.cidade }}, {{ u.estado }}): mensalidade de {{ u.tuition|usd }} ({{ u.tuition|brl }}) por ano, taxa de aceitação {{ u.adm|pct(1) }}, salário mediano de {{ u.earn10|usd }} e cursos com dados de retorno.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("EUA", "/eua/"), (u.estado, None), (u.nome, None)]) }}{% endblock %}
+{% block body %}
+<article>
+<h1>{{ u.nome }}</h1>
+<p class="lead">{{ u.control or "Universidade" }} em {{ u.cidade }}, {{ u.estado }}{% if u.ugds %}, com {{ u.ugds|num }} alunos de graduação{% endif %}{% if u.nra %}, dos quais {{ u.nra|pct(1) }} são estrangeiros{% endif %}.</p>
+
+<div class="grid4">
+  {{ m.stat("Mensalidade anual (estrangeiro)", u.tuition|usd, u.tuition|brl) }}
+  {{ m.stat("Custo total por ano", u.cost|usd, "moradia e alimentação incluídas · " ~ u.cost|brl) }}
+  {{ m.stat("Taxa de aceitação", u.adm|pct(1), "dos candidatos admitidos") }}
+  {{ m.stat("Salário mediano 10 anos após entrar", u.earn10|usd, "≈ " ~ u.earn10|brl ~ "/ano") }}
+</div>
+
+<h2>Quanto custa estudar na {{ u.nome }} em reais</h2>
+<p>A mensalidade (tuition) cobrada de estudantes de fora do estado, que é a referência para estrangeiros, é de <strong>{{ u.tuition|usd }} por ano</strong>, o equivalente a <strong>{{ u.tuition|brl }}</strong> pela cotação PTAX de {{ usd.data|data }}.
+{% if u.cost %}Somando moradia, alimentação, livros e despesas pessoais, o custo médio de um ano chega a {{ u.cost|usd }} ({{ u.cost|brl }}).{% endif %}
+{% if total4 %} Um bacharelado completo de 4 anos sai por cerca de <strong>{{ total4|brl }}</strong>, sem considerar bolsas ou ajuda financeira.{% endif %}</p>
+{% if u.cost and u.earn10 %}
+<p class="callout">Retorno do investimento: com o salário mediano de {{ u.earn10|usd }} por ano, um ex-aluno levaria cerca de <strong>{{ (total4 / u.earn10)|anos }}</strong> de salário bruto para igualar o custo total de 4 anos. Em poder de compra no Brasil, esse salário equivale a {{ u.earn10|ppp }} por ano.</p>
+{% endif %}
+
+{{ m.ad() }}
+
+<h2>Admissão: o que é preciso para entrar</h2>
+<table class="t">
+  <tr><th>Taxa de aceitação</th><td>{{ u.adm|pct(1) }}</td></tr>
+  <tr><th>SAT (faixa dos 50% do meio)</th><td>{% if u.sat %}{{ u.sat[0] }}–{{ u.sat[1] }}{% else %}não informado / test-optional{% endif %}</td></tr>
+  <tr><th>SAT médio</th><td>{{ u.sat_avg|num }}</td></tr>
+  <tr><th>ACT (faixa dos 50% do meio)</th><td>{% if u.act %}{{ u.act[0] }}–{{ u.act[1] }}{% else %}não informado{% endif %}</td></tr>
+  <tr><th>Taxa de conclusão (até 6 anos)</th><td>{{ u.grad|pct(1) }}</td></tr>
+  <tr><th>Retenção no 1º ano</th><td>{{ u.ret|pct(1) }}</td></tr>
+  <tr><th>Dívida estudantil mediana</th><td>{{ u.debt|usd }}</td></tr>
+  {% if u.url %}<tr><th>Site oficial</th><td><a href="{{ u.url }}" rel="nofollow noopener" target="_blank">{{ u.url.replace('https://','').rstrip('/') }}</a></td></tr>{% endif %}
+</table>
+
+{% if u.progs %}
+<h2>Cursos de bacharelado e salários dos formados</h2>
+<p class="muted">Salário mediano dos ex-alunos de cada curso 1 e 4 anos após a formatura. Cursos com poucos alunos não têm salário divulgado por privacidade.</p>
+<div class="scroll"><table class="t">
+<thead><tr><th>Curso</th><th>Formados/ano</th><th>Salário 1 ano</th><th>Salário 4 anos</th><th>Em reais (4 anos)</th></tr></thead>
+<tbody>
+{% for p in u.progs[:40] %}
+<tr><td><a href="/curso/{{ p.slug }}-eua/">{{ p.nome }}</a></td><td>{{ p.cnt|num }}</td><td>{{ p.e1|usd }}</td><td>{{ p.e4|usd }}</td><td>{{ p.e4|brl }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+{% if comparacoes %}
+<h2>Comparar com outras universidades</h2>
+<div class="cards">
+{% for a, b in comparacoes %}{% set o = b if a.slug == u.slug else a %}
+<a class="card" href="/comparar/{{ a.slug }}-vs-{{ b.slug }}/"><strong>{{ u.nome }} vs {{ o.nome }}</strong></a>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if similares %}
+<h2>Outras universidades em {{ u.estado }}</h2>
+<div class="cards">
+{% for s in similares %}<a class="card" href="/universidade/{{ s.slug }}/"><strong>{{ s.nome }}</strong><span>{{ s.tuition|usd }}/ano</span></a>{% endfor %}
+</div>
+{% endif %}
+
+{{ m.faq([
+  ("Quanto custa estudar na " ~ u.nome ~ " em reais?", "A mensalidade para estudantes de fora do estado é de " ~ u.tuition|usd ~ " por ano (" ~ u.tuition|brl ~ " pela PTAX de " ~ usd.data|data ~ ")" ~ (". Com moradia e alimentação o custo anual é de " ~ u.cost|usd if u.cost else "") ~ "."),
+  ("Qual a taxa de aceitação da " ~ u.nome ~ "?", "Segundo o College Scorecard, a taxa de admissão é de " ~ u.adm|pct(1) ~ "."),
+  ("Brasileiros podem receber ajuda financeira?", "Algumas universidades americanas oferecem bolsas e ajuda financeira a estrangeiros (need-based ou merit-based). Consulte a página de financial aid da instituição; programas como o EducationUSA orientam gratuitamente estudantes brasileiros."),
+]) }}
+<p class="muted small">Fonte: U.S. Department of Education – College Scorecard (UNITID {{ u.unitid }}). Conversão pela PTAX de venda do Banco Central de {{ usd.data|data }}.</p>
+</article>
+{% endblock %}

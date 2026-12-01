@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Universidades nos EUA para brasileiros: custos em reais por estado{% endblock %}
+{% block desc %}{{ n_unis|num }} universidades americanas de bacharelado com mensalidade em reais, taxa de aceitação, SAT e salário dos formados, organizadas por estado.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("EUA", None)]) }}{% endblock %}
+{% block body %}
+<h1>Estudar nos EUA: {{ n_unis|num }} universidades comparadas</h1>
+<p class="lead">Todas as instituições que oferecem predominantemente bacharelado, com dados do College Scorecard. Valores para estudantes de fora do estado (referência para estrangeiros), convertidos pela PTAX de {{ usd.data|data }} (US$ 1 = R$ {{ usd.valor|num(2) }}).</p>
+<h2>Por estado</h2>
+<div class="cards">
+{% for st in states %}<a class="card" href="/eua/{{ st.slug }}/"><strong>{{ st.nome }}</strong><span>{{ st.unis|length }} universidades</span></a>{% endfor %}
+</div>
+{{ m.ad() }}
+{% if elite %}
+<h2>As 30 mais seletivas</h2>
+<div class="scroll"><table class="t">
+<thead><tr><th>Universidade</th><th>Estado</th><th>Aceitação</th><th>Mensalidade</th><th>Em reais</th></tr></thead>
+<tbody>{% for u in elite %}<tr><td><a href="/universidade/{{ u.slug }}/">{{ u.nome }}</a></td><td>{{ u.uf }}</td><td>{{ u.adm|pct(1) }}</td><td>{{ u.tuition|usd }}</td><td>{{ u.tuition|brl }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+<h2>Por curso</h2>
+<div class="cards">{% for c in courses[:30] %}<a class="card" href="/curso/{{ c.slug }}-eua/"><strong>{{ c.nome }}</strong><span>{{ c.e4_mediana|usd }}/ano</span></a>{% endfor %}</div>
+<p><a href="/cursos/">Todos os cursos →</a></p>
+{% endblock %}

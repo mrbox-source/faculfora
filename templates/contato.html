@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Contato – Faculfora{% endblock %}
+{% block desc %}Fale com a equipe da Faculfora.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Contato", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Contato</h1>
+<p>Encontrou um dado desatualizado, quer sugerir um país ou falar sobre publicidade? Escreva para <a href="mailto:{{ contato_email }}">{{ contato_email }}</a>.</p>
+</article>
+{% endblock %}

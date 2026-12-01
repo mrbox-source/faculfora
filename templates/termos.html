@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Termos de Uso – Faculfora{% endblock %}
+{% block desc %}Termos de uso do site Faculfora.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Termos de uso", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Termos de Uso</h1>
+<p>As informações da Faculfora têm caráter informativo e orientativo e se baseiam em dados públicos de órgãos oficiais. Mensalidades, regras de visto e câmbio mudam com frequência: confirme sempre os valores diretamente com as instituições de ensino, consulados e seu banco antes de tomar decisões financeiras.</p>
+<p>A Faculfora não se responsabiliza por decisões tomadas com base nas informações publicadas nem pelo conteúdo de sites de terceiros indicados por links ou anúncios.</p>
+<p>Os dados brutos pertencem às respectivas fontes (U.S. Department of Education, INEP, Banco Central do Brasil, Banco Mundial, Comissão Europeia). Textos e organização do conteúdo são da Faculfora.</p>
+</article>
+{% endblock %}

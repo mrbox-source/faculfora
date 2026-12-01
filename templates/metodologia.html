@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Metodologia e fontes de dados – Faculfora{% endblock %}
+{% block desc %}De onde vêm os dados da Faculfora: College Scorecard, INEP, Banco Central (PTAX), Banco Mundial e Eurydice, e como calculamos custo e retorno.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Metodologia", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Metodologia e fontes</h1>
+<h2>Universidades dos EUA</h2>
+<p>Dados do <a href="https://collegescorecard.ed.gov/data/" target="_blank" rel="noopener">College Scorecard</a> do Departamento de Educação dos EUA (arquivos "Most Recent Institution-Level Data" e "Most Recent Data by Field of Study"). Incluímos instituições ativas que conferem predominantemente bacharelado e têm pelo menos 300 alunos de graduação. A mensalidade exibida é a <em>out-of-state tuition</em>, referência mais próxima do valor pago por estrangeiros. Salários por curso referem-se a bacharelados (CREDLEV 3); valores marcados como "PrivacySuppressed" pela fonte não são exibidos.</p>
+<h2>Retorno do investimento</h2>
+<p>O indicador de payback é o custo total de 4 anos dividido pelo salário mediano anual bruto. É uma referência simples: não desconta impostos, custo de vida após a formatura nem bolsas. O ranking de custo-benefício ordena as universidades pela razão entre salário mediano 4 anos após a formatura e mensalidade anual.</p>
+<h2>Câmbio e poder de compra</h2>
+<p>Conversões em reais usam a PTAX de venda do <a href="https://dadosabertos.bcb.gov.br/" target="_blank" rel="noopener">Banco Central do Brasil</a>, atualizada diariamente (última: {{ usd.data|data }}). O poder de compra equivalente usa o fator de paridade (PPC) do <a href="https://data.worldbank.org/" target="_blank" rel="noopener">Banco Mundial</a> ({{ ppp.indicador or "PA.NUS.PPP" }}, {{ ppp.ano or "último ano disponível" }}).</p>
+<h2>Cursos no Brasil</h2>
+<p>Microdados do <a href="https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-da-educacao-superior" target="_blank" rel="noopener">Censo da Educação Superior</a> do INEP ({{ ano_inep }}), cursos de graduação agrupados pelo rótulo Cine Brasil. A ligação entre cursos brasileiros e americanos usa a classificação internacional ISCED-F 2013 da UNESCO, base tanto do Cine Brasil quanto do nosso mapeamento dos códigos CIP americanos.</p>
+<h2>Europa</h2>
+<p>Faixas de mensalidade e custo de vida revisadas manualmente em {{ eu_revisado }} a partir da <a href="https://eurydice.eacea.ec.europa.eu/" target="_blank" rel="noopener">Eurydice</a> (Comissão Europeia), DAAD, Campus France, DGES e portais nacionais de estudo. Os valores variam por instituição e devem ser confirmados.</p>
+<h2>Atualização</h2>
+<p>O site é regenerado automaticamente todos os dias; as bases americanas e do INEP são baixadas novamente sempre que a fonte publica uma nova versão.</p>
+</article>
+{% endblock %}

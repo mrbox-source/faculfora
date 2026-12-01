@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Simulador: quanto custa fazer faculdade no exterior em reais{% endblock %}
+{% block desc %}Calcule o custo total de uma graduação nos EUA ou na Europa em reais (mensalidade + custo de vida) e em quanto tempo o salário paga o investimento.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Simulador de custo", None)]) }}{% endblock %}
+{% block body %}
+<h1>Simulador: quanto custa estudar fora</h1>
+<p class="lead">Escolha o destino, ajuste os valores e veja o custo total da graduação em reais e o tempo de retorno do investimento. Câmbio PTAX de {{ usd.data|data }}.</p>
+<form id="sim" class="sim" onsubmit="return false">
+  <label>Destino <select id="dest"></select></label>
+  <label>Mensalidade anual (<span class="cur">US$</span>) <input id="tui" type="number" min="0" step="100"></label>
+  <label>Custo de vida mensal (<span class="cur">US$</span>) <input id="liv" type="number" min="0" step="50"></label>
+  <label>Duração (anos) <input id="yrs" type="number" min="1" max="7" value="4"></label>
+  <label>Bolsa sobre a mensalidade (%) <input id="sch" type="number" min="0" max="100" value="0"></label>
+  <label>Salário anual esperado após formar (<span class="cur">US$</span>) <input id="sal" type="number" min="0" step="1000"></label>
+</form>
+<div class="grid3 kpis" id="out">
+  <div class="stat"><span class="stat-l">Custo total</span><span class="stat-v" id="o-tot">—</span><span class="stat-s" id="o-totl"></span></div>
+  <div class="stat"><span class="stat-l">Custo por ano</span><span class="stat-v" id="o-yr">—</span></div>
+  <div class="stat"><span class="stat-l">Anos de salário para pagar</span><span class="stat-v" id="o-pb">—</span><span class="stat-s">custo total ÷ salário anual bruto</span></div>
+</div>
+{{ m.ad() }}
+<h2>Como o cálculo funciona</h2>
+<p>Custo total = (mensalidade × (1 − bolsa) + custo de vida × 12) × anos. Os valores iniciais vêm da mediana das universidades americanas (College Scorecard) e das faixas médias por país europeu. Passagens, seguro saúde, taxas de visto e exames (TOEFL, SAT) não estão incluídos.</p>
+<script id="simdata" type="application/json">{{ sim_json|safe }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/sim.js?v=2" defer></script>{% endblock %}

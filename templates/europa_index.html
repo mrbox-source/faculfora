@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Estudar na Europa: custo da faculdade em {{ paises|length }} países (em reais){% endblock %}
+{% block desc %}Mensalidade para estudantes brasileiros, custo de vida, visto e bolsas para estudar em Portugal, Alemanha, França, Espanha, Itália, Irlanda e outros países.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Estudar na Europa", None)]) }}{% endblock %}
+{% block body %}
+<h1>Estudar na Europa: quanto custa em {{ paises|length }} países</h1>
+<p class="lead">Faixas de mensalidade em universidades públicas para estudantes de fora da União Europeia, custo de vida mensal de referência e regras de visto. Euro pela PTAX de {{ eur.data|data }} (€ 1 = R$ {{ eur.valor|num(2) }}).</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable">
+<thead><tr><th>País</th><th>Mensalidade/ano</th><th>Custo de vida/mês</th><th>Total 1º ano (estimativa)</th><th>Idioma</th></tr></thead>
+<tbody>{% for p in paises %}{% set tot = (p.propina_min + p.propina_max) / 2 + 12 * (p.vida_min + p.vida_max) / 2 %}
+<tr><td><a href="/estudar-na-europa/{{ p.slug }}/">{{ p.nome }}</a></td><td>{{ p.propina_min|eur }} – {{ p.propina_max|eur }}</td><td>{{ p.vida_min|eur }} – {{ p.vida_max|eur }}</td><td data-v="{{ tot }}">{{ tot|eur_brl }}</td><td>{{ p.idioma }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted small">Faixas indicativas revisadas em {{ eu_revisado }} a partir de fontes oficiais (Eurydice, DAAD, Campus France, DGES e portais nacionais). Cada instituição fixa os próprios valores; confirme sempre no site da universidade.</p>
+<div class="cards">{% for p in paises %}<a class="card" href="/estudar-na-europa/{{ p.slug }}/"><strong>Estudar {{ p.prep }} {{ p.nome }}</strong><span>{{ p.destaques[0] }}</span></a>{% endfor %}</div>
+{% endblock %}

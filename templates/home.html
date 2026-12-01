@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Faculfora: quanto custa e quanto rende estudar fora (EUA, Europa e Brasil){% endblock %}
+{% block desc %}Compare mensalidades, salários pós-formatura e retorno do investimento de {{ n_unis|num }} universidades americanas, {{ paises|length }} países europeus e {{ n_br|num }} cursos no Brasil, tudo convertido em reais.{% endblock %}
+{% block body %}
+<section class="hero">
+  <h1>Quanto custa e quanto rende <span class="hl">estudar fora</span>?</h1>
+  <p class="lead">Dados oficiais de {{ n_unis|num }} universidades dos EUA, {{ paises|length }} países da Europa e {{ n_br|num }} cursos de graduação no Brasil, com valores em reais pela cotação PTAX do Banco Central.</p>
+  <div class="search">
+    <input id="q" type="search" placeholder="Busque uma universidade, curso ou país (ex.: Harvard, Medicina, Portugal)" autocomplete="off" aria-label="Buscar">
+    <ul id="res" class="res"></ul>
+  </div>
+  <div class="pills">
+    <a class="pill" href="/simulador/custo-graduacao-exterior/">🧮 Simular custo total</a>
+    <a class="pill" href="/estudar-na-europa/portugal/">🇵🇹 Estudar em Portugal com ENEM</a>
+    <a class="pill" href="/estudar-na-europa/alemanha/">🇩🇪 Faculdade grátis na Alemanha</a>
+    <a class="pill" href="/eua/">🇺🇸 Universidades nos EUA</a>
+  </div>
+</section>
+
+<section class="grid3 kpis">
+  {{ m.stat("Dólar PTAX", "R$ " ~ usd.valor|num(2), usd.data|data) }}
+  {{ m.stat("Euro PTAX", "R$ " ~ eur.valor|num(2), eur.data|data) }}
+  {{ m.stat("Paridade de poder de compra", "R$ " ~ ppp.valor|num(2) ~ " por US$", "Banco Mundial " ~ (ppp.ano or "")) }}
+</section>
+
+{{ m.ad() }}
+
+<section>
+  <h2>Cursos nos EUA com dados de salário</h2>
+  <p class="muted">Salário mediano dos formados 4 anos após a graduação (bacharelado), segundo o Departamento de Educação dos EUA.</p>
+  <div class="cards">
+  {% for c in courses %}
+    <a class="card" href="/curso/{{ c.slug }}-eua/"><strong>{{ c.nome }}</strong><span>{{ c.e4_mediana|usd }}/ano · {{ c.n_unis }} universidades</span></a>
+  {% endfor %}
+  </div>
+  <p><a href="/cursos/">Ver todos os cursos →</a></p>
+</section>
+
+<section>
+  <h2>Estudar na Europa</h2>
+  <div class="cards">
+  {% for p in paises %}
+    <a class="card" href="/estudar-na-europa/{{ p.slug }}/"><strong>{{ p.nome }}</strong><span>Mensalidade: {{ p.propina_min|eur }}–{{ p.propina_max|eur }}/ano</span></a>
+  {% endfor %}
+  </div>
+</section>
+
+{% if elite %}
+<section>
+  <h2>Universidades americanas mais seletivas</h2>
+  <div class="cards">
+  {% for u in elite %}
+    <a class="card" href="/universidade/{{ u.slug }}/"><strong>{{ u.nome }}</strong><span>Aceitação {{ u.adm|pct(1) }} · {{ u.tuition|usd }}/ano</span></a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{{ m.ad() }}
+
+{% if br_cursos %}
+<section>
+  <h2>Os cursos mais procurados no Brasil</h2>
+  <div class="cards">
+  {% for c in br_cursos %}
+    <a class="card" href="/brasil/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.matriculas|num }} matrículas · {{ c.cursos|num }} cursos</span></a>
+  {% endfor %}
+  </div>
+  <p><a href="/brasil/cursos/">Ver todos os cursos no Brasil →</a></p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/busca.js?v=2" defer></script>{% endblock %}

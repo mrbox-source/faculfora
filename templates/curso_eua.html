@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ c.nome }} nos EUA: salários, custo e melhores universidades{% endblock %}
+{% block desc %}{{ c.nome }} nos Estados Unidos: salário mediano de {{ c.e4_mediana|usd }} ({{ c.e4_mediana|brl }}) 4 anos após a formatura, {{ c.n_unis }} universidades comparadas por custo-benefício.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Cursos", "/cursos/"), (c.nome ~ " nos EUA", None)]) }}{% endblock %}
+{% block body %}
+<article>
+<h1>{{ c.nome }} nos EUA: quanto custa e quanto rende</h1>
+<p class="lead">Ranking de custo-benefício de {{ c.n_unis }} universidades americanas que oferecem bacharelado em {{ c.nome }} <span class="muted">({{ c.desc_en }}, CIP {{ c.cip4[:2] }}.{{ c.cip4[2:] }})</span>, com cerca de {{ c.formados|num }} formados por ano.</p>
+
+<div class="grid4">
+  {{ m.stat("Salário mediano 1 ano após formar", c.e1_mediana|usd, c.e1_mediana|brl ~ "/ano") }}
+  {{ m.stat("Salário mediano 4 anos após formar", c.e4_mediana|usd, c.e4_mediana|brl ~ "/ano") }}
+  {{ m.stat("Mensalidade mediana (estrangeiro)", c.tuition_mediana|usd, c.tuition_mediana|brl ~ "/ano") }}
+  {{ m.stat("Dívida estudantil mediana", c.debt_mediana|usd, "dos formados americanos") }}
+</div>
+
+{% if c.e4_mediana and c.tuition_mediana %}
+<p class="callout">Payback: 4 anos de mensalidade mediana ({{ (c.tuition_mediana * 4)|usd }}) equivalem a <strong>{{ (c.tuition_mediana * 4 / c.e4_mediana)|anos }}</strong> do salário mediano de quem se forma em {{ c.nome }}. Em poder de compra, um salário de {{ c.e4_mediana|usd }} nos EUA corresponde a cerca de {{ c.e4_mediana|ppp }} por ano no Brasil (PPC do Banco Mundial), e não aos {{ c.e4_mediana|brl }} da conversão direta.</p>
+{% endif %}
+
+{{ m.ad() }}
+
+{% if c.top_ratio %}
+<h2>Melhor custo-benefício: salário ÷ mensalidade</h2>
+<p class="muted">Ordenado pela razão entre o salário mediano 4 anos após a formatura e a mensalidade anual para estrangeiros. Quanto maior, mais rápido o retorno.</p>
+<div class="scroll"><table class="t">
+<thead><tr><th>#</th><th>Universidade</th><th>Estado</th><th>Mensalidade</th><th>Salário 4 anos</th><th>Razão</th></tr></thead>
+<tbody>
+{% for r in c.top_ratio %}
+<tr><td>{{ loop.index }}</td><td><a href="/universidade/{{ r.slug }}/">{{ r.nome }}</a></td><td>{{ r.uf }}</td><td>{{ r.tuition|usd }}</td><td>{{ r.e4|usd }}</td><td>{{ r.ratio|num(2) }}×</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+{% if c.top_earn %}
+<h2>Maiores salários em {{ c.nome }}</h2>
+<div class="scroll"><table class="t">
+<thead><tr><th>#</th><th>Universidade</th><th>Salário 1 ano</th><th>Salário 4 anos</th><th>Em reais</th><th>Aceitação</th></tr></thead>
+<tbody>
+{% for r in c.top_earn %}
+<tr><td>{{ loop.index }}</td><td><a href="/universidade/{{ r.slug }}/">{{ r.nome }}</a></td><td>{{ r.e1|usd }}</td><td>{{ r.e4|usd }}</td><td>{{ r.e4|brl }}</td><td>{{ r.adm|pct }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+{{ m.ad() }}
+
+{% if br_rel %}
+<h2>E no Brasil? Cursos da mesma área</h2>
+<p>Cursos brasileiros classificados na mesma área (Cine Brasil/ISCED {{ c.isced }} – {{ isced_pt.get(c.isced, "") }}), segundo o Censo da Educação Superior {{ ano_inep }}:</p>
+<div class="cards">
+{% for b in br_rel %}<a class="card" href="/brasil/curso/{{ b.slug }}/"><strong>{{ b.nome }} no Brasil</strong><span>{{ b.cursos|num }} cursos · {{ b.vagas|num }} vagas</span></a>{% endfor %}
+</div>
+{% endif %}
+
+{% if us_rel %}
+<h2>Cursos relacionados nos EUA</h2>
+<div class="cards">{% for x in us_rel %}<a class="card" href="/curso/{{ x.slug }}-eua/"><strong>{{ x.nome }}</strong><span>{{ x.e4_mediana|usd }}/ano</span></a>{% endfor %}</div>
+{% endif %}
+
+{{ m.faq([
+  ("Quanto ganha quem se forma em " ~ c.nome ~ " nos EUA?", "O salário mediano 4 anos após a formatura é de " ~ c.e4_mediana|usd ~ " por ano (" ~ c.e4_mediana|brl ~ " pela cotação PTAX), considerando " ~ c.n_unis ~ " universidades."),
+  ("Qual a melhor universidade de " ~ c.nome ~ " pelo custo-benefício?", ("Pela razão salário/mensalidade, a primeira colocada é " ~ c.top_ratio[0].nome ~ ".") if c.top_ratio else "Não há dados suficientes de salário e mensalidade para este curso."),
+  ("Os salários valem para estrangeiros?", "Os dados do College Scorecard medem ex-alunos que receberam ajuda federal americana. Servem como referência do mercado de trabalho, mas brasileiros precisam de autorização de trabalho (OPT/H-1B) para trabalhar nos EUA após a formatura."),
+]) }}
+<p class="muted small">Fonte: College Scorecard, arquivo Most Recent Data by Field of Study (bacharelado, CREDLEV 3). Mediana entre instituições. Câmbio PTAX de {{ usd.data|data }}.</p>
+</article>
+{% endblock %}

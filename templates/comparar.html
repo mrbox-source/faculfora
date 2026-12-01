@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ a.nome }} vs {{ b.nome }}: custo, admissão e salários{% endblock %}
+{% block desc %}Comparação lado a lado entre {{ a.nome }} e {{ b.nome }}: mensalidade em reais, taxa de aceitação, SAT, taxa de conclusão e salário dos formados.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("EUA", "/eua/"), (a.nome ~ " vs " ~ b.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ a.nome }} vs {{ b.nome }}</h1>
+<p class="lead">Qual vale mais a pena para um estudante brasileiro? Comparação com dados oficiais do Departamento de Educação dos EUA, convertidos pela PTAX de {{ usd.data|data }}.</p>
+{% macro w(x, y, lower=False) %}{% if x is not none and y is not none and x != y %}{{ "win" if ((x < y) if lower else (x > y)) else "" }}{% endif %}{% endmacro %}
+<div class="scroll"><table class="t cmp">
+<thead><tr><th></th><th><a href="/universidade/{{ a.slug }}/">{{ a.nome }}</a></th><th><a href="/universidade/{{ b.slug }}/">{{ b.nome }}</a></th></tr></thead>
+<tbody>
+<tr><th>Localização</th><td>{{ a.cidade }}, {{ a.uf }}</td><td>{{ b.cidade }}, {{ b.uf }}</td></tr>
+<tr><th>Tipo</th><td>{{ a.control }}</td><td>{{ b.control }}</td></tr>
+<tr><th>Mensalidade anual</th><td class="{{ w(a.tuition, b.tuition, True) }}">{{ a.tuition|usd }}<br><small>{{ a.tuition|brl }}</small></td><td class="{{ w(b.tuition, a.tuition, True) }}">{{ b.tuition|usd }}<br><small>{{ b.tuition|brl }}</small></td></tr>
+<tr><th>Custo total anual</th><td class="{{ w(a.cost, b.cost, True) }}">{{ a.cost|usd }}</td><td class="{{ w(b.cost, a.cost, True) }}">{{ b.cost|usd }}</td></tr>
+<tr><th>Taxa de aceitação</th><td>{{ a.adm|pct(1) }}</td><td>{{ b.adm|pct(1) }}</td></tr>
+<tr><th>SAT (25–75%)</th><td>{% if a.sat %}{{ a.sat[0] }}–{{ a.sat[1] }}{% else %}—{% endif %}</td><td>{% if b.sat %}{{ b.sat[0] }}–{{ b.sat[1] }}{% else %}—{% endif %}</td></tr>
+<tr><th>Alunos de graduação</th><td>{{ a.ugds|num }}</td><td>{{ b.ugds|num }}</td></tr>
+<tr><th>% estrangeiros</th><td>{{ a.nra|pct(1) }}</td><td>{{ b.nra|pct(1) }}</td></tr>
+<tr><th>Taxa de conclusão</th><td class="{{ w(a.grad, b.grad) }}">{{ a.grad|pct(1) }}</td><td class="{{ w(b.grad, a.grad) }}">{{ b.grad|pct(1) }}</td></tr>
+<tr><th>Salário mediano (10 anos)</th><td class="{{ w(a.earn10, b.earn10) }}">{{ a.earn10|usd }}</td><td class="{{ w(b.earn10, a.earn10) }}">{{ b.earn10|usd }}</td></tr>
+<tr><th>Dívida mediana</th><td class="{{ w(a.debt, b.debt, True) }}">{{ a.debt|usd }}</td><td class="{{ w(b.debt, a.debt, True) }}">{{ b.debt|usd }}</td></tr>
+</tbody></table></div>
+{{ m.ad() }}
+<h2>Resumo</h2>
+<p>
+{% if a.tuition and b.tuition %}A mensalidade da {{ a.nome if a.tuition < b.tuition else b.nome }} é {{ ((a.tuition - b.tuition)|abs)|usd }} mais barata por ano ({{ ((a.tuition - b.tuition)|abs)|brl }}). {% endif %}
+{% if a.adm is not none and b.adm is not none %}A {{ a.nome if a.adm < b.adm else b.nome }} é mais seletiva. {% endif %}
+{% if a.earn10 and b.earn10 %}Dez anos após o ingresso, os ex-alunos da {{ a.nome if a.earn10 > b.earn10 else b.nome }} ganham mais em mediana ({{ [a.earn10, b.earn10]|max|usd }} contra {{ [a.earn10, b.earn10]|min|usd }}).{% endif %}
+</p>
+<p class="muted small">Fonte: College Scorecard (institution-level, dados mais recentes). Verde = melhor valor na linha.</p>
+{% endblock %}

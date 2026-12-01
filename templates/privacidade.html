@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Política de Privacidade – Faculfora{% endblock %}
+{% block desc %}Como a Faculfora trata dados pessoais, cookies e publicidade, conforme a LGPD.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Privacidade", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Política de Privacidade</h1>
+<p>Última atualização: {{ hoje|data }}.</p>
+<p>A Faculfora (faculfora.com.br) respeita a sua privacidade e segue a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD). Não pedimos cadastro e não coletamos diretamente dados pessoais como nome ou CPF.</p>
+<h2>Cookies e publicidade</h2>
+<p>Usamos cookies próprios e de terceiros para medir a audiência e exibir anúncios. Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base em visitas anteriores do usuário a este e a outros sites. O uso de cookies de publicidade pelo Google permite que ele e seus parceiros veiculem anúncios com base nas visitas a este site e/ou a outros sites na Internet.</p>
+<p>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Configurações de anúncios do Google</a> ou em <a href="https://www.aboutads.info/" target="_blank" rel="noopener">www.aboutads.info</a>. Saiba mais sobre <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">como o Google usa dados</a>.</p>
+<h2>Dados de navegação</h2>
+<p>Nossos servidores e ferramentas de estatística registram dados técnicos (endereço IP, navegador, páginas visitadas) para segurança e análise de audiência agregada. A Cloudflare atua como provedora de rede e segurança.</p>
+<h2>Seus direitos</h2>
+<p>Você pode solicitar informações, correção ou exclusão de dados pelo e-mail <a href="mailto:{{ contato_email }}">{{ contato_email }}</a>.</p>
+</article>
+{% endblock %}

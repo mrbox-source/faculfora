@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ c.nome }} em {{ uf.nome }}: faculdades, vagas e concorrência ({{ ano_inep }}){% endblock %}
+{% block desc %}Onde estudar {{ c.nome }} em {{ uf.nome }}: {{ uf.cursos|num }} cursos, {{ uf.vagas|num }} vagas e {{ uf.conc|num(1) }} candidatos por vaga, com a lista de instituições.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Cursos no Brasil", "/brasil/cursos/"), (c.nome, "/brasil/curso/" ~ c.slug ~ "/"), (uf.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ c.nome }} em {{ uf.nome }}</h1>
+<p class="lead">{{ uf.cursos|num }} cursos de {{ c.nome }} em {{ uf.nome }} ({{ uf.pct_publica|pct100 }} em instituições públicas, {{ uf.pct_ead|pct100 }} EAD), com {{ uf.matriculas|num }} alunos matriculados.</p>
+<div class="grid4">
+  {{ m.stat("Vagas", uf.vagas|num) }}
+  {{ m.stat("Candidatos por vaga", uf.conc|num(1)) }}
+  {{ m.stat("Ingressantes", uf.ingressantes|num) }}
+  {{ m.stat("Concluintes", uf.concluintes|num) }}
+</div>
+{{ m.ad() }}
+<h2>Instituições que oferecem {{ c.nome }} em {{ uf.nome }}</h2>
+<div class="scroll"><table class="t sortable">
+<thead><tr><th>Instituição</th><th>Cidade</th><th>Rede</th><th>Modalidade</th><th>Vagas</th><th>Ingressantes</th><th>Matrículas</th><th>Concluintes</th></tr></thead>
+<tbody>{% for r in uf.top %}<tr><td>{{ r.ies }}</td><td>{{ r.mun }}</td><td>{{ r.rede }}</td><td>{{ r.mod }}</td><td>{{ r.vagas|num }}</td><td>{{ r.ing|num }}</td><td>{{ r.mat|num }}</td><td>{{ r.conc|num }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p><a href="/brasil/curso/{{ c.slug }}/">{{ c.nome }} em todo o Brasil →</a> · <a href="/simulador/custo-graduacao-exterior/">Quanto custaria estudar fora? →</a></p>
+<p class="muted small">Fonte: INEP – Microdados do Censo da Educação Superior {{ ano_inep }}.</p>
+{% endblock %}
