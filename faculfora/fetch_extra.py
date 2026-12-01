@@ -43,6 +43,12 @@ def sisu(raw: Path) -> dict:
         log.warning("Página de documentos do Sisu: %s", e)
         links = []
     log.info("Sisu: %d planilhas encontradas na página do MEC", len(links))
+    if not links:
+        try:
+            h = http_get(SISU_DOCS).decode("utf-8", "replace")
+            log.info("Sisu: página com %d bytes; título: %s", len(h), (re.findall(r"<title>(.*?)</title>", h, re.S) or ["?"])[0][:80])
+        except Exception as e:  # noqa: BLE001
+            log.info("Sisu: página inacessível (%s)", e)
     y0 = dt.date.today().year
     for y in range(y0, y0 - 3, -1):  # padrões conhecidos dos nomes de arquivo
         links += [f"{SISU_REL}portal-sisu-sisu-{y}-inscricoes-e-notas-de-corte.xlsx",
@@ -55,10 +61,15 @@ def sisu(raw: Path) -> dict:
                 break
             except Exception as e:  # noqa: BLE001
                 log.warning("Sisu %s: %s", url, e)
-    if not out:
-        cached = sorted((raw / "sisu").glob("*.xlsx"))
-        for c in cached:
-            out["notas" if "notas" in c.name else "vagas"] = c
+    repo = Path(__file__).resolve().parent.parent / "data" / "sisu"  # cópia versionada (baixada pelo navegador)
+    for kind in ("notas", "vagas"):
+        if kind in out:
+            continue
+        cands = sorted((raw / "sisu").glob("*.xlsx")) + sorted(repo.glob("*.xlsx"))
+        cands = [c for c in cands if (("notas" in c.name) == (kind == "notas"))]
+        if cands:
+            out[kind] = sorted(cands, key=lambda c: c.name)[-1]
+            log.info("Sisu %s: usando arquivo local %s", kind, out[kind].name)
     return out
 
 
