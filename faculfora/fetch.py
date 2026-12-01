@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 log = logging.getLogger("faculfora.fetch")
-UA = "Mozilla/5.0 (compatible; faculfora-bot/1.0; +https://faculfora.com.br/sobre/)"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 # download.inep.gov.br serve a cadeia de certificados incompleta (falta o intermediário),
 # então para esse host público de dados abertos a verificação é desativada.
 INSECURE_HOSTS = {"download.inep.gov.br"}
