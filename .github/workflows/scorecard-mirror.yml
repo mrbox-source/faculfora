@@ -18,17 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Baixar Scorecard
-        run: python scripts/mirror_scorecard.py
-      - name: Publicar na release scorecard-data
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Diagnóstico de acesso
         run: |
-          gh release view scorecard-data >/dev/null 2>&1 || \
-            gh release create scorecard-data --title "College Scorecard (espelho)" \
-              --notes "Espelho automático dos arquivos Most Recent Cohorts do College Scorecard (U.S. Department of Education), domínio público."
-          ls -la mirror
-          gh release upload scorecard-data mirror/SOURCE.txt mirror/Most-Recent-Cohorts-Institution.zip mirror/Most-Recent-Cohorts-Field-of-Study.zip --clobber
+          H=(-H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: en-US,en;q=0.9" -H "Referer: https://collegescorecard.ed.gov/data/")
+          for u in https://collegescorecard.ed.gov/data/ \
+                   https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip \
+                   "https://api.data.gov/ed/collegescorecard/v1/schools.json?api_key=DEMO_KEY&per_page=1&fields=id,school.name"; do
+            echo "== $u"; curl -sS -o /dev/null -w "%{http_code} %{size_download}\n" --compressed "${H[@]}" -r 0-1000 "$u" || true
+          done
+          curl -sS -I "${H[@]}" https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip | head -20 || true
