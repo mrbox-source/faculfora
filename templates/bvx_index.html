@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Brasil ou exterior? Custo e salário por curso comparados{% endblock %}
+{% block desc %}Compare, curso a curso, a mensalidade e o salário no Brasil com os de EUA, Canadá, Portugal e Europa, em reais.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Brasil x exterior", None)]) }}{% endblock %}
+{% block body %}
+<h1>Brasil ou exterior? Compare por curso</h1>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Mensalidade particular (BR)</th><th>Salário inicial (BR)</th><th>Salário 1 ano (EUA)</th></tr></thead><tbody>
+{% for x in comps %}<tr><td><a href="/brasil-vs-exterior/{{ x.c.slug }}/">{{ x.c.nome }}</a></td><td>{{ x.c.fies.mediana|reais if x.c.fies else "—" }}</td><td>{{ x.c.salario.mediana|reais if x.c.salario else "—" }}</td><td>{{ x.eua.e1_mediana|usd if x.eua else "—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

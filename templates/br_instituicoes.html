@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Ranking das faculdades do Brasil pelo IGC do MEC ({{ ano_ind }}){% endblock %}
+{% block desc %}As {{ insts|length|num }} instituições de ensino superior do Brasil ordenadas pelo Índice Geral de Cursos (IGC) do MEC/INEP {{ ano_ind }}.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Instituições", None)]) }}{% endblock %}
+{% block body %}
+<h1>Ranking das faculdades brasileiras pelo IGC ({{ ano_ind }})</h1>
+<p class="lead">O IGC (Índice Geral de Cursos) é a nota oficial do MEC para a instituição como um todo, de 1 a 5, combinando a avaliação dos cursos de graduação (CPC) e da pós-graduação (Capes).</p>
+{{ m.ad() }}
+<div class="search"><input id="f" type="search" placeholder="Filtrar por nome, sigla ou estado" oninput="var q=this.value.toLowerCase();document.querySelectorAll('#tb tr').forEach(function(r){r.hidden=r.textContent.toLowerCase().indexOf(q)<0})"></div>
+<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Instituição</th><th>UF</th><th>Rede</th><th>IGC contínuo</th><th>Faixa</th><th>Alunos</th></tr></thead><tbody id="tb">
+{% for i in insts %}<tr><td>{{ loop.index }}</td><td><a href="/brasil/instituicao/{{ i.slug }}/">{{ i.sigla ~ " – " if i.sigla }}{{ i.nome }}</a></td><td>{{ i.uf }}</td><td>{{ i.rede }}</td><td>{{ i.igc.igc|nota }}</td><td>{{ i.igc.faixa|num }}</td><td>{{ i.matriculas|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP – Indicadores de Qualidade da Educação Superior {{ ano_ind }}.</p>
+{% endblock %}

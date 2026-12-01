@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Cursos superiores em Portugal: desemprego, notas e estrangeiros ({{ pt.ano }}){% endblock %}
+{% block desc %}{{ pt.cursos|length }} licenciaturas e mestrados integrados em Portugal com taxa de desemprego dos diplomados, nota final média e percentual de alunos estrangeiros (InfoCursos {{ pt.ano }}).{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Estudar na Europa", "/estudar-na-europa/"), ("Portugal", "/estudar-na-europa/portugal/"), ("Cursos", None)]) }}{% endblock %}
+{% block body %}
+<h1>Cursos em Portugal: empregabilidade e dados oficiais</h1>
+<p class="lead">Dados do portal InfoCursos do Ministério da Educação de Portugal ({{ pt.ano }}) para licenciaturas e mestrados integrados. A taxa de desemprego registado mede os diplomados inscritos nos centros de emprego (IEFP).</p>
+{{ m.ad() }}
+<div class="search"><input type="search" placeholder="Filtrar curso" oninput="var q=this.value.toLowerCase();document.querySelectorAll('#tb tr').forEach(function(r){r.hidden=r.textContent.toLowerCase().indexOf(q)<0})"></div>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Instituições</th><th>Desemprego médio</th><th>Inscritos</th></tr></thead><tbody id="tb">
+{% for c in pt.cursos %}<tr><td><a href="/portugal/curso/{{ c.slug }}/">{{ c.nome }}</a></td><td>{{ c.n }}</td><td>{{ c.desemprego|pct100 }}</td><td>{{ c.inscritos|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Instituições</h2>
+<div class="cards">{% for i in pt.inst[:60] %}<a class="card" href="/portugal/instituicao/{{ i.slug }}/"><strong>{{ i.nome }}</strong><span>{{ i.natureza }} · {{ i.inscritos|num }} alunos</span></a>{% endfor %}</div>
+<p class="muted small">Fonte: DGEEC – InfoCursos {{ pt.ano }}.</p>
+{% endblock %}

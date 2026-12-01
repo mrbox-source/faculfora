@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Bolsas ProUni {{ ano }}: cursos com mais bolsas concedidas{% endblock %}
+{% block desc %}Os cursos com mais bolsas do ProUni concedidas em {{ ano }}, com a proporção de bolsas integrais e o número de instituições.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("ProUni", None)]) }}{% endblock %}
+{% block body %}
+<h1>Bolsas do ProUni concedidas em {{ ano }}</h1>
+<p class="lead">Número de bolsas efetivamente concedidas por curso, segundo os dados abertos do MEC. Veja também as bolsas de cada faculdade na página da <a href="/brasil/instituicoes/">instituição</a>.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Bolsas</th><th>% integrais</th><th>Instituições</th></tr></thead><tbody>
+{% for x in lst %}<tr><td>{% if x.slug in br_slugs %}<a href="/brasil/curso/{{ x.slug }}/">{{ x.nome }}</a>{% else %}{{ x.nome }}{% endif %}</td><td>{{ x.bolsas|num }}</td><td>{{ (100 * x.integrais / x.bolsas)|num }}%</td><td>{{ x.ies|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: MEC – Bolsas concedidas e perfil dos beneficiários do ProUni, {{ ano }}.</p>
+{% endblock %}

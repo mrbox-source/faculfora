@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set nat = ca.prov[0] %}
+{% block title %}Estudar no Canadá: mensalidade para estrangeiros por província e curso ({{ ca.ano }}){% endblock %}
+{% block desc %}Mensalidade média de graduação para estudantes internacionais no Canadá em {{ ca.ano }}: CAD {{ nat.total|num }} por ano (≈ {{ nat.total|fx_brl('cad') }}), por província e área de estudo.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Estudar no Canadá", None)]) }}{% endblock %}
+{% block body %}
+<h1>Estudar no Canadá: quanto custa a graduação</h1>
+<p class="lead">Mensalidade média ponderada de graduação (undergraduate) para estudantes internacionais em tempo integral, ano letivo {{ ca.ano }}, segundo a Statistics Canada. Dólar canadense PTAX: R$ {{ fx.cad.valor|num(2) }}.</p>
+<div class="grid3">{{ m.stat("Média nacional por ano", "CAD " ~ nat.total|num, nat.total|fx_brl('cad')) }}{{ m.stat("4 anos de mensalidade", (4 * nat.total)|fx_brl('cad')) }}{% if bras %}{{ m.stat("Brasileiros estudando no Canadá", bras.n|num, "UNESCO, " ~ bras.ano) }}{% endif %}</div>
+{{ m.ad() }}
+<h2>Por província</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Província</th><th>Mensalidade anual</th><th>Em reais</th></tr></thead><tbody>
+{% for p in ca.prov if p.geo != "Canada" %}<tr><td><a href="/estudar-no-canada/{{ p.slug }}/">{{ p.nome }}</a></td><td data-v="{{ p.total }}">CAD {{ p.total|num }}</td><td>{{ p.total|fx_brl('cad') }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Por área de estudo (média nacional)</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Área</th><th>Mensalidade anual</th><th>Em reais</th></tr></thead><tbody>
+{% for c in nat.campos %}<tr><td>{{ c.campo }}</td><td data-v="{{ c.valor }}">CAD {{ c.valor|num }}</td><td>{{ c.valor|fx_brl('cad') }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: Statistics Canada, tabela 37-10-0005-01 (International undergraduate tuition fees by field of study), licença Open Government – Canada.</p>
+{% endblock %}

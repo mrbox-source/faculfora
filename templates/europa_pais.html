@@ -12,10 +12,11 @@
   {{ m.stat("Mensalidade anual (não-UE)", p.propina_min|eur ~ " – " ~ p.propina_max|eur, p.propina_min|eur_brl ~ " – " ~ p.propina_max|eur_brl) }}
   {{ m.stat("Custo de vida mensal", p.vida_min|eur ~ " – " ~ p.vida_max|eur, p.vida_min|eur_brl ~ " – " ~ p.vida_max|eur_brl) }}
   {{ m.stat("Estimativa do 1º ano", (pm + 12 * vm)|eur, (pm + 12 * vm)|eur_brl) }}
-  {{ m.stat("Idioma", p.idioma) }}
+  {% if p.brasileiros %}{{ m.stat("Brasileiros estudando " ~ p.prep ~ " " ~ p.nome, p.brasileiros.n|num, "UNESCO, " ~ p.brasileiros.ano) }}{% else %}{{ m.stat("Idioma", p.idioma) }}{% endif %}
 </div>
 <p class="callout">Uma graduação de 3 a 4 anos {{ p.prep }} {{ p.nome }} custa, na faixa média, entre <strong>{{ (3 * (pm + 12 * vm))|eur_brl }}</strong> e <strong>{{ (4 * (pm + 12 * vm))|eur_brl }}</strong>, somando mensalidade e custo de vida, pelo euro PTAX de {{ eur.data|data }}. <a href="/simulador/custo-graduacao-exterior/?pais={{ p.slug }}">Simule com seus valores →</a></p>
 {{ m.ad() }}
+{% if p.slug == "portugal" %}<p><a href="/portugal/cursos/">Desemprego dos diplomados e notas por curso em Portugal (InfoCursos) →</a></p>{% endif %}
 <h2>Visto de estudante</h2>
 <p>{{ p.visto }}</p>
 <h2>Por que estudar {{ p.prep }} {{ p.nome }}</h2>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Estudar na Austrália: mensalidade de graduação por área e universidade{% endblock %}
+{% block desc %}Mensalidades oficiais de bacharelado para estrangeiros em {{ au.unis|length }} instituições australianas (registro CRICOS), em dólares australianos e reais.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Estudar na Austrália", None)]) }}{% endblock %}
+{% block body %}
+<h1>Estudar na Austrália: quanto custa a graduação</h1>
+<p class="lead">Valores de mensalidade registrados no CRICOS, o cadastro oficial de cursos para estudantes com visto, do governo australiano. Dólar australiano PTAX: R$ {{ fx.aud.valor|num(2) }}.</p>
+{% if bras %}<div class="grid3">{{ m.stat("Brasileiros estudando na Austrália", bras.n|num, "UNESCO, " ~ bras.ano) }}</div>{% endif %}
+{{ m.ad() }}
+<h2>Mensalidade anual mediana por área</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Área</th><th>Mediana anual</th><th>Em reais</th><th>Cursos</th></tr></thead><tbody>
+{% for c in au.campos %}<tr><td>{{ c.campo }}</td><td data-v="{{ c.mediana }}">AUD {{ c.mediana|num }}</td><td>{{ c.mediana|fx_brl('aud') }}</td><td>{{ c.n|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Instituições</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Instituição</th><th>Bacharelados</th><th>Mensalidade anual mediana</th><th>Em reais</th></tr></thead><tbody>
+{% for u in au.unis %}<tr><td><a href="/australia/universidade/{{ u.slug }}/">{{ u.nome }}</a></td><td>{{ u.cursos|length }}</td><td data-v="{{ u.mediana or 0 }}">AUD {{ u.mediana|num }}</td><td>{{ u.mediana|fx_brl('aud') }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: Department of Education (Austrália) – CRICOS, data.gov.au, licença CC BY 2.5 AU. Mensalidade anual estimada = valor total ÷ duração.</p>
+{% endblock %}

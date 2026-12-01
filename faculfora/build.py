@@ -11,12 +11,41 @@ import sys
 import time
 from pathlib import Path
 
+from . import br_extra, intl
 from .etl import load_br, load_us
 from .fetch import fetch_all
+from .fetch_extra import fetch_extra
 from .render import build_site
+from .render_extra import enrich
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("faculfora.build")
+
+
+def _safe(name, fn, default, *a):
+    try:
+        return fn(*a)
+    except Exception:  # noqa: BLE001
+        log.exception("%s: erro ao processar", name)
+        return default
+
+
+def load_extra(data: Path, br: dict) -> dict:
+    raw = data / "raw"
+    f = fetch_extra(raw, br_extra.CBO_KEEP)
+    ic = f["infocursos"] or (None, None)
+    return {
+        "sisu": _safe("Sisu", br_extra.load_sisu, {"ofertas": [], "cursos": [], "ies": {}, "ano": None}, f["sisu"]),
+        "indicadores": _safe("CPC/IGC", br_extra.load_indicadores, {"cpc": {}, "igc": {}, "ano": None}, f["indicadores"]),
+        "prouni": _safe("ProUni", br_extra.load_prouni, {"por_ies": {}, "por_curso": {}, "ano": None}),
+        "fies": _safe("FIES", br_extra.load_fies, {"por_ies": {}, "por_slug": {}, "ano": None}, br.get("curso_map", {})),
+        "salarios": _safe("CAGED", br_extra.load_salarios, {}, f["caged"]),
+        "enem": _safe("ENEM", br_extra.load_enem, {"municipios": [], "ufs": [], "ano": None}, f["enem"]),
+        "infocursos": _safe("InfoCursos", intl.load_infocursos, {"cursos": [], "inst": [], "ano": None}, *ic),
+        "statcan": _safe("StatCan", intl.load_statcan, {}, f["statcan"]),
+        "cricos": _safe("CRICOS", intl.load_cricos, {}, f["cricos"]),
+        "uis": _safe("UIS", intl.load_uis, {}, f["uis"]),
+    }
 
 
 def main() -> int:
@@ -33,8 +62,15 @@ def main() -> int:
         log.error("Nenhum dado carregado; mantendo a versão publicada.")
         return 1
 
+    ex = load_extra(data, br)
+    try:
+        enrich(us, br, ex)
+    except Exception:  # noqa: BLE001
+        log.exception("Falha ao enriquecer páginas")
+
     build_dir = data / f"build-{int(time.time())}"
-    n = build_site(build_dir, us, br, {"usd": src["usd"], "eur": src["eur"], "ppp": src["ppp"]})
+    fx = {k: src[k] for k in ("usd", "eur", "ppp", "cad", "aud", "gbp")}
+    n = build_site(build_dir, us, br, fx, extra=ex)
 
     www = data / "www"
     tmp = data / "www.tmp"

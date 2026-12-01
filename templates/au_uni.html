@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ u.nome }}: bacharelados e mensalidade em reais{% endblock %}
+{% block desc %}{{ u.cursos|length }} bacharelados da {{ u.nome }} para estudantes estrangeiros, com duração e mensalidade oficial em dólares australianos e reais.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Estudar na Austrália", "/estudar-na-australia/"), (u.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ u.nome }}</h1>
+<p class="lead">{{ u.cursos|length }} bacharelados registrados no CRICOS{% if u.tipo %} ({{ u.tipo }}){% endif %}. Mensalidade anual mediana: <strong>AUD {{ u.mediana|num }}</strong> ({{ u.mediana|fx_brl('aud') }}).{% if u.site %} Site: <a href="{{ u.site }}" rel="nofollow noopener" target="_blank">{{ u.site }}</a>{% endif %}</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Área</th><th>Duração</th><th>Mensalidade/ano</th><th>Em reais</th><th>Total do curso</th><th>Local</th></tr></thead><tbody>
+{% for c in u.cursos %}<tr><td>{{ c.nome }}</td><td>{{ c.campo }}</td><td>{{ c.anos|num(1) }} anos</td><td data-v="{{ c.anual or 0 }}">AUD {{ c.anual|num }}</td><td>{{ c.anual|fx_brl('aud') }}</td><td>AUD {{ c.tuition|num }}</td><td>{{ c.local }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: CRICOS (data.gov.au), CC BY 2.5 AU.</p>
+{% endblock %}

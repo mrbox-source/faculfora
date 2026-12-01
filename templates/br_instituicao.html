@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set nome = (i.sigla ~ " – " if i.sigla else "") ~ i.nome %}
+{% block title %}{{ nome }}: nota no MEC (IGC/CPC), cursos, Sisu e mensalidades{% endblock %}
+{% block desc %}{{ i.nome }} ({{ i.municipio }}{{ "/" if i.municipio }}{{ i.uf }}): {% if i.igc %}IGC {{ i.igc.faixa|num }} no MEC, {% endif %}{{ i.matriculas|num }} alunos, cursos com nota Enade/CPC{% if i.sisu %}, notas de corte do Sisu{% endif %}{% if i.prouni %} e bolsas ProUni{% endif %}.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Instituições", "/brasil/instituicoes/"), (i.sigla or i.nome, None)]) }}{% endblock %}
+{% block body %}
+<article>
+<h1>{{ i.nome }}{% if i.sigla %} ({{ i.sigla }}){% endif %}</h1>
+<p class="lead">Instituição {{ i.rede|lower }} {% if i.municipio %}com sede em {{ i.municipio }}/{{ i.uf }}{% else %}em {{ i.uf }}{% endif %}, com {{ i.matriculas|num }} alunos de graduação em {{ i.ofertas|num }} ofertas de curso (Censo da Educação Superior {{ ano_inep }}).</p>
+<div class="grid4">
+  {{ m.stat("IGC (nota da instituição)", (i.igc.faixa|num if i.igc and i.igc.faixa else "—") ~ " / 5", ("contínuo " ~ i.igc.igc|nota ~ " · MEC " ~ ano_ind) if i.igc else "sem IGC") }}
+  {{ m.stat("Alunos matriculados", i.matriculas|num) }}
+  {{ m.stat("Vagas por ano", i.vagas|num) }}
+  {{ m.stat("Concluintes por ano", i.concluintes|num) }}
+</div>
+{{ m.ad() }}
+{% if i.sisu %}
+<h2>Notas de corte no Sisu {{ ano_sisu }}</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Turno</th><th>Campus</th><th>Nota de corte (ampla)</th><th>Vagas</th><th>Inscritos</th></tr></thead><tbody>
+{% for o in i.sisu.ofertas[:60] %}<tr><td><a href="/sisu/{{ o.ies_slug }}/{{ o.slug }}/">{{ o.curso }}</a></td><td>{{ o.turno }}</td><td>{{ o.municipio }}</td><td>{{ o.nota_ac|nota }}</td><td>{{ o.vagas|num }}</td><td>{{ o.inscritos|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if i.sisu.ofertas|length > 60 %}<p><a href="/sisu/{{ i.sisu.slug }}/">Ver todas as {{ i.sisu.ofertas|length }} notas de corte →</a></p>{% endif %}
+{% endif %}
+{% if i.cpc %}
+<h2>Avaliação dos cursos no MEC (Enade e CPC {{ ano_ind }})</h2>
+<p class="muted">CPC (Conceito Preliminar de Curso) vai de 1 a 5; 3 é o mínimo satisfatório. Só aparecem os cursos avaliados no ciclo mais recente.</p>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso (área)</th><th>Município</th><th>Conceito Enade</th><th>CPC</th></tr></thead><tbody>
+{% for c in i.cpc %}<tr><td>{% if c.curso_slug %}<a href="/brasil/curso/{{ c.curso_slug }}/">{{ c.area }}</a>{% else %}{{ c.area }}{% endif %}{% if c.ead %} <small class="muted">EAD</small>{% endif %}</td><td>{{ c.municipio }}/{{ c.uf }}</td><td>{{ c.enade|nota }}</td><td><strong>{{ c.cpc|num if c.cpc else "SC" }}</strong></td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if i.prouni %}
+<h2>Bolsas ProUni concedidas ({{ ano_prouni }})</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Bolsas</th><th>Integrais</th><th>EAD</th></tr></thead><tbody>
+{% for p in i.prouni[:40] %}<tr><td>{{ p.curso }}</td><td>{{ p.bolsas|num }}</td><td>{{ p.integrais|num }}</td><td>{{ p.ead|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if i.fies %}
+<h2>Mensalidades informadas ao FIES ({{ ano_fies }})</h2>
+<p class="muted">Valor médio por mês declarado pela instituição na oferta do FIES de {{ ano_fies }} (sem descontos). Os valores atuais podem ser maiores.</p>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Turno</th><th>Local</th><th>Mensalidade</th></tr></thead><tbody>
+{% for f in i.fies[:80] %}<tr><td>{{ f.curso }}</td><td>{{ f.turno }}</td><td>{{ f.municipio }}</td><td data-v="{{ f.mensalidade }}">{{ f.mensalidade|reais }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+<h2>Cursos com mais alunos</h2>
+<div class="cards">{% for c in i.cursos_top[:18] %}{% if c.slug %}<a class="card" href="/brasil/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.mat|num }} alunos</span></a>{% endif %}{% endfor %}</div>
+<p class="muted small">Fontes: INEP (Censo da Educação Superior {{ ano_inep }}; Indicadores de Qualidade {{ ano_ind }}), MEC (Sisu {{ ano_sisu }}, ProUni {{ ano_prouni }}, FIES {{ ano_fies }}). Código e-MEC {{ i.co }}.</p>
+</article>
+{% endblock %}

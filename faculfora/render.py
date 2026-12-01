@@ -9,7 +9,9 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+import math
+
+from jinja2 import Environment, FileSystemLoader, Undefined, select_autoescape
 
 from . import europe
 from .taxonomy import ISCED_PT
@@ -20,8 +22,12 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
          "setembro", "outubro", "novembro", "dezembro"]
 
 
+def _none(v):
+    return v is None or isinstance(v, Undefined) or (isinstance(v, float) and math.isnan(v))
+
+
 def fmt_num(v, dec=0):
-    if v is None:
+    if _none(v):
         return "—"
     s = f"{v:,.{dec}f}"
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
@@ -45,16 +51,19 @@ class Site:
         usd, eur, ppp = ctx["usd"]["valor"], ctx["eur"]["valor"], ctx["ppp"]["valor"]
         f = self.env.filters
         f["num"] = fmt_num
-        f["usd"] = lambda v: "—" if v is None else "US$ " + fmt_num(v)
-        f["eur"] = lambda v: "—" if v is None else fmt_num(v) + " €"
-        f["brl"] = lambda v: "—" if v is None else "R$ " + fmt_num(v * usd)
-        f["eur_brl"] = lambda v: "—" if v is None else "R$ " + fmt_num(v * eur)
-        f["ppp"] = lambda v: "—" if v is None else "R$ " + fmt_num(v * ppp)
-        f["pct"] = lambda v, d=0: "—" if v is None else fmt_num(v * 100, d) + "%"
-        f["pct100"] = lambda v, d=1: "—" if v is None else fmt_num(v, d) + "%"
+        f["usd"] = lambda v: "—" if _none(v) else "US$ " + fmt_num(v)
+        f["eur"] = lambda v: "—" if _none(v) else fmt_num(v) + " €"
+        f["brl"] = lambda v: "—" if _none(v) else "R$ " + fmt_num(v * usd)
+        f["eur_brl"] = lambda v: "—" if _none(v) else "R$ " + fmt_num(v * eur)
+        f["reais"] = lambda v, d=0: "—" if _none(v) else "R$ " + fmt_num(v, d)
+        f["fx_brl"] = lambda v, m: "—" if _none(v) else "R$ " + fmt_num(v * ctx["fx"][m]["valor"])
+        f["nota"] = lambda v: "—" if _none(v) else fmt_num(v, 2)
+        f["ppp"] = lambda v: "—" if _none(v) else "R$ " + fmt_num(v * ppp)
+        f["pct"] = lambda v, d=0: "—" if _none(v) else fmt_num(v * 100, d) + "%"
+        f["pct100"] = lambda v, d=1: "—" if _none(v) else fmt_num(v, d) + "%"
         f["data"] = fmt_data
         def anos(v):
-            if v is None:
+            if _none(v):
                 return "—"
             r = round(v, 1)
             txt = fmt_num(r, 0 if r == int(r) else 1)
@@ -72,7 +81,7 @@ class Site:
             self.urls.append((url, prio))
 
 
-def build_site(out: Path, us: dict, br: dict, fx: dict):
+def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = None):
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -80,7 +89,7 @@ def build_site(out: Path, us: dict, br: dict, fx: dict):
     site_url = os.environ.get("SITE_URL", "https://faculfora.com.br").rstrip("/")
     ctx = {
         "site_url": site_url, "site_nome": "Faculfora", "hoje": hoje,
-        "usd": fx["usd"], "eur": fx["eur"], "ppp": fx["ppp"],
+        "usd": fx["usd"], "eur": fx["eur"], "ppp": fx["ppp"], "fx": fx,
         "adsense_client": os.environ.get("ADSENSE_CLIENT", "").strip(),
         "adsense_slot": os.environ.get("ADSENSE_SLOT", "").strip(),
         "ga_id": os.environ.get("GA_ID", "").strip(),
@@ -160,10 +169,17 @@ def build_site(out: Path, us: dict, br: dict, fx: dict):
             if uf["top"] and uf["cursos"] >= 3:
                 s.page(f"/brasil/curso/{c['slug']}/{uf['slug']}/", "br_curso_uf.html", 0.4, c=c, uf=uf)
 
+    # ---------------- serviços adicionais (Sisu, Enade, ENEM, Portugal, Canadá, Austrália, ferramentas)
+    extra_idx = []
+    if extra is not None:
+        from .render_extra import build_extra
+        extra_idx = build_extra(s, us, br, extra)
+
     # ---------------- busca, sitemap, robots, ads.txt, estáticos
     idx = ([{"t": c["nome"] + " nos EUA", "u": f"/curso/{c['slug']}-eua/", "k": "Curso EUA"} for c in courses]
            + [{"t": c["nome"] + " no Brasil", "u": f"/brasil/curso/{c['slug']}/", "k": "Curso Brasil"} for c in br["cursos"]]
            + [{"t": p["nome"], "u": f"/estudar-na-europa/{p['slug']}/", "k": "País"} for p in europe.PAISES]
+           + extra_idx
            + [{"t": u["nome"], "u": f"/universidade/{u['slug']}/", "k": u["uf"]} for u in unis])
     (out / "busca.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

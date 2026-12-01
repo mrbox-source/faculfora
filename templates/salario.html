@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Salário de {{ x.profissao }} no Brasil em {{ x.periodo[-4:] }}: por estado{% endblock %}
+{% block desc %}Quanto ganha {{ x.profissao|lower }} no Brasil: salário mediano de admissão de {{ x.mediana|reais }} (Novo CAGED, {{ x.periodo }}), com valores por estado.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Salários", "/salarios/"), (x.profissao, None)]) }}{% endblock %}
+{% block body %}
+<h1>Salário de {{ x.profissao }} no Brasil</h1>
+<div class="grid3">{{ m.stat("Salário mediano de admissão", x.mediana|reais) }}{{ m.stat("Faixa central (25%–75%)", x.p25|reais ~ " – " ~ x.p75|reais) }}{{ m.stat("Contratações analisadas", x.n|num, x.periodo) }}</div>
+{{ m.ad() }}
+<h2>Por estado</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Estado</th><th>Salário mediano</th><th>Contratações</th></tr></thead><tbody>
+{% for uf, v in x.ufs.items()|sort(attribute='1.mediana', reverse=true) %}<tr><td>{{ uf }}</td><td data-v="{{ v.mediana }}">{{ v.mediana|reais }}</td><td>{{ v.n|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if cursos %}<h2>Cursos que levam a essa carreira</h2><div class="cards">{% for c in cursos %}<a class="card" href="/brasil/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.vagas|num }} vagas/ano</span></a><a class="card" href="/brasil-vs-exterior/{{ c.slug }}/"><strong>{{ c.nome }}: Brasil ou exterior?</strong><span>Comparar custo e salário</span></a>{% endfor %}</div>{% endif %}
+<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais, famílias da CBO correspondentes à profissão.</p>
+{% endblock %}

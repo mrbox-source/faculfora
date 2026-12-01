@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Nota de corte de {{ c.nome }} no Sisu {{ ano }}: todas as universidades{% endblock %}
+{% block desc %}Notas de corte de {{ c.nome }} no Sisu {{ ano }} em {{ c.n }} ofertas: a maior foi {{ c.max|nota }} e a menor {{ c.min|nota }} (ampla concorrência). Veja vagas e inscritos.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), (c.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Nota de corte de {{ c.nome }} no Sisu {{ ano }}</h1>
+<p class="lead">{{ c.n }} ofertas de {{ c.nome }} no Sisu {{ ano }}, com {{ c.vagas|num }} vagas e {{ c.inscritos|num }} inscrições. Média das notas de corte (ampla concorrência): <strong>{{ c.media|nota }}</strong>.</p>
+<div class="grid3">{{ m.stat("Maior nota de corte", c.max|nota) }}{{ m.stat("Menor nota de corte", c.min|nota) }}{{ m.stat("Candidatos por vaga", (c.inscritos / c.vagas)|num(1) if c.vagas else "—") }}</div>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Instituição</th><th>Local</th><th>Turno</th><th>Nota de corte</th><th>Vagas</th><th>Inscritos</th></tr></thead><tbody>
+{% for o in c.ofertas %}<tr><td><a href="/sisu/{{ o.ies_slug }}/{{ o.slug }}/">{{ o.sigla or o.ies }}</a></td><td>{{ o.municipio }}/{{ o.uf }}</td><td>{{ o.turno }}</td><td>{{ o.nota_ac|nota }}</td><td>{{ o.vagas }}</td><td>{{ o.inscritos|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/calculadora-sisu/">Calcule sua nota com os pesos de cada curso →</a></p>
+<p class="muted small">Fonte: MEC – Sisu {{ ano }}, chamada regular. Notas da ampla concorrência.</p>
+{% endblock %}

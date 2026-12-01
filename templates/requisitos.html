@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Requisitos de admissão nas universidades dos EUA: SAT, ACT e aceitação{% endblock %}
+{% block desc %}Faixa de SAT e ACT dos aprovados e taxa de aceitação de {{ unis|length }} universidades americanas, para saber onde sua nota é competitiva.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("EUA", "/eua/"), ("Requisitos de admissão", None)]) }}{% endblock %}
+{% block body %}
+<h1>Requisitos de admissão nas universidades americanas</h1>
+<p class="lead">Faixa de notas dos 50% centrais dos admitidos (percentis 25 e 75) e taxa de aceitação. Se sua nota está dentro ou acima da faixa, você é um candidato competitivo naquela universidade.</p>
+<form class="sim" onsubmit="return false"><label>Sua nota no SAT <input id="mysat" type="number" min="400" max="1600" step="10"></label></form>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Universidade</th><th>Estado</th><th>SAT (25–75%)</th><th>ACT (25–75%)</th><th>Aceitação</th></tr></thead><tbody id="tb">
+{% for u in unis %}<tr data-lo="{{ u.sat[0] if u.sat else '' }}" data-hi="{{ u.sat[1] if u.sat else '' }}"><td><a href="/universidade/{{ u.slug }}/">{{ u.nome }}</a></td><td>{{ u.uf }}</td><td>{% if u.sat %}{{ u.sat[0] }}–{{ u.sat[1] }}{% else %}—{% endif %}</td><td>{% if u.act %}{{ u.act[0] }}–{{ u.act[1] }}{% else %}—{% endif %}</td><td>{{ u.adm|pct }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/conversor-sat-act/">Converter SAT ↔ ACT →</a></p>
+<p class="muted small">Fonte: College Scorecard (U.S. Department of Education). Muitas universidades são test-optional e podem não informar faixas.</p>
+<script>document.getElementById('mysat').oninput=function(){var s=+this.value;document.querySelectorAll('#tb tr').forEach(function(r){var lo=+r.dataset.lo,hi=+r.dataset.hi;r.style.background=!s||!lo?'':(s>=hi?'#e7f5ec':(s>=lo?'#fff7e6':''))})}</script>
+{% endblock %}

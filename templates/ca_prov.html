@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Estudar em {{ p.nome }} (Canadá): mensalidade por curso para estrangeiros{% endblock %}
+{% block desc %}Mensalidade média de graduação para estudantes internacionais em {{ p.nome }} ({{ ca.ano }}): CAD {{ p.total|num }} por ano (≈ {{ p.total|fx_brl('cad') }}), por área de estudo.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Estudar no Canadá", "/estudar-no-canada/"), (p.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Estudar em {{ p.nome }}: quanto custa</h1>
+<div class="grid3">{{ m.stat("Mensalidade média anual", "CAD " ~ p.total|num, p.total|fx_brl('cad')) }}</div>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Área</th><th>Mensalidade anual</th><th>Em reais</th></tr></thead><tbody>
+{% for c in p.campos %}<tr><td>{{ c.campo }}</td><td data-v="{{ c.valor }}">CAD {{ c.valor|num }}</td><td>{{ c.valor|fx_brl('cad') }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: Statistics Canada, tabela 37-10-0005-01, ano letivo {{ ca.ano }}.</p>
+{% endblock %}

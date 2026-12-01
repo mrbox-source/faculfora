@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ i.nome }}: cursos, desemprego e estrangeiros (InfoCursos {{ ano }}){% endblock %}
+{% block desc %}Cursos da {{ i.nome }} ({{ i.natureza|lower }}) com taxa de desemprego dos diplomados, nota final média e percentual de estudantes estrangeiros.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Portugal", "/estudar-na-europa/portugal/"), ("Cursos", "/portugal/cursos/"), (i.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ i.nome }}</h1>
+<p class="lead">Ensino {{ i.tipo|lower }} {{ i.natureza|lower }}, com {{ i.inscritos|num }} alunos em licenciaturas e mestrados integrados.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Grau</th><th>Desemprego</th><th>Nota final</th><th>% estrangeiros</th><th>Inscritos</th></tr></thead><tbody>
+{% for r in i.cursos %}<tr><td>{{ r.curso }}</td><td>{{ r.grau }}</td><td>{{ r.desemprego|pct100 }}</td><td>{{ r.nota_final|num(1) }}</td><td>{{ r.pct_estr|pct100 }}</td><td>{{ r.inscritos|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: DGEEC – InfoCursos {{ ano }}.</p>
+{% endblock %}

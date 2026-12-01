@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Ferramentas para quem vai fazer faculdade no Brasil ou no exterior{% endblock %}
+{% block desc %}Calculadora do Sisu, simulador de custo no exterior, conversores SAT/ACT e TOEFL/IELTS, comparador Brasil x exterior e calendário de inscrições.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", None)]) }}{% endblock %}
+{% block body %}
+<h1>Ferramentas</h1>
+<div class="cards">
+<a class="card" href="/calculadora-sisu/"><strong>Calculadora de nota do Sisu</strong><span>Média ponderada com os pesos de cada curso</span></a>
+<a class="card" href="/simulador/custo-graduacao-exterior/"><strong>Simulador de custo no exterior</strong><span>Mensalidade + custo de vida em reais</span></a>
+<a class="card" href="/brasil-vs-exterior/"><strong>Brasil x exterior</strong><span>Custo e salário por curso</span></a>
+<a class="card" href="/conversor-sat-act/"><strong>Conversor SAT ↔ ACT</strong><span>Tabela oficial de concordância</span></a>
+<a class="card" href="/conversor-toefl-ielts/"><strong>Conversor TOEFL ↔ IELTS</strong><span>Inclui a nova escala 1–6</span></a>
+<a class="card" href="/eua/requisitos-de-admissao/"><strong>Requisitos de admissão nos EUA</strong><span>SAT, ACT e aceitação por universidade</span></a>
+<a class="card" href="/calendario-de-inscricoes/"><strong>Calendário de inscrições</strong><span>Sisu, ProUni, ENEM e exterior</span></a>
+<a class="card" href="/cotacao-dolar-euro-estudante/"><strong>Câmbio para estudantes</strong><span>Dólar e euro PTAX</span></a>
+</div>
+{{ m.ad() }}
+{% endblock %}

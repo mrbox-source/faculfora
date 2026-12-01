@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Nota de corte {{ o.curso }} {{ o.sigla or o.ies }} ({{ o.turno }}) – Sisu {{ ano }}{% endblock %}
+{% block desc %}Nota de corte do Sisu {{ ano }} para {{ o.curso }} na {{ o.sigla or o.ies }} ({{ o.municipio }}/{{ o.uf }}, {{ o.turno|lower }}): {{ o.nota_ac|nota }} na ampla concorrência, {{ o.vagas }} vagas e {{ o.inscritos|num }} inscritos. Pesos do ENEM e calculadora.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), (o.sigla or o.ies, "/sisu/" ~ o.ies_slug ~ "/"), (o.curso ~ " – " ~ o.turno, None)]) }}{% endblock %}
+{% block body %}
+<article>
+<h1>Nota de corte de {{ o.curso }} na {{ o.sigla or o.ies }} – Sisu {{ ano }}</h1>
+<p class="lead">{{ o.grau }} em {{ o.curso }}, turno {{ o.turno|lower }}, {{ o.campus }} – {{ o.municipio }}/{{ o.uf }} ({{ o.ies }}, {{ o.categoria|lower }}).</p>
+<div class="grid4">
+  {{ m.stat("Nota de corte – ampla concorrência", o.nota_ac|nota) }}
+  {{ m.stat("Vagas no Sisu", o.vagas|num) }}
+  {{ m.stat("Inscritos", o.inscritos|num, (o.conc|num(1) ~ " por vaga") if o.conc else "") }}
+  {{ m.stat("Avaliação no MEC (CPC)", (cpc.cpc|num if cpc and cpc.cpc else "—"), ("Enade " ~ cpc.enade|nota ~ " · " ~ ano_ind) if cpc else "não avaliado no último ciclo") }}
+</div>
+{% if o.pesos %}
+<h2>Simule sua nota para este curso</h2>
+<p class="muted">Pesos definidos pela {{ o.sigla or o.ies }}: Redação {{ o.pesos.p[0]|num(1) }}, Linguagens {{ o.pesos.p[1]|num(1) }}, Matemática {{ o.pesos.p[2]|num(1) }}, Ciências Humanas {{ o.pesos.p[3]|num(1) }}, Ciências da Natureza {{ o.pesos.p[4]|num(1) }}.</p>
+<form class="sim" data-pesos="{{ o.pesos.p|join(',') }}" data-corte="{{ o.nota_ac or '' }}" id="calc" onsubmit="return false">
+  <label>Redação <input type="number" min="0" max="1000" step="0.1" data-i="0"></label>
+  <label>Linguagens <input type="number" min="0" max="1000" step="0.1" data-i="1"></label>
+  <label>Matemática <input type="number" min="0" max="1000" step="0.1" data-i="2"></label>
+  <label>Ciências Humanas <input type="number" min="0" max="1000" step="0.1" data-i="3"></label>
+  <label>Ciências da Natureza <input type="number" min="0" max="1000" step="0.1" data-i="4"></label>
+</form>
+<p class="callout" id="calc-out">Preencha suas notas do ENEM para ver sua média ponderada neste curso.</p>
+{% if o.pesos.m and o.pesos.m|max > 0 %}<p class="muted small">Notas mínimas exigidas: Redação {{ o.pesos.m[0]|num }}, Linguagens {{ o.pesos.m[1]|num }}, Matemática {{ o.pesos.m[2]|num }}, Humanas {{ o.pesos.m[3]|num }}, Natureza {{ o.pesos.m[4]|num }}.</p>{% endif %}
+{% endif %}
+{{ m.ad() }}
+<h2>Notas de corte por modalidade de concorrência</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Modalidade</th><th>Vagas</th><th>Inscritos</th><th>Nota de corte</th></tr></thead><tbody>
+{% for x in o.mods %}<tr><td><strong>{{ x.tipo }}</strong> – <small>{{ x.desc }}</small></td><td>{{ x.vagas }}</td><td>{{ x.inscritos|num }}</td><td>{{ x.nota|nota }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>
+{% if br_slug %}<a href="/brasil/curso/{{ br_slug }}/">{{ o.curso }} no Brasil: vagas, mensalidades e salários →</a><br>{% endif %}
+<a href="/sisu/curso/{{ o.curso_slug }}/">Notas de corte de {{ o.curso }} em todas as universidades →</a><br>
+{% if inst %}<a href="/brasil/instituicao/{{ inst.slug }}/">Tudo sobre a {{ o.sigla or o.ies }} (IGC, cursos, ProUni) →</a>{% endif %}
+</p>
+{{ m.faq([
+  ("Qual a nota de corte de " ~ o.curso ~ " na " ~ (o.sigla or o.ies) ~ "?", "No Sisu " ~ ano|string ~ ", a nota de corte final da ampla concorrência foi " ~ o.nota_ac|nota ~ ", para " ~ o.vagas|string ~ " vagas no turno " ~ o.turno|lower ~ ". As notas das cotas variaram de " ~ o.nota_min|nota ~ " a " ~ o.nota_max|nota ~ "."),
+  ("Como é calculada a nota no Sisu?", "É a média ponderada das cinco notas do ENEM usando os pesos definidos pela instituição para cada curso. Use a calculadora acima para simular."),
+]) }}
+<p class="muted small">Fonte: MEC – Relatório de inscrições e notas de corte do Sisu {{ ano }} (chamada regular) e relatório de vagas ofertadas. As notas de corte mudam a cada edição.</p>
+</article>
+{% endblock %}
+{% block scripts %}<script src="/static/calc.js?v=1" defer></script>{% endblock %}

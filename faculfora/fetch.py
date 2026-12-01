@@ -284,6 +284,9 @@ def fetch_all(data_dir: Path) -> dict:
     res["usd"] = fb_usd if offline else cached_json(raw / "ptax_usd.json", lambda: ptax("USD"), fb_usd)
     fb_eur = {"valor": 6.2, "data": None}
     res["eur"] = fb_eur if offline else cached_json(raw / "ptax_eur.json", lambda: ptax("EUR"), fb_eur)
+    for moeda, fb in (("cad", 4.0), ("aud", 3.6), ("gbp", 7.0)):
+        f = {"valor": fb, "data": None}
+        res[moeda] = f if offline else cached_json(raw / f"ptax_{moeda}.json", lambda m=moeda: ptax(m.upper()), f)
     fb_ppp = {"valor": 2.5, "ano": None, "indicador": None}
     res["ppp"] = fb_ppp if offline else cached_json(raw / "ppp.json", ppp_brasil, fb_ppp)
     return res

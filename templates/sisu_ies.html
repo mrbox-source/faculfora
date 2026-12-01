@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Notas de corte {{ i.sigla or i.nome }} no Sisu {{ ano }}: todos os cursos{% endblock %}
+{% block desc %}Notas de corte do Sisu {{ ano }} de todos os {{ i.ofertas|length }} cursos da {{ i.nome }}{% if i.sigla %} ({{ i.sigla }}){% endif %}, com vagas e inscritos por turno.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), (i.sigla or i.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Notas de corte da {{ i.sigla or i.nome }} – Sisu {{ ano }}</h1>
+<p class="lead">{{ i.nome }} ({{ i.categoria }}, {{ i.uf }}): {{ i.ofertas|length }} cursos no Sisu {{ ano }}, ordenados pela nota de corte da ampla concorrência.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Turno</th><th>Campus</th><th>Nota de corte</th><th>Vagas</th><th>Inscritos/vaga</th></tr></thead><tbody>
+{% for o in i.ofertas %}<tr><td><a href="/sisu/{{ i.slug }}/{{ o.slug }}/">{{ o.curso }}</a></td><td>{{ o.turno }}</td><td>{{ o.municipio }}</td><td>{{ o.nota_ac|nota }}</td><td>{{ o.vagas }}</td><td>{{ o.conc|num(1) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if inst %}<p><a href="/brasil/instituicao/{{ inst.slug }}/">IGC, avaliação dos cursos e bolsas da {{ i.sigla or i.nome }} →</a></p>{% endif %}
+<p class="muted small">Fonte: MEC – Sisu {{ ano }}, chamada regular.</p>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Calendário de inscrições: Sisu, ProUni, ENEM e universidades no exterior{% endblock %}
+{% block desc %}Quando se inscrever no Sisu, ProUni, FIES e ENEM e nos processos seletivos de universidades nos EUA, Portugal, Alemanha, Reino Unido, Canadá e Austrália.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Calendário", None)]) }}{% endblock %}
+{% block body %}
+<h1>Calendário de inscrições</h1>
+<p class="lead">Períodos típicos de cada processo seletivo. As datas exatas mudam todo ano: confirme sempre no edital ou no site oficial indicado.</p>
+{{ m.ad() }}
+<h2>Brasil</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Processo</th><th>Período típico</th><th>Onde acompanhar</th></tr></thead><tbody>
+<tr><td>ENEM – inscrição</td><td>maio–junho</td><td><a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem" target="_blank" rel="noopener">INEP</a></td></tr>
+<tr><td>ENEM – provas</td><td>novembro (dois domingos)</td><td>INEP</td></tr>
+<tr><td>Sisu – edição única do ano</td><td>janeiro (inscrição de cerca de 5 dias)</td><td><a href="https://acessounico.mec.gov.br/sisu" target="_blank" rel="noopener">Portal Único de Acesso</a></td></tr>
+<tr><td>Sisu+ (vagas remanescentes)</td><td>junho</td><td>Portal Único de Acesso</td></tr>
+<tr><td>ProUni – 1º e 2º semestre</td><td>janeiro–fevereiro e julho</td><td><a href="https://acessounico.mec.gov.br/prouni" target="_blank" rel="noopener">Portal Único de Acesso</a></td></tr>
+<tr><td>FIES</td><td>fevereiro–março e julho–agosto</td><td><a href="https://acessounico.mec.gov.br/fies" target="_blank" rel="noopener">Portal Único de Acesso</a></td></tr>
+</tbody></table></div>
+<h2>Exterior</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Destino</th><th>Período típico</th><th>Onde acompanhar</th></tr></thead><tbody>
+<tr><td>EUA – Common App (abertura)</td><td>1º de agosto</td><td><a href="https://www.commonapp.org/" target="_blank" rel="noopener">Common App</a></td></tr>
+<tr><td>EUA – Early Decision / Early Action</td><td>1º a 15 de novembro</td><td>site de cada universidade</td></tr>
+<tr><td>EUA – Regular Decision</td><td>1º a 15 de janeiro</td><td>site de cada universidade</td></tr>
+<tr><td>Reino Unido – UCAS</td><td>outubro (Oxford, Cambridge, Medicina) e final de janeiro (demais cursos)</td><td><a href="https://www.ucas.com/" target="_blank" rel="noopener">UCAS</a></td></tr>
+<tr><td>Portugal – estudante internacional (com ENEM)</td><td>várias fases entre outubro e julho, conforme a universidade</td><td><a href="https://www.dges.gov.pt/" target="_blank" rel="noopener">DGES</a> e site da universidade</td></tr>
+<tr><td>Alemanha – semestre de inverno / verão</td><td>até 15 de julho / até 15 de janeiro (uni-assist, em geral)</td><td><a href="https://www.uni-assist.de/" target="_blank" rel="noopener">uni-assist</a></td></tr>
+<tr><td>Canadá</td><td>outubro a fevereiro, para início em setembro</td><td>site de cada universidade</td></tr>
+<tr><td>Austrália</td><td>o ano todo; início em fevereiro/março e julho</td><td>site de cada universidade</td></tr>
+</tbody></table></div>
+<p class="muted small">Períodos de referência compilados pela Faculfora a partir dos editais e sites oficiais dos últimos anos.</p>
+{% endblock %}

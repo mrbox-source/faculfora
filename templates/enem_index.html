@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Nota média do ENEM {{ e.ano }} por estado e cidade{% endblock %}
+{% block desc %}Ranking da nota média do ENEM {{ e.ano }} por estado e por município da escola, com redação, matemática e comparação entre escolas públicas e privadas.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("ENEM", None)]) }}{% endblock %}
+{% block body %}
+<h1>Nota média do ENEM {{ e.ano }} por estado e cidade</h1>
+<p class="lead">Média das cinco notas (quatro provas e redação) dos participantes com escola informada, segundo os microdados do INEP. {{ e.municipios|length|num }} municípios com pelo menos 30 participantes.</p>
+{{ m.ad() }}
+<h2>Por estado</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Estado</th><th>Média</th><th>Participantes</th></tr></thead><tbody>
+{% for u in e.ufs %}<tr><td>{{ loop.index }}</td><td><a href="/enem/{{ u.slug }}/">{{ u.nome }}</a></td><td>{{ u.media|nota }}</td><td>{{ u.n|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>50 cidades com maior média</h2>
+<div class="scroll"><table class="t"><thead><tr><th>#</th><th>Município</th><th>Média</th><th>Redação</th><th>Matemática</th><th>Participantes</th></tr></thead><tbody>
+{% for x in e.municipios[:50] %}<tr><td>{{ x.rank }}</td><td><a href="{{ x.url }}">{{ x.nome }}/{{ x.uf }}</a></td><td>{{ x.media|nota }}</td><td>{{ x.red|nota }}</td><td>{{ x.mt|nota }}</td><td>{{ x.n|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP – Microdados do ENEM {{ e.ano }}. Municípios da escola de conclusão do ensino médio.</p>
+{% endblock %}

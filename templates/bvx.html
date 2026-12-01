@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set c = x.c %}
+{% block title %}{{ c.nome }}: estudar no Brasil ou no exterior? Custo e salário comparados{% endblock %}
+{% block desc %}Compare quanto custa e quanto paga {{ c.nome }} no Brasil, nos EUA, em Portugal, no Canadá e na Europa: mensalidade, salário e retorno em reais.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Brasil x exterior", "/brasil-vs-exterior/"), (c.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ c.nome }}: Brasil ou exterior?</h1>
+<p class="lead">Comparação com dados oficiais de cada país, em reais pela cotação PTAX de {{ usd.data|data }}.</p>
+<div class="scroll"><table class="t"><thead><tr><th></th><th>Custo anual do curso</th><th>Salário inicial</th><th>Fonte</th></tr></thead><tbody>
+<tr><th>Brasil – faculdade particular</th><td>{% if c.fies %}{{ (c.fies.mediana * 12)|reais }}<br><small>{{ c.fies.mediana|reais }}/mês (FIES)</small>{% else %}—{% endif %}</td><td>{% if c.salario %}{{ (c.salario.mediana * 13)|reais }}/ano<br><small>{{ c.salario.mediana|reais }}/mês ({{ c.salario.profissao }})</small>{% else %}—{% endif %}</td><td>FIES, Novo CAGED</td></tr>
+<tr><th>Brasil – universidade pública</th><td>gratuita{% if c.sisu %}<br><small>nota de corte média {{ c.sisu.media|nota }}</small>{% endif %}</td><td>idem</td><td>Sisu</td></tr>
+{% if x.eua %}<tr><th>EUA – {{ x.eua.nome }}</th><td>{{ x.eua.tuition_mediana|brl }}<br><small>{{ x.eua.tuition_mediana|usd }} (mediana)</small></td><td>{{ x.eua.e1_mediana|brl }}/ano<br><small>{{ x.eua.e1_mediana|usd }}; PPC {{ x.eua.e1_mediana|ppp }}</small></td><td>College Scorecard</td></tr>{% endif %}
+{% if x.ca %}<tr><th>Canadá (média de todas as áreas)</th><td>{{ x.ca.total|fx_brl('cad') }}<br><small>CAD {{ x.ca.total|num }}</small></td><td>—</td><td>Statistics Canada</td></tr>{% endif %}
+{% if x.pt %}<tr><th>Portugal – {{ x.pt.nome }}</th><td>{{ 1500|eur_brl }} a {{ 7000|eur_brl }}<br><small>faixa para estrangeiros</small></td><td>desemprego dos diplomados: {{ x.pt.desemprego|pct100 }}</td><td>InfoCursos</td></tr>{% endif %}
+</tbody></table></div>
+{{ m.ad() }}
+{% if c.salario and x.eua and x.eua.e1_mediana %}
+<p class="callout">Um(a) {{ c.salario.profissao|lower }} recém-contratado(a) no Brasil ganha em mediana {{ (c.salario.mediana * 13)|reais }} por ano (13 salários). Nos EUA, o salário mediano 1 ano após formar em {{ x.eua.nome }} é {{ x.eua.e1_mediana|usd }}, o que equivale a {{ x.eua.e1_mediana|ppp }} em poder de compra no Brasil.</p>
+{% endif %}
+<h2>Custo na Europa (mensalidade anual para não-europeus)</h2>
+<div class="cards">{% for p in paises[:8] %}<a class="card" href="/estudar-na-europa/{{ p.slug }}/"><strong>{{ p.nome }}</strong><span>{{ p.propina_min|eur_brl }} – {{ p.propina_max|eur_brl }}</span></a>{% endfor %}</div>
+<p><a href="/brasil/curso/{{ c.slug }}/">{{ c.nome }} no Brasil →</a>{% if x.eua %} · <a href="/curso/{{ x.eua.slug }}-eua/">{{ x.eua.nome }} nos EUA →</a>{% endif %}{% if x.pt %} · <a href="/portugal/curso/{{ x.pt.slug }}/">{{ x.pt.nome }} em Portugal →</a>{% endif %}</p>
+<p class="muted small">Salário brasileiro: mediana de admissão no Novo CAGED ({{ c.salario.periodo if c.salario else "—" }}). Mensalidade brasileira: FIES (valores declarados, sem descontos). EUA: College Scorecard.</p>
+{% endblock %}

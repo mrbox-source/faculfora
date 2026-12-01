@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Onde estudam os brasileiros no exterior: ranking de países (UNESCO){% endblock %}
+{% block desc %}Quantos estudantes brasileiros fazem ensino superior em cada país: {{ uis.total|num }} brasileiros em {{ uis.paises|length }} países, segundo a UNESCO.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Brasileiros no exterior", None)]) }}{% endblock %}
+{% block body %}
+<h1>Onde estudam os brasileiros no exterior</h1>
+<p class="lead">Estudantes brasileiros matriculados no ensino superior de outros países (estudantes internacionalmente móveis), dado mais recente de cada país no Instituto de Estatística da UNESCO.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>País</th><th>Estudantes brasileiros</th><th>Ano</th></tr></thead><tbody>
+{% for x in uis.paises %}<tr><td>{{ loop.index }}</td><td>{{ x.pais }}</td><td>{{ x.n|num }}</td><td>{{ x.ano }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: UNESCO Institute for Statistics (UIS), indicador 26508 – Inbound internationally mobile students from Brazil. Licença CC BY-SA 3.0 IGO.</p>
+{% endblock %}

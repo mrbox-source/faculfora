@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Nota média do ENEM {{ ano }} em {{ u.nome }}: ranking das cidades{% endblock %}
+{% block desc %}Ranking da nota média do ENEM {{ ano }} nos {{ u.municipios|length }} municípios de {{ u.nome }}, com redação, matemática e escolas públicas x privadas.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("ENEM", "/enem/"), (u.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Nota média do ENEM {{ ano }} em {{ u.nome }}</h1>
+<p class="lead">Média estadual: <strong>{{ u.media|nota }}</strong> entre {{ u.n|num }} participantes com escola informada.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Município</th><th>Média</th><th>Redação</th><th>Matemática</th><th>Pública</th><th>Privada</th><th>Participantes</th></tr></thead><tbody>
+{% for x in u.municipios %}<tr><td>{{ loop.index }}</td><td><a href="{{ x.url }}">{{ x.nome }}</a></td><td>{{ x.media|nota }}</td><td>{{ x.red|nota }}</td><td>{{ x.mt|nota }}</td><td>{{ x.pub|nota }}</td><td>{{ x.priv|nota }}</td><td>{{ x.n|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP – Microdados do ENEM {{ ano }}.</p>
+{% endblock %}

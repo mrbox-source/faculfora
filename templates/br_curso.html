@@ -14,7 +14,30 @@
   {{ m.stat("Concluintes no ano", c.concluintes|num) }}
 </div>
 {% if c.grau %}<p>Grau acadêmico: {% for g, n in c.grau.items() %}{{ g }} ({{ n|num }} ofertas){% if not loop.last %}, {% endif %}{% endfor %}. Área Cine Brasil: {{ c.area }} ({{ c.area_geral }}).</p>{% endif %}
+{% if c.salario or c.fies or c.prouni or c.sisu %}
+<div class="grid4">
+  {% if c.fies %}{{ m.stat("Mensalidade em faculdade particular", c.fies.mediana|reais, "mediana FIES " ~ (c.fies.n|num) ~ " ofertas") }}{% endif %}
+  {% if c.salario %}{{ m.stat("Salário inicial de " ~ c.salario.profissao|lower, c.salario.mediana|reais, "mediana de admissão (CAGED)") }}{% endif %}
+  {% if c.sisu %}{{ m.stat("Nota de corte média no Sisu", c.sisu.media|nota, "de " ~ c.sisu.min|nota ~ " a " ~ c.sisu.max|nota) }}{% endif %}
+  {% if c.prouni %}{{ m.stat("Bolsas ProUni concedidas", c.prouni.bolsas|num, (100 * c.prouni.integrais / c.prouni.bolsas)|num ~ "% integrais") }}{% endif %}
+</div>
+<p>{% if c.sisu %}<a href="/sisu/curso/{{ c.sisu.slug }}/">Notas de corte de {{ c.nome }} no Sisu →</a> · {% endif %}{% if c.salario %}<a href="/salarios/{{ c.salario.slug }}/">Salário por estado →</a> · {% endif %}{% if c.carreira == c.slug %}<a href="/brasil-vs-exterior/{{ c.slug }}/">Brasil ou exterior? →</a>{% endif %}</p>
+{% endif %}
 {{ m.ad() }}
+{% if c.cpc_top %}
+<h2>Cursos de {{ c.nome }} mais bem avaliados pelo MEC</h2>
+<p class="muted">Conceito Preliminar de Curso (CPC, de 1 a 5) e Conceito Enade do último ciclo avaliativo. {{ c.cpc_5 }} cursos tiraram nota máxima.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Instituição</th><th>Município</th><th>Enade</th><th>CPC</th></tr></thead><tbody>
+{% for x in c.cpc_top %}<tr><td>{% if x.ies_slug %}<a href="/brasil/instituicao/{{ x.ies_slug }}/">{{ x.sigla or x.ies }}</a>{% else %}{{ x.ies }}{% endif %}</td><td>{{ x.municipio }}/{{ x.uf }}</td><td>{{ x.enade|nota }}</td><td><strong>{{ x.cpc|num }}</strong></td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if c.fies and c.fies.baratas %}
+<h2>Mensalidades mais baixas de {{ c.nome }}</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Instituição</th><th>Local</th><th>Mensalidade</th></tr></thead><tbody>
+{% for x in c.fies.baratas %}<tr><td>{{ x.ies }}</td><td>{{ x.municipio }}/{{ x.uf }}</td><td>{{ x.mensalidade|reais }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Valores declarados na oferta do FIES (sem descontos).</p>
+{% endif %}
 <h2>Instituições com mais alunos de {{ c.nome }}</h2>
 <div class="scroll"><table class="t">
 <thead><tr><th>Instituição</th><th>Cidade</th><th>Rede</th><th>Modalidade</th><th>Vagas</th><th>Matrículas</th><th>Concluintes</th></tr></thead>

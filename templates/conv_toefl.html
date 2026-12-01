@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set tab = [("9",118,120),("8.5",115,117),("8",110,114),("7.5",102,109),("7",94,101),("6.5",79,93),("6",60,78),("5.5",46,59),("5",35,45),("4.5",32,34)] %}
+{% block title %}Conversor TOEFL ↔ IELTS: tabela de equivalência e nova escala 1–6{% endblock %}
+{% block desc %}Converta notas do TOEFL iBT para o IELTS e entenda a nova escala de 1 a 6 do TOEFL, adotada em janeiro de 2026.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Conversor TOEFL ↔ IELTS", None)]) }}{% endblock %}
+{% block body %}
+<h1>Conversor TOEFL ↔ IELTS</h1>
+<p class="lead">Desde 21 de janeiro de 2026 o TOEFL iBT informa as notas numa escala de 1 a 6 (em meios pontos), junto com uma estimativa na escala antiga de 0 a 120 durante dois anos de transição.</p>
+<form class="sim" onsubmit="return false">
+  <label>TOEFL iBT (0–120) <input id="toefl" type="number" min="0" max="120"></label>
+  <label>IELTS (0–9) <input id="ielts" type="number" min="0" max="9" step="0.5"></label>
+</form>
+<p class="callout" id="out">Digite uma nota.</p>
+{{ m.ad() }}
+<h2>TOEFL (0–120) × IELTS</h2>
+<div class="scroll"><table class="t"><thead><tr><th>IELTS</th><th>TOEFL iBT (0–120)</th></tr></thead><tbody>
+{% for i, lo, hi in tab %}<tr><td>{{ i }}</td><td>{{ lo }}–{{ hi }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Escala antiga × nova escala do TOEFL</h2>
+<p>A ETS recomenda estas equivalências para requisitos de admissão: 100 → 5; 90 → 4,5; 80 → 4; 70 → 3,5. No topo da escala, 6 corresponde a 114 ou mais e 5,5 a 107 ou mais.</p>
+<p class="muted small">Fontes: ETS – tabela de comparação TOEFL iBT × IELTS (escala 0–120) e guia de atualização da escala de 2026. Confirme sempre o requisito exigido por cada universidade.</p>
+<script>
+var T={{ tab|tojson }},o=document.getElementById('out');
+document.getElementById('toefl').oninput=function(){var t=+this.value,r=T.filter(function(x){return t>=x[1]&&t<=x[2]})[0];o.textContent=r?'TOEFL '+t+' corresponde a IELTS '+r[0]+'.':(t<32?'Abaixo de IELTS 4,5.':'Fora da tabela.')};
+document.getElementById('ielts').oninput=function(){var v=String(+this.value),r=T.filter(function(x){return x[0]===v})[0];o.textContent=r?'IELTS '+v+' corresponde a TOEFL '+r[1]+'–'+r[2]+'.':'Use valores de 4,5 a 9 em meios pontos.'};
+</script>
+{% endblock %}

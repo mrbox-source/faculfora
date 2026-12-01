@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set tab = [(36,1570,1600,1590),(35,1530,1560,1540),(34,1490,1520,1500),(33,1450,1480,1460),(32,1420,1440,1430),(31,1390,1410,1400),(30,1360,1380,1370),(29,1330,1350,1340),(28,1300,1320,1310),(27,1260,1290,1280),(26,1230,1250,1240),(25,1200,1220,1210),(24,1160,1190,1180),(23,1130,1150,1140),(22,1100,1120,1110),(21,1060,1090,1080),(20,1030,1050,1040),(19,990,1020,1010),(18,960,980,970),(17,920,950,930),(16,880,910,890),(15,830,870,850),(14,780,820,800),(13,730,770,760),(12,690,720,710),(11,650,680,670),(10,620,640,630),(9,590,610,590)] %}
+{% block title %}Conversor SAT ↔ ACT: tabela oficial de equivalência{% endblock %}
+{% block desc %}Converta sua nota do SAT para o ACT e vice-versa com a tabela de concordância oficial do College Board e da ACT, e veja quais universidades americanas combinam com sua nota.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Conversor SAT ↔ ACT", None)]) }}{% endblock %}
+{% block body %}
+<h1>Conversor SAT ↔ ACT</h1>
+<p class="lead">Digite uma das notas para ver a equivalente, segundo a tabela de concordância publicada em conjunto pelo College Board e pela ACT (2018).</p>
+<form class="sim" onsubmit="return false">
+  <label>Nota no SAT (400–1600) <input id="sat" type="number" min="400" max="1600" step="10"></label>
+  <label>Nota no ACT (1–36) <input id="act" type="number" min="1" max="36"></label>
+</form>
+<p class="callout" id="out">Digite uma nota.</p>
+{{ m.ad() }}
+<h2>Tabela de equivalência</h2>
+<div class="scroll"><table class="t"><thead><tr><th>ACT</th><th>Faixa no SAT</th><th>SAT equivalente</th></tr></thead><tbody>
+{% for a, lo, hi, s in tab %}<tr><td>{{ a }}</td><td>{{ lo }}–{{ hi }}</td><td>{{ s }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/eua/requisitos-de-admissao/">Veja a faixa de SAT e ACT de cada universidade americana →</a></p>
+<script>
+var T={{ tab|tojson }};
+function satToAct(s){for(var i=0;i<T.length;i++){if(s>=T[i][1])return T[i][0];}return null}
+var o=document.getElementById('out');
+document.getElementById('sat').oninput=function(){var s=+this.value,a=satToAct(s);o.textContent=a?'SAT '+s+' equivale a ACT '+a+'.':'Abaixo da tabela de concordância.'};
+document.getElementById('act').oninput=function(){var a=+this.value,r=T.filter(function(x){return x[0]===a})[0];o.textContent=r?'ACT '+a+' equivale a SAT '+r[3]+' (faixa '+r[1]+'–'+r[2]+').':'Fora da tabela.'};
+</script>
+{% endblock %}

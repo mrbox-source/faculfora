@@ -9,6 +9,11 @@ Portal pSEO em português sobre **quanto custa e quanto rende estudar fora** (EU
 | INEP – Censo da Educação Superior | cursos no Brasil (Cine Brasil), vagas, concorrência, IES | zip mais recente lido da página do INEP |
 | Banco Central – PTAX (Olinda) | USD e EUR → BRL | diária |
 | Banco Mundial – PPC | poder de compra | anual |
+| MEC – Sisu (gov.br/mec/pt-br/sisu/documentos) | notas de corte, pesos | anual |
+| INEP – CPC/IGC, ENEM | qualidade dos cursos, notas por município | anual |
+| MEC – ProUni, FIES (dadosabertos.mec.gov.br, atrás de Cloudflare) | bolsas, mensalidades | manual: `scripts/prepare_mec.py` → `data/` |
+| MTE – Novo CAGED (FTP) | salário de admissão por profissão | mensal |
+| InfoCursos (PT), StatCan (CA), CRICOS (AU), UNESCO UIS | exterior | anual/mensal |
 | Eurydice / DAAD / Campus France / DGES… | guias por país (curadoria em `faculfora/europe.py`) | manual |
 
 Ponte EUA ↔ Brasil: CIP 4 dígitos → ISCED-F 2013 (= `CO_CINE_AREA_DETALHADA` do INEP), em `faculfora/taxonomy.py`.

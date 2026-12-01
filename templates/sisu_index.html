@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Notas de corte do Sisu {{ ano }}: todos os cursos e universidades{% endblock %}
+{% block desc %}Consulte as notas de corte do Sisu {{ ano }} de {{ cursos|length }} cursos em {{ ies|length }} instituições públicas, com pesos do ENEM e calculadora de nota.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", None)]) }}{% endblock %}
+{% block body %}
+<h1>Notas de corte do Sisu {{ ano }}</h1>
+<p class="lead">Notas finais da chamada regular publicadas pelo MEC para todos os cursos e instituições. Escolha o curso ou a universidade, ou use a <a href="/calculadora-sisu/">calculadora de nota</a>.</p>
+<div class="search"><input id="q" type="search" placeholder="Busque curso ou universidade (ex.: Medicina UFMG)" autocomplete="off"><ul id="res" class="res"></ul></div>
+{{ m.ad() }}
+<h2>Maiores notas de corte</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Instituição</th><th>Local</th><th>Nota</th></tr></thead><tbody>
+{% for o in top %}<tr><td><a href="/sisu/{{ o.ies_slug }}/{{ o.slug }}/">{{ o.curso }}</a></td><td>{{ o.sigla or o.ies }}</td><td>{{ o.municipio }}/{{ o.uf }}</td><td>{{ o.nota_ac|nota }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Por curso</h2>
+<div class="cards">{% for c in cursos[:120] %}<a class="card" href="/sisu/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.n }} ofertas · até {{ c.max|nota }}</span></a>{% endfor %}</div>
+<h2>Por instituição</h2>
+<div class="cards">{% for i in ies %}<a class="card" href="/sisu/{{ i.slug }}/"><strong>{{ i.sigla or i.nome }}</strong><span>{{ i.ofertas|length }} cursos · {{ i.uf }}</span></a>{% endfor %}</div>
+{% endblock %}
+{% block scripts %}<script src="/static/busca.js?v=2" defer></script>{% endblock %}

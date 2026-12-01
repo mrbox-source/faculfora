@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ c.nome }} em Portugal: onde estudar, desemprego e notas ({{ ano }}){% endblock %}
+{% block desc %}{{ c.nome }} em {{ c.n }} instituições portuguesas: taxa de desemprego dos diplomados, nota final média, conclusão no tempo previsto e alunos estrangeiros.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Portugal", "/estudar-na-europa/portugal/"), ("Cursos", "/portugal/cursos/"), (c.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ c.nome }} em Portugal</h1>
+<p class="lead">{{ c.n }} ofertas de {{ c.nome }} em Portugal, com {{ c.inscritos|num }} alunos inscritos. Desemprego médio registado dos diplomados: <strong>{{ c.desemprego|pct100 }}</strong>.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Instituição</th><th>Unidade</th><th>Rede</th><th>Desemprego</th><th>Nota final média</th><th>Conclusão no tempo</th><th>% estrangeiros</th></tr></thead><tbody>
+{% for r in c.ofertas %}<tr><td><a href="/portugal/instituicao/{{ r.estab_slug }}/">{{ r.estab }}</a></td><td>{{ r.uo }}</td><td>{{ r.natureza }}</td><td>{{ r.desemprego|pct100 }}</td><td>{{ r.nota_final|num(1) }}</td><td>{{ r.conclusao|pct100(0) }}</td><td>{{ r.pct_estr|pct100 }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/estudar-na-europa/portugal/">Custos, visto e uso do ENEM para estudar em Portugal →</a></p>
+<p class="muted small">Fonte: DGEEC – InfoCursos {{ ano }}. Nota final média dos diplomados (escala 0–20).</p>
+{% endblock %}

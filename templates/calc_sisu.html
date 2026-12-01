@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Calculadora de nota do Sisu: média ponderada do ENEM por curso{% endblock %}
+{% block desc %}Calcule sua média ponderada do ENEM com os pesos oficiais de cada curso no Sisu {{ ano }} e compare com a nota de corte.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Calculadora Sisu", None)]) }}{% endblock %}
+{% block body %}
+<h1>Calculadora de nota do Sisu</h1>
+<p class="lead">Digite suas notas do ENEM, escolha o curso e veja sua média ponderada com os pesos oficiais da instituição, comparada à nota de corte do Sisu {{ ano }}.</p>
+<form class="sim" id="calc" data-pesos="1,1,1,1,1" onsubmit="return false">
+  <label>Redação <input type="number" min="0" max="1000" step="0.1" data-i="0"></label>
+  <label>Linguagens <input type="number" min="0" max="1000" step="0.1" data-i="1"></label>
+  <label>Matemática <input type="number" min="0" max="1000" step="0.1" data-i="2"></label>
+  <label>Ciências Humanas <input type="number" min="0" max="1000" step="0.1" data-i="3"></label>
+  <label>Ciências da Natureza <input type="number" min="0" max="1000" step="0.1" data-i="4"></label>
+  {% if tem %}<label style="grid-column:1/-1">Curso e instituição <input id="cq" type="search" placeholder="Ex.: Medicina UFRGS" autocomplete="off"></label>{% endif %}
+</form>
+<ul id="cres" class="res" style="position:static"></ul>
+<p class="callout" id="calc-out">Preencha as notas para ver a média simples. Escolha um curso para aplicar os pesos.</p>
+{{ m.ad() }}
+<h2>Como funciona</h2>
+<p>No Sisu, cada instituição define um peso para cada prova do ENEM. Sua nota no curso é a soma de cada nota multiplicada pelo peso, dividida pela soma dos pesos. Se a nota superar a nota de corte da modalidade em que você concorre, você estaria entre os aprovados daquela edição. As notas de corte variam a cada ano.</p>
+{% endblock %}
+{% block scripts %}<script src="/static/calc.js?v=1" defer></script>{% endblock %}

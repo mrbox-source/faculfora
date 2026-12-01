@@ -216,25 +216,27 @@ CURSO_COLS = {
     "NO_CINE_AREA_GERAL", "QT_VG_TOTAL", "QT_INSCRITO_TOTAL", "QT_ING", "QT_MAT", "QT_CONC",
     "IN_GRATUITO",
 }
-IES_COLS = {"CO_IES", "NO_IES", "SG_IES"}
+IES_COLS = {"CO_IES", "NO_IES", "SG_IES", "SG_UF_IES", "NO_MUNICIPIO_IES", "TP_CATEGORIA_ADMINISTRATIVA", "TP_ORGANIZACAO_ACADEMICA"}
 GRAU = {1: "Bacharelado", 2: "Licenciatura", 3: "Tecnológico", 4: "Bacharelado e Licenciatura"}
 
 
 def load_br(zpath: Path | None, ano: int | None) -> dict:
     if not zpath:
-        return {"cursos": [], "ano": None}
+        return {"cursos": [], "ano": None, "curso_map": {}, "ies": {}}
     try:
         cur = _read_zip_csv(zpath, r"CADASTRO_CURSOS", CURSO_COLS, sep=";", encoding="latin-1",
                             dtype={"CO_CINE_ROTULO": str, "CO_CINE_AREA_DETALHADA": str, "CO_IES": str})
     except Exception as e:  # noqa: BLE001
         log.error("INEP cursos: %s", e)
-        return {"cursos": [], "ano": None}
+        return {"cursos": [], "ano": None, "curso_map": {}, "ies": {}}
     try:
         ies = _read_zip_csv(zpath, r"(CADASTRO_IES|ED_SUP_IES)", IES_COLS, sep=";", encoding="latin-1",
                             dtype={"CO_IES": str}).drop_duplicates("CO_IES")
     except Exception as e:  # noqa: BLE001
         log.warning("INEP IES: %s", e)
-        ies = pd.DataFrame(columns=["CO_IES", "NO_IES", "SG_IES"])
+        ies = pd.DataFrame(columns=list(IES_COLS))
+    for c in IES_COLS - set(ies.columns):
+        ies[c] = pd.NA
     if "NU_ANO_CENSO" in cur.columns and cur["NU_ANO_CENSO"].notna().any():
         ano = int(cur["NU_ANO_CENSO"].dropna().iloc[0])
     if "TP_NIVEL_ACADEMICO" in cur.columns:
@@ -243,7 +245,7 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
     for c in ["QT_VG_TOTAL", "QT_INSCRITO_TOTAL", "QT_ING", "QT_MAT", "QT_CONC", "TP_REDE", "TP_MODALIDADE_ENSINO", "TP_GRAU_ACADEMICO"]:
         cur[c] = pd.to_numeric(cur[c], errors="coerce") if c in cur.columns else 0
     cur["ISCED"] = cur.get("CO_CINE_AREA_DETALHADA", pd.Series(dtype=str)).astype(str).str.zfill(4).str[:4]
-    cur = cur.merge(ies, on="CO_IES", how="left")
+    cur = cur.merge(ies.drop(columns=["TP_CATEGORIA_ADMINISTRATIVA"], errors="ignore"), on="CO_IES", how="left")
     cur["IES"] = cur["NO_IES"].fillna("Instituição " + cur["CO_IES"].astype(str))
 
     cursos, used = [], set()
@@ -293,4 +295,28 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
             "grau": grau, **agg(g), "top": top_ies(g), "ufs": ufs,
         })
     cursos.sort(key=lambda c: -c["matriculas"])
-    return {"cursos": cursos, "ano": ano}
+
+    # mapa código do curso (e-MEC) -> slug do rótulo Cine, e totais por instituição
+    rot_slug = {c["nome"].lower(): c["slug"] for c in cursos}
+    curso_map = {}
+    if "CO_CURSO" in cur.columns:
+        for co, rot in zip(cur["CO_CURSO"], cur["NO_CINE_ROTULO"]):
+            sl = rot_slug.get(str(rot).strip().lower())
+            if sl and pd.notna(co):
+                curso_map[str(int(float(co)))] = sl
+    ies_info = {}
+    for co, g in cur.groupby("CO_IES"):
+        r = ies[ies["CO_IES"] == co]
+        r = r.iloc[0] if len(r) else None
+        ies_info[str(co)] = {
+            "co": str(co), "nome": (str(r["NO_IES"]) if r is not None and pd.notna(r["NO_IES"]) else f"Instituição {co}"),
+            "sigla": (str(r["SG_IES"]) if r is not None and pd.notna(r["SG_IES"]) else ""),
+            "uf": (str(r["SG_UF_IES"]) if r is not None and pd.notna(r.get("SG_UF_IES")) else (g["SG_UF"].mode().iloc[0] if len(g["SG_UF"].mode()) else "")),
+            "municipio": (str(r["NO_MUNICIPIO_IES"]) if r is not None and pd.notna(r.get("NO_MUNICIPIO_IES")) else ""),
+            "rede": "Pública" if (g["TP_REDE"] == 1).mean() > .5 else "Privada",
+            "ofertas": int(len(g)), "matriculas": int(g["QT_MAT"].sum()), "vagas": int(g["QT_VG_TOTAL"].sum()),
+            "concluintes": int(g["QT_CONC"].sum()),
+            "cursos_top": [{"slug": rot_slug.get(str(k).lower()), "nome": str(k), "mat": int(v)}
+                           for k, v in g.groupby("NO_CINE_ROTULO")["QT_MAT"].sum().sort_values(ascending=False).head(30).items()],
+        }
+    return {"cursos": cursos, "ano": ano, "curso_map": curso_map, "ies": ies_info}

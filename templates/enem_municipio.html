@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Nota média do ENEM {{ ano }} em {{ mu.nome }} ({{ mu.uf }}){% endblock %}
+{% block desc %}Em {{ mu.nome }}/{{ mu.uf }}, a nota média do ENEM {{ ano }} foi {{ mu.media|nota }} ({{ mu.n|num }} participantes): redação {{ mu.red|nota }}, matemática {{ mu.mt|nota }}. Posição {{ mu.rank|num }} de {{ total|num }} cidades.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("ENEM", "/enem/"), (u.nome, "/enem/" ~ u.slug ~ "/"), (mu.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Nota média do ENEM {{ ano }} em {{ mu.nome }} ({{ mu.uf }})</h1>
+<p class="lead">{{ mu.nome }} ficou na posição <strong>{{ mu.rank|num }}</strong> entre {{ total|num }} municípios do Brasil, com média de <strong>{{ mu.media|nota }}</strong> entre {{ mu.n|num }} participantes que informaram a escola. A média de {{ u.nome }} foi {{ u.media|nota }}.</p>
+<div class="grid4">
+  {{ m.stat("Redação", mu.red|nota) }}{{ m.stat("Matemática", mu.mt|nota) }}{{ m.stat("Linguagens", mu.lc|nota) }}{{ m.stat("Ciências Humanas", mu.ch|nota) }}
+  {{ m.stat("Ciências da Natureza", mu.cn|nota) }}{{ m.stat("Escolas públicas", mu.pub|nota, mu.n_pub|num ~ " participantes") }}{{ m.stat("Escolas privadas", mu.priv|nota, mu.n_priv|num ~ " participantes") }}
+</div>
+{{ m.ad() }}
+<p>Com essas notas, quais cursos dá para alcançar? Veja as <a href="/sisu/">notas de corte do Sisu</a> e simule na <a href="/calculadora-sisu/">calculadora de nota</a>.</p>
+<p class="muted small">Fonte: INEP – Microdados do ENEM {{ ano }}. Considera apenas participantes com as cinco notas e escola informada.</p>
+{% endblock %}
