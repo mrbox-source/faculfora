@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
 {% block title %}{{ c.nome }} em {{ uf.nome }}: faculdades, vagas e concorrência ({{ ano_inep }}){% endblock %}
-{% block desc %}Onde estudar {{ c.nome }} em {{ uf.nome }}: {{ uf.cursos|num }} cursos, {{ uf.vagas|num }} vagas e {{ uf.conc|num(1) }} candidatos por vaga, com a lista de instituições.{% endblock %}
+{% block desc %}Onde estudar {{ c.nome }} em {{ uf.nome }}: {{ uf.cursos|num }} ofertas, {{ uf.vagas|num }} vagas e {{ uf.conc|num(1) }} candidatos por vaga, com a lista de instituições.{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Cursos no Brasil", "/brasil/cursos/"), (c.nome, "/brasil/curso/" ~ c.slug ~ "/"), (uf.nome, None)]) }}{% endblock %}
 {% block body %}
 <h1>{{ c.nome }} em {{ uf.nome }}</h1>
-<p class="lead">{{ uf.cursos|num }} cursos de {{ c.nome }} em {{ uf.nome }} ({{ uf.pct_publica|pct100 }} em instituições públicas, {{ uf.pct_ead|pct100 }} EAD), com {{ uf.matriculas|num }} alunos matriculados.</p>
+<p class="lead">{{ uf.cursos|num }} ofertas de {{ c.nome }} em {{ uf.nome }} ({{ uf.pct_publica|pct100 }} em instituições públicas, {{ uf.pct_ead|pct100 }} EAD), com {{ uf.matriculas|num }} alunos matriculados.</p>
 <div class="grid4">
   {{ m.stat("Vagas", uf.vagas|num) }}
   {{ m.stat("Candidatos por vaga", uf.conc|num(1)) }}

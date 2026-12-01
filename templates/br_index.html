@@ -8,8 +8,8 @@
 <p class="lead">Dados oficiais do Censo da Educação Superior do INEP para comparar com a opção de estudar fora: vagas, candidatos por vaga, ingressantes e concluintes de cada curso.</p>
 {{ m.ad() }}
 <div class="scroll"><table class="t sortable">
-<thead><tr><th>Curso</th><th>Cursos ofertados</th><th>Vagas</th><th>Candidatos/vaga</th><th>Matrículas</th><th>Concluintes</th><th>% EAD</th></tr></thead>
+<thead><tr><th>Curso</th><th>Ofertas*</th><th>Vagas</th><th>Candidatos/vaga</th><th>Matrículas</th><th>Concluintes</th><th>% EAD</th></tr></thead>
 <tbody>{% for c in cursos %}<tr><td><a href="/brasil/curso/{{ c.slug }}/">{{ c.nome }}</a></td><td>{{ c.cursos|num }}</td><td>{{ c.vagas|num }}</td><td>{{ c.conc|num(1) }}</td><td>{{ c.matriculas|num }}</td><td>{{ c.concluintes|num }}</td><td>{{ c.pct_ead|pct100 }}</td></tr>{% endfor %}</tbody>
 </table></div>
-<p class="muted small">Fonte: INEP – Microdados do Censo da Educação Superior {{ ano_inep }} (cursos de graduação, rótulos Cine Brasil).</p>
+<p class="muted small">* Ofertas = curso × município de oferta (cursos EAD contam uma vez por cidade-polo). Fonte: INEP – Microdados do Censo da Educação Superior {{ ano_inep }} (cursos de graduação, rótulos Cine Brasil).</p>
 {% endblock %}
