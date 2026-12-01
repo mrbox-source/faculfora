@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
 import json
 import logging
 import os
@@ -105,10 +106,97 @@ def scorecard_files(raw: Path) -> dict[str, Path]:
             except Exception as e:  # noqa: BLE001
                 log.error("Espelho Scorecard: %s", e)
         if kind not in out:  # usa a versão mais recente já baixada
-            cached = sorted((raw / "scorecard").glob(f"Most-Recent-Cohorts-{pat}*.zip"), key=lambda p: p.stat().st_mtime)
+            cached = sorted((raw / "scorecard").glob(f"*{pat}*.zip"), key=lambda p: p.stat().st_mtime)
             if cached:
                 out[kind] = cached[-1]
     return out
+
+
+# ---------------------------------------------------------------- College Scorecard API
+# O CloudFront do ed.gov bloqueia IPs de datacenter (403) nos zips; a API oficial
+# (api.data.gov) funciona. Chave gratuita: https://api.data.gov/signup/
+API_URL = "https://api.data.gov/ed/collegescorecard/v1/schools.json"
+API_FIELDS = {
+    "UNITID": "id", "INSTNM": "school.name", "CITY": "school.city", "STABBR": "school.state",
+    "INSTURL": "school.school_url", "PREDDEG": "school.degrees_awarded.predominant",
+    "CONTROL": "school.ownership", "CURROPER": "school.operating",
+    "ADM_RATE": "latest.admissions.admission_rate.overall",
+    "SATVR25": "latest.admissions.sat_scores.25th_percentile.critical_reading",
+    "SATVR75": "latest.admissions.sat_scores.75th_percentile.critical_reading",
+    "SATMT25": "latest.admissions.sat_scores.25th_percentile.math",
+    "SATMT75": "latest.admissions.sat_scores.75th_percentile.math",
+    "SAT_AVG": "latest.admissions.sat_scores.average.overall",
+    "ACTCM25": "latest.admissions.act_scores.25th_percentile.cumulative",
+    "ACTCM75": "latest.admissions.act_scores.75th_percentile.cumulative",
+    "UGDS": "latest.student.size", "UGDS_NRA": "latest.student.demographics.race_ethnicity.non_resident_alien",
+    "TUITIONFEE_IN": "latest.cost.tuition.in_state", "TUITIONFEE_OUT": "latest.cost.tuition.out_of_state",
+    "COSTT4_A": "latest.cost.attendance.academic_year", "C150_4": "latest.completion.completion_rate_4yr_150nt",
+    "RET_FT4": "latest.student.retention_rate.four_year.full_time",
+    "MD_EARN_WNE_P10": "latest.earnings.10_yrs_after_entry.median",
+    "GRAD_DEBT_MDN": "latest.aid.median_debt.completers.overall",
+}
+FOS_COLS = ["UNITID", "INSTNM", "CONTROL", "CIPCODE", "CIPDESC", "CREDLEV", "IPEDSCOUNT2",
+            "EARN_MDN_1YR", "EARN_MDN_4YR", "EARN_MDN_4YR_NAT", "DEBT_ALL_STGP_EVAL_MDN"]
+
+
+def _g(d, path):
+    for k in path.split("."):
+        if not isinstance(d, dict):
+            return None
+        d = d.get(k)
+    return d
+
+
+def scorecard_api(raw: Path, key: str) -> dict[str, Path]:
+    import csv
+    import zipfile
+    folder = raw / "scorecard"
+    folder.mkdir(parents=True, exist_ok=True)
+    tag = dt.date.today().strftime("%Y%m")
+    zi, zf = folder / f"API-Institution_{tag}.zip", folder / f"API-Field-of-Study_{tag}.zip"
+    if zi.exists() and zf.exists():
+        return {"institution": zi, "fos": zf}
+    inst_rows, fos_rows, page, total = [], [], 0, None
+    fields = ",".join(list(API_FIELDS.values()) + ["latest.programs.cip_4_digit"])
+    while True:
+        q = (f"{API_URL}?api_key={key}&school.degrees_awarded.predominant=3&school.operating=1"
+             f"&latest.student.size__range=300..&per_page=50&page={page}&fields={fields}")
+        for attempt in range(6):
+            try:
+                j = json.loads(http_get(q, timeout=180))
+                break
+            except Exception as e:  # noqa: BLE001
+                if "429" in str(e):
+                    log.warning("API Scorecard: limite de requisições, aguardando 10 min")
+                    time.sleep(600)
+                elif attempt == 5:
+                    raise
+        total = j["metadata"]["total"]
+        for r in j["results"]:
+            inst_rows.append({c: r.get(f) for c, f in API_FIELDS.items()})
+            for p in r.get("latest.programs.cip_4_digit") or []:
+                fos_rows.append({
+                    "UNITID": r.get("id"), "INSTNM": r.get("school.name"), "CONTROL": r.get("school.ownership"),
+                    "CIPCODE": p.get("code"), "CIPDESC": p.get("title"), "CREDLEV": _g(p, "credential.level"),
+                    "IPEDSCOUNT2": _g(p, "counts.ipeds_awards2"),
+                    "EARN_MDN_1YR": _g(p, "earnings.1_yr.overall_median_earnings"),
+                    "EARN_MDN_4YR": _g(p, "earnings.4_yr.overall_median_earnings"),
+                    "EARN_MDN_4YR_NAT": _g(p, "earnings.4_yr.overall_median_earnings_national"),
+                    "DEBT_ALL_STGP_EVAL_MDN": _g(p, "debt.staff_grad_plus.all.eval_inst.median"),
+                })
+        page += 1
+        log.info("API Scorecard: página %d (%d/%d instituições)", page, len(inst_rows), total)
+        if page * 50 >= total:
+            break
+    for path, cols, rows, name in ((zi, list(API_FIELDS), inst_rows, "Most-Recent-Cohorts-Institution.csv"),
+                                   (zf, FOS_COLS, fos_rows, "Most-Recent-Cohorts-Field-of-Study.csv")):
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr(name, buf.getvalue())
+    return {"institution": zi, "fos": zf}
 
 
 # ---------------------------------------------------------------- INEP
@@ -193,7 +281,15 @@ def fetch_all(data_dir: Path) -> dict:
         inep = sorted((raw / "inep").glob("*.zip"))
         res["inep"] = (inep[-1], 2024) if inep else (None, None)
     else:
-        res["scorecard"] = scorecard_files(raw)
+        key = os.environ.get("SCORECARD_API_KEY", "").strip()
+        res["scorecard"] = {}
+        if key:
+            try:
+                res["scorecard"] = scorecard_api(raw, key)
+            except Exception as e:  # noqa: BLE001
+                log.error("API Scorecard falhou: %s", e)
+        if not res["scorecard"]:
+            res["scorecard"] = scorecard_files(raw)
         res["inep"] = inep_zip(raw)
     fb_usd = {"valor": 5.4, "data": None}
     res["usd"] = fb_usd if offline else cached_json(raw / "ptax_usd.json", lambda: ptax("USD"), fb_usd)

@@ -5,7 +5,7 @@ Portal pSEO em português sobre **quanto custa e quanto rende estudar fora** (EU
 ## Fontes
 | Fonte | Uso | Atualização |
 |---|---|---|
-| College Scorecard (U.S. Dept. of Education) | universidades, mensalidades, admissão, salários por curso (CIP) | link mais recente lido de collegescorecard.ed.gov/data |
+| College Scorecard (U.S. Dept. of Education) | universidades, mensalidades, admissão, salários por curso (CIP) | API oficial api.data.gov (mensal; requer `SCORECARD_API_KEY` gratuita). Os zips do ed.gov retornam 403 para IPs de datacenter |
 | INEP – Censo da Educação Superior | cursos no Brasil (Cine Brasil), vagas, concorrência, IES | zip mais recente lido da página do INEP |
 | Banco Central – PTAX (Olinda) | USD e EUR → BRL | diária |
 | Banco Mundial – PPC | poder de compra | anual |
@@ -32,6 +32,7 @@ python tests/make_fixtures.py _test && FACULFORA_OFFLINE=1 DATA_DIR=_test python
 ## Variáveis de ambiente
 | Variável | Exemplo | Função |
 |---|---|---|
+| `SCORECARD_API_KEY` | chave de https://api.data.gov/signup/ | dados dos EUA (obrigatória em servidor) |
 | `SITE_URL` | `https://faculfora.com.br` | canonical e sitemap |
 | `ADSENSE_CLIENT` | `ca-pub-1234567890123456` | ativa AdSense (Auto ads) e gera `ads.txt` |
 | `ADSENSE_SLOT` | `1234567890` | blocos manuais nas páginas (opcional) |
