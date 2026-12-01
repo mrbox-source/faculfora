@@ -159,8 +159,21 @@ def load_sisu(files: dict) -> dict:
 # ======================================================================= CPC / IGC
 def load_indicadores(files: dict) -> dict:
     out = {"cpc": {}, "igc": {}, "ano": files.get("cpc_ano") or files.get("igc_ano")}
-    if files.get("cpc"):
-        d = _xlsx(files["cpc"], r"^cpc")
+    lista = files.get("cpc_lista") or ([(files.get("cpc_ano"), files["cpc"])] if files.get("cpc") else [])
+    for ano_cpc, arq in sorted(lista, key=lambda x: x[0] or 0):  # o mais recente sobrescreve
+        try:
+            _load_cpc(arq, ano_cpc, out)
+        except Exception as e:  # noqa: BLE001
+            log.warning("CPC %s ignorado: %s", ano_cpc, e)
+    if files.get("igc"):
+        _load_igc(files["igc"], out)
+    log.info("Indicadores: %d CPC, %d IGC", len(out["cpc"]), len(out["igc"]))
+    return out
+
+
+def _load_cpc(path, ano_cpc, out):
+    if True:
+        d = _xlsx(path, r"^cpc")
         col = lambda pat: next((c for c in d.columns if re.search(pat, c, re.I)), None)  # noqa: E731
         cc, ci, ca, cm, cu = col(r"c[oó]digo do curso"), col(r"c[oó]digo da ies"), col(r"[aá]rea de avalia"), col(r"munic[ií]pio do curso"), col(r"sigla da uf")
         ce, cf, cmod = col(r"conceito enade \(cont"), col(r"cpc \(faixa"), col(r"modalidade")
@@ -171,11 +184,12 @@ def load_indicadores(files: dict) -> dict:
             out["cpc"][str(int(co))] = {"area": titulo(r[ca]), "municipio": str(r[cm]), "uf": str(r[cu]),
                                         "enade": _num(r[ce]), "cpc": _num(r[cf]) if str(r[cf]).strip() not in ("SC", "nan") else None,
                                         "co_ies": str(int(_num(r[ci]) or 0)),
-                                        "ead": "distância" in str(r[cmod]).lower()}
-        if not out["ano"]:
-            out["ano"] = int(_num(d.iloc[0, 0]) or 0) or None
-    if files.get("igc"):
-        d = _xlsx(files["igc"], r"^igc$")
+                                        "ead": "distância" in str(r[cmod]).lower(), "ano": ano_cpc}
+
+
+def _load_igc(path, out):
+    if True:
+        d = _xlsx(path, r"^igc$")
         col = lambda pat: next((c for c in d.columns if re.search(pat, c, re.I)), None)  # noqa: E731
         ci, cc, cf, cn = col(r"c[oó]digo da ies"), col(r"igc \(cont"), col(r"igc \(faixa"), col(r"n.? de cursos")
         for _, r in d.iterrows():
@@ -183,8 +197,6 @@ def load_indicadores(files: dict) -> dict:
             if co is None:
                 continue
             out["igc"][str(int(co))] = {"igc": _num(r[cc]), "faixa": _num(r[cf]), "cursos_cpc": _num(r[cn]) if cn else None}
-    log.info("Indicadores: %d CPC, %d IGC", len(out["cpc"]), len(out["igc"]))
-    return out
 
 
 # ======================================================================= ProUni / FIES (data/ do repositório)
@@ -211,6 +223,7 @@ def load_fies(curso_map: dict) -> dict:
     if not p.exists():
         return {"por_ies": {}, "por_slug": {}, "ano": None}
     d = pd.read_csv(p, dtype={"co_ies": str, "co_curso": str})
+    d = d[d["mensalidade"] >= 300]  # descarta valores claramente inconsistentes
     d["slug"] = d["co_curso"].map(lambda c: curso_map.get(str(c)))
     d["slug"] = d["slug"].fillna(d["curso"].map(lambda c: slugify(titulo(c))))
     por_slug = {}
@@ -221,7 +234,7 @@ def load_fies(curso_map: dict) -> dict:
                         "ufs": {uf: float(x["mensalidade"].median()) for uf, x in g.groupby("uf") if len(x) >= 3},
                         "baratas": [{"ies": titulo(r["ies"]), "municipio": r["municipio"], "uf": r["uf"],
                                      "mensalidade": float(r["mensalidade"])}
-                                    for _, r in g.sort_values("mensalidade").head(10).iterrows()]}
+                                    for _, r in g.sort_values("mensalidade").drop_duplicates(["ies", "municipio"]).head(10).iterrows()]}
     por_ies = defaultdict(list)
     for _, r in d.iterrows():
         por_ies[str(r["co_ies"])].append({"curso": titulo(r["curso"]), "municipio": r["municipio"], "turno": str(r["turno"]).title(),

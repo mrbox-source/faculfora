@@ -23,10 +23,10 @@
 {% if i.sisu.ofertas|length > 60 %}<p><a href="/sisu/{{ i.sisu.slug }}/">Ver todas as {{ i.sisu.ofertas|length }} notas de corte →</a></p>{% endif %}
 {% endif %}
 {% if i.cpc %}
-<h2>Avaliação dos cursos no MEC (Enade e CPC {{ ano_ind }})</h2>
+<h2>Avaliação dos cursos no MEC (Enade e CPC)</h2>
 <p class="muted">CPC (Conceito Preliminar de Curso) vai de 1 a 5; 3 é o mínimo satisfatório. Só aparecem os cursos avaliados no ciclo mais recente.</p>
-<div class="scroll"><table class="t sortable"><thead><tr><th>Curso (área)</th><th>Município</th><th>Conceito Enade</th><th>CPC</th></tr></thead><tbody>
-{% for c in i.cpc %}<tr><td>{% if c.curso_slug %}<a href="/brasil/curso/{{ c.curso_slug }}/">{{ c.area }}</a>{% else %}{{ c.area }}{% endif %}{% if c.ead %} <small class="muted">EAD</small>{% endif %}</td><td>{{ c.municipio }}/{{ c.uf }}</td><td>{{ c.enade|nota }}</td><td><strong>{{ c.cpc|num if c.cpc else "SC" }}</strong></td></tr>{% endfor %}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso (área)</th><th>Município</th><th>Conceito Enade</th><th>CPC</th><th>Ano</th></tr></thead><tbody>
+{% for c in i.cpc %}<tr><td>{% if c.curso_slug %}<a href="/brasil/curso/{{ c.curso_slug }}/">{{ c.area }}</a>{% else %}{{ c.area }}{% endif %}{% if c.ead %} <small class="muted">EAD</small>{% endif %}</td><td>{{ c.municipio }}/{{ c.uf }}</td><td>{{ c.enade|nota }}</td><td><strong>{{ c.cpc|num if c.cpc else "SC" }}</strong></td><td>{{ c.ano or "" }}</td></tr>{% endfor %}
 </tbody></table></div>
 {% endif %}
 {% if i.prouni %}

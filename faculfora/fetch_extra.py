@@ -78,18 +78,27 @@ INDIC = "https://download.inep.gov.br/educacao_superior/indicadores/resultados/{
 
 
 def inep_indicadores(raw: Path) -> dict:
-    out = {}
+    """IGC: edição mais recente. CPC: as três edições mais recentes (o Enade avalia cada
+    área a cada três anos, então só juntando o ciclo completo todos os cursos aparecem)."""
+    out = {"cpc_lista": []}
     for kind in ("CPC", "IGC"):
-        for y in range(dt.date.today().year, 2020, -1):
+        for y in range(dt.date.today().year, 2018, -1):
+            got = None
             for n in (kind, kind.lower()):
-                url = INDIC.format(y=y, n=n)
                 try:
-                    out[kind.lower()] = download(url, raw / "indicadores" / f"{kind}_{y}.xlsx")
-                    out[kind.lower() + "_ano"] = y
+                    got = download(INDIC.format(y=y, n=n), raw / "indicadores" / f"{kind}_{y}.xlsx")
                     break
                 except Exception:  # noqa: BLE001
                     continue
-            if kind.lower() in out:
+            if not got:
+                continue
+            if kind == "IGC":
+                out["igc"], out["igc_ano"] = got, y
+                break
+            out["cpc_lista"].append((y, got))
+            out.setdefault("cpc", got)
+            out.setdefault("cpc_ano", y)
+            if len(out["cpc_lista"]) >= 3:
                 break
     return out
 

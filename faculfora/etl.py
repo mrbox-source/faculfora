@@ -16,6 +16,13 @@ log = logging.getLogger("faculfora.etl")
 NA = ["NULL", "PrivacySuppressed", "", "NA"]
 
 
+def _titulo(s: str) -> str:
+    if s.upper() != s:
+        return s
+    keep = {"de", "da", "do", "das", "dos", "e", "em"}
+    return " ".join(w.lower() if i and w.lower() in keep else w.capitalize() for i, w in enumerate(s.split()))
+
+
 def slugify(s: str) -> str:
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode()
     s = re.sub(r"[^a-zA-Z0-9]+", "-", s).strip("-").lower()
@@ -309,7 +316,7 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
         r = ies[ies["CO_IES"] == co]
         r = r.iloc[0] if len(r) else None
         ies_info[str(co)] = {
-            "co": str(co), "nome": (str(r["NO_IES"]) if r is not None and pd.notna(r["NO_IES"]) else f"Instituição {co}"),
+            "co": str(co), "nome": (_titulo(str(r["NO_IES"])) if r is not None and pd.notna(r["NO_IES"]) else f"Instituição {co}"),
             "sigla": (str(r["SG_IES"]) if r is not None and pd.notna(r["SG_IES"]) else ""),
             "uf": (str(r["SG_UF_IES"]) if r is not None and pd.notna(r.get("SG_UF_IES")) else (g["SG_UF"].mode().iloc[0] if len(g["SG_UF"].mode()) else "")),
             "municipio": (str(r["NO_MUNICIPIO_IES"]) if r is not None and pd.notna(r.get("NO_MUNICIPIO_IES")) else ""),
