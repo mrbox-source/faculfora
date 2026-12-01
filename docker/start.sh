@@ -19,4 +19,7 @@ fi
   done
 ) &
 
+# IndexNow: envia URLs novas/alteradas a partir da VPS (1x por hora)
+python -m faculfora.indexnow --loop &
+
 exec nginx -g 'daemon off;'

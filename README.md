@@ -43,3 +43,11 @@ python tests/make_fixtures.py _test && FACULFORA_OFFLINE=1 DATA_DIR=_test python
 | `ADSENSE_SLOT` | `1234567890` | blocos manuais nas páginas (opcional) |
 | `GA_ID` | `G-XXXXXXX` | Google Analytics 4 (opcional) |
 | `CONTATO_EMAIL` | `contato@faculfora.com.br` | e-mail das páginas de contato/privacidade |
+
+## IndexNow
+
+`faculfora/indexnow.py` roda em loop dentro do container (a cada `INDEXNOW_SECONDS`, padrão 3600):
+lê os sitemaps de cada host em `INDEXNOW_HOSTS` (padrão: o host de `SITE_URL`), envia para
+api.indexnow.org só as URLs novas ou com `lastmod` alterado e guarda o estado em `$DATA_DIR/indexnow/`
+(`status.json` tem o último resultado). A chave (`INDEXNOW_KEY`) é publicada em `/<chave>.txt`.
+Variáveis opcionais: `INDEXNOW_BATCH` (1000), `INDEXNOW_MAX_PER_RUN` (5000), `INDEXNOW_DELAY` (300 s).
