@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Estudar na Austrália: quanto custa a graduação</h1>
 <p class="lead">Valores de mensalidade registrados no CRICOS, o cadastro oficial de cursos para estudantes com visto, do governo australiano. Dólar australiano PTAX: R$ {{ fx.aud.valor|num(2) }}.</p>
+{{ m.foto("australia") }}
 {% if bras %}<div class="grid3">{{ m.stat("Brasileiros estudando na Austrália", bras.n|num, "UNESCO, " ~ bras.ano) }}</div>{% endif %}
 {{ m.ad() }}
 <h2>Mensalidade anual mediana por área</h2>

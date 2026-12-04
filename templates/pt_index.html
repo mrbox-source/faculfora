@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Cursos em Portugal: empregabilidade e dados oficiais</h1>
 <p class="lead">Dados do portal InfoCursos do Ministério da Educação de Portugal ({{ pt.ano }}) para licenciaturas e mestrados integrados. A taxa de desemprego registado mede os diplomados inscritos nos centros de emprego (IEFP).</p>
+{{ m.foto("portugal") }}
 {{ m.ad() }}
 <div class="search"><input type="search" placeholder="Filtrar curso" oninput="var q=this.value.toLowerCase();document.querySelectorAll('#tb tr').forEach(function(r){r.hidden=r.textContent.toLowerCase().indexOf(q)<0})"></div>
 <div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Instituições</th><th>Desemprego médio</th><th>Inscritos</th></tr></thead><tbody id="tb">

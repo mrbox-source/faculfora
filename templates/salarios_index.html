@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Quanto ganha cada profissão no Brasil</h1>
 <p class="lead">Salário mediano de contratação com carteira assinada (jornada ≥ 30 h semanais) nos últimos 12 meses, segundo o Novo CAGED do Ministério do Trabalho ({{ lst[0].periodo }}).</p>
+{{ m.foto("salarios") }}
 {{ m.ad() }}
 <div class="scroll"><table class="t sortable"><thead><tr><th>Profissão</th><th>Salário mediano</th><th>25% ganham até</th><th>25% ganham mais de</th><th>Contratações</th></tr></thead><tbody>
 {% for x in lst %}<tr><td><a href="/salarios/{{ x.slug }}/">{{ x.profissao }}</a></td><td data-v="{{ x.mediana }}">{{ x.mediana|reais }}</td><td>{{ x.p25|reais }}</td><td>{{ x.p75|reais }}</td><td>{{ x.n|num }}</td></tr>{% endfor %}

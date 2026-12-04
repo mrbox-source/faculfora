@@ -7,6 +7,7 @@
 {% block body %}
 <h1>Estudar no Canadá: quanto custa a graduação</h1>
 <p class="lead">Mensalidade média ponderada de graduação (undergraduate) para estudantes internacionais em tempo integral, ano letivo {{ ca.ano }}, segundo a Statistics Canada. Dólar canadense PTAX: R$ {{ fx.cad.valor|num(2) }}.</p>
+{{ m.foto("canada") }}
 <div class="grid3">{{ m.stat("Média nacional por ano", "CAD " ~ nat.total|num, nat.total|fx_brl('cad')) }}{{ m.stat("4 anos de mensalidade", (4 * nat.total)|fx_brl('cad')) }}{% if bras %}{{ m.stat("Brasileiros estudando no Canadá", bras.n|num, "UNESCO, " ~ bras.ano) }}{% endif %}</div>
 {{ m.ad() }}
 <h2>Por província</h2>

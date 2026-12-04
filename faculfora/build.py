@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import br_extra, intl
+from . import br_extra, fotos, intl
 from .etl import load_br, load_us
 from .fetch import fetch_all
 from .fetch_extra import fetch_extra
@@ -68,6 +68,10 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         log.exception("Falha ao enriquecer páginas")
 
+    try:
+        fotos.preparar(data, offline=bool(os.environ.get("FACULFORA_OFFLINE")))
+    except Exception:  # noqa: BLE001
+        log.exception("Falha ao preparar fotos")
     build_dir = data / f"build-{int(time.time())}"
     fx = {k: src[k] for k in ("usd", "eur", "ppp", "cad", "aud", "gbp")}
     n = build_site(build_dir, us, br, fx, extra=ex)

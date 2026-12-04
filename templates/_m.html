@@ -19,3 +19,9 @@
 {% macro stat(label, value, sub=None) %}
 <div class="stat"><span class="stat-l">{{ label }}</span><span class="stat-v">{{ value }}</span>{% if sub %}<span class="stat-s">{{ sub }}</span>{% endif %}</div>
 {% endmacro %}
+
+{% macro foto(slot, cls="banner") %}{% set f = fotos.get(slot) if fotos else None %}{% if f %}
+<figure class="foto {{ cls }}">
+  <img src="{{ f.src }}" srcset="{{ f.srcset }}" sizes="(max-width: 1100px) 100vw, 1100px" width="{{ f.w }}" height="{{ f.h }}" alt="{{ f.alt }}" loading="lazy" decoding="async">
+  <figcaption>Foto: {{ f.autor }} · {% if f.licenca_url %}<a href="{{ f.licenca_url }}" rel="nofollow noopener" target="_blank">{{ f.licenca }}</a>{% else %}{{ f.licenca }}{% endif %} · <a href="{{ f.pagina }}" rel="nofollow noopener" target="_blank">{{ f.fonte }}</a></figcaption>
+</figure>{% endif %}{% endmacro %}

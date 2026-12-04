@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Notas de corte do Sisu {{ ano }}</h1>
 <p class="lead">Notas finais da chamada regular publicadas pelo MEC para todos os cursos e instituições. Escolha o curso ou a universidade, ou use a <a href="/calculadora-sisu/">calculadora de nota</a>.</p>
+{{ m.foto("sisu") }}
 <div class="search"><input id="q" type="search" placeholder="Busque curso ou universidade (ex.: Medicina UFMG)" autocomplete="off"><ul id="res" class="res"></ul></div>
 {{ m.ad() }}
 <h2>Maiores notas de corte</h2>

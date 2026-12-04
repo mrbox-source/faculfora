@@ -15,7 +15,7 @@ import re
 
 from jinja2 import Environment, FileSystemLoader, Undefined, select_autoescape
 
-from . import europe
+from . import europe, fotos
 from .taxonomy import ISCED_PT
 
 log = logging.getLogger("faculfora.render")
@@ -117,6 +117,11 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
         "contato_email": os.environ.get("CONTATO_EMAIL", "contato@faculfora.com.br"),
         "ano_inep": br.get("ano"), "eu_revisado": europe.REVISADO,
     }
+    try:
+        ctx["fotos"] = fotos.publicar(out.parent, out)
+    except Exception:  # noqa: BLE001
+        log.exception("Falha ao publicar fotos")
+        ctx["fotos"] = {}
     s = Site(out, ctx)
 
     unis, courses, states = us["unis"], us["courses"], us["states"]
@@ -149,6 +154,7 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     s.page("/", "home.html", 1.0, courses=courses[:24], br_cursos=br["cursos"][:12], paises=europe.PAISES,
            elite=us.get("elite", [])[:12], n_unis=len(unis), n_courses=len(courses), n_br=len(br["cursos"]))
     s.page("/sobre/", "sobre.html", 0.3)
+    s.page("/creditos-das-imagens/", "creditos.html", 0.2, lista=fotos.manifesto())
     s.page("/metodologia/", "metodologia.html", 0.4)
     s.page("/privacidade/", "privacidade.html", 0.2)
     s.page("/termos/", "termos.html", 0.2)

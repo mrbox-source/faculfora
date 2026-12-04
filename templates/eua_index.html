@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Estudar nos EUA: {{ n_unis|num }} universidades comparadas</h1>
 <p class="lead">Todas as instituições que oferecem predominantemente bacharelado, com dados do College Scorecard. Valores para estudantes de fora do estado (referência para estrangeiros), convertidos pela PTAX de {{ usd.data|data }} (US$ 1 = R$ {{ usd.valor|num(2) }}).</p>
+{{ m.foto("eua") }}
 <h2>Por estado</h2>
 <div class="cards">
 {% for st in states %}<a class="card" href="/eua/{{ st.slug }}/"><strong>{{ st.nome }}</strong><span>{{ st.unis|length }} universidades</span></a>{% endfor %}

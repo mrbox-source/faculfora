@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Créditos das imagens | Faculfora{% endblock %}
+{% block desc %}Autores, fontes e licenças das fotografias usadas no site da Faculfora.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Créditos das imagens", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Créditos das imagens</h1>
+<p>As fotografias do site vêm do <a href="https://commons.wikimedia.org/" rel="nofollow noopener">Wikimedia Commons</a> e são de domínio público ou publicadas sob licenças Creative Commons que permitem uso comercial. Foram reduzidas e convertidas para o formato WebP; as versões derivadas de obras CC BY-SA são distribuídas sob a mesma licença.</p>
+<table class="t">
+<thead><tr><th>Imagem</th><th>Autor</th><th>Licença</th><th>Fonte</th></tr></thead>
+<tbody>
+{% for f in lista %}
+<tr><td>{{ f.alt }}</td><td>{{ f.autor }}</td><td>{% if f.licenca_url %}<a href="{{ f.licenca_url }}" rel="nofollow noopener">{{ f.licenca }}</a>{% else %}{{ f.licenca }}{% endif %}</td><td><a href="{{ f.pagina }}" rel="nofollow noopener">{{ f.arquivo }}</a></td></tr>
+{% endfor %}
+</tbody>
+</table>
+</article>
+{% endblock %}

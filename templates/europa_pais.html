@@ -8,6 +8,7 @@
 <article>
 <h1>Estudar {{ p.prep }} {{ p.nome }}: custos, visto e bolsas</h1>
 <p class="lead">{{ p.propina_nota }}</p>
+{{ m.foto(p.slug) }}
 <div class="grid4">
   {{ m.stat("Mensalidade anual (não-UE)", p.propina_min|eur ~ " – " ~ p.propina_max|eur, p.propina_min|eur_brl ~ " – " ~ p.propina_max|eur_brl) }}
   {{ m.stat("Custo de vida mensal", p.vida_min|eur ~ " – " ~ p.vida_max|eur, p.vida_min|eur_brl ~ " – " ~ p.vida_max|eur_brl) }}

@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Quanto custa a mensalidade de cada curso em faculdade particular</h1>
 <p class="lead">Mensalidade média declarada pelas instituições privadas na oferta do FIES {{ ano }} (valor cheio, sem descontos). Use como referência: os preços atuais tendem a ser maiores.</p>
+{{ m.foto("mensalidades") }}
 {{ m.ad() }}
 <div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Mediana</th><th>Faixa central</th><th>Ofertas</th></tr></thead><tbody>
 {% for x in lst %}<tr><td>{% if x.slug in br_slugs %}<a href="/brasil/curso/{{ x.slug }}/">{{ x.nome }}</a>{% else %}{{ x.nome }}{% endif %}</td><td data-v="{{ x.mediana }}">{{ x.mediana|reais }}</td><td>{{ x.p25|reais }} – {{ x.p75|reais }}</td><td>{{ x.n|num }}</td></tr>{% endfor %}

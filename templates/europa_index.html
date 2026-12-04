@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Estudar na Europa: quanto custa em {{ paises|length }} países</h1>
 <p class="lead">Faixas de mensalidade em universidades públicas para estudantes de fora da União Europeia, custo de vida mensal de referência e regras de visto. Euro pela PTAX de {{ eur.data|data }} (€ 1 = R$ {{ eur.valor|num(2) }}).</p>
+{{ m.foto("europa") }}
 {{ m.ad() }}
 <div class="scroll"><table class="t sortable">
 <thead><tr><th>País</th><th>Mensalidade/ano</th><th>Custo de vida/mês</th><th>Total 1º ano (estimativa)</th><th>Idioma</th></tr></thead>

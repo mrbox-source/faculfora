@@ -6,6 +6,7 @@
 {% block body %}
 <h1>Nota média do ENEM {{ e.ano }} por estado e cidade</h1>
 <p class="lead">Média das cinco notas (quatro provas e redação) dos participantes com escola informada, segundo os microdados do INEP. {{ e.municipios|length|num }} municípios com pelo menos 30 participantes.</p>
+{{ m.foto("enem") }}
 {{ m.ad() }}
 <h2>Por estado</h2>
 <div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Estado</th><th>Média</th><th>Participantes</th></tr></thead><tbody>
