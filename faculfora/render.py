@@ -110,7 +110,9 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     out.mkdir(parents=True)
     hoje = dt.date.today().isoformat()
     site_url = os.environ.get("SITE_URL", "https://faculfora.com.br").rstrip("/")
+    from . import agenda
     ctx = {
+        "agenda": agenda.proximos(),
         "site_url": site_url, "site_nome": "Faculfora", "hoje": hoje,
         "usd": fx["usd"], "eur": fx["eur"], "ppp": fx["ppp"], "fx": fx,
         "adsense_client": os.environ.get("ADSENSE_CLIENT", "").strip(),

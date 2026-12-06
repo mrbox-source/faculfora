@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{{ site_url }}/static/og.png">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}">
 {% if google_verif %}<meta name="google-site-verification" content="{{ google_verif }}">
 {% endif %}{% if bing_verif %}<meta name="msvalidate.01" content="{{ bing_verif }}">
 {% endif %}

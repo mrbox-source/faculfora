@@ -1,31 +1,23 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
-{% block title %}Calendário de inscrições: Sisu, ProUni, ENEM e universidades no exterior{% endblock %}
-{% block desc %}Quando se inscrever no Sisu, ProUni, FIES e ENEM e nos processos seletivos de universidades nos EUA, Portugal, Alemanha, Reino Unido, Canadá e Austrália.{% endblock %}
+{% block title %}Calendário de inscrições {{ hoje[:4] }}: Sisu, ProUni, FIES, ENEM, exterior e bolsas{% endblock %}
+{% block desc %}Próximos prazos de inscrição no Sisu, ProUni, FIES e ENEM, candidaturas nos EUA, Reino Unido, Alemanha e Canadá e bolsas internacionais, atualizados todos os dias. Assine o calendário no celular.{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Calendário", None)]) }}{% endblock %}
 {% block body %}
 <h1>Calendário de inscrições</h1>
-<p class="lead">Períodos típicos de cada processo seletivo. As datas exatas mudam todo ano: confirme sempre no edital ou no site oficial indicado.</p>
+<p class="lead">Os próximos prazos para entrar na faculdade no Brasil e no exterior, recalculados automaticamente todos os dias. Datas de editais já publicados aparecem como confirmadas; quando o edital ainda não saiu, mostramos a data prevista pelo calendário dos anos anteriores.</p>
+<p><a class="btn" href="/calendario.ics">Assinar no Google, Apple ou Outlook</a> <span class="muted small">O calendário se atualiza sozinho no celular e avisa uma semana antes. Sem cadastro.</span></p>
+{% set abertos = agenda|selectattr("status", "equalto", "aberto")|list %}
+{% if abertos %}<h2>Inscrições abertas agora</h2><div class="cards">{% for e in abertos %}<a class="card" href="{{ e.url }}" rel="nofollow noopener"><strong>{{ e.nome }}</strong><span>até {{ e.fim.strftime('%d/%m/%Y') }}{% if e.estimado %} (previsto){% endif %}</span></a>{% endfor %}</div>{% endif %}
 {{ m.ad() }}
-<h2>Brasil</h2>
-<div class="scroll"><table class="t"><thead><tr><th>Processo</th><th>Período típico</th><th>Onde acompanhar</th></tr></thead><tbody>
-<tr><td>ENEM – inscrição</td><td>maio–junho</td><td><a href="https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem" target="_blank" rel="noopener">INEP</a></td></tr>
-<tr><td>ENEM – provas</td><td>novembro (dois domingos)</td><td>INEP</td></tr>
-<tr><td>Sisu – edição única do ano</td><td>janeiro (inscrição de cerca de 5 dias)</td><td><a href="https://acessounico.mec.gov.br/sisu" target="_blank" rel="noopener">Portal Único de Acesso</a></td></tr>
-<tr><td>Sisu+ (vagas remanescentes)</td><td>junho</td><td>Portal Único de Acesso</td></tr>
-<tr><td>ProUni – 1º e 2º semestre</td><td>janeiro–fevereiro e julho</td><td><a href="https://acessounico.mec.gov.br/prouni" target="_blank" rel="noopener">Portal Único de Acesso</a></td></tr>
-<tr><td>FIES</td><td>fevereiro–março e julho–agosto</td><td><a href="https://acessounico.mec.gov.br/fies" target="_blank" rel="noopener">Portal Único de Acesso</a></td></tr>
+{% for g in ["Brasil", "Exterior", "Bolsas"] %}
+<h2>{{ {"Brasil": "Brasil", "Exterior": "Candidaturas no exterior", "Bolsas": "Bolsas internacionais"}[g] }}</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Processo</th><th>Quando</th><th>Situação</th><th>Onde</th></tr></thead><tbody>
+{% for e in agenda if e.grupo == g %}<tr><td>{{ e.nome }}</td>
+<td>{% if e.inicio == e.fim %}{{ e.inicio.strftime('%d/%m/%Y') }}{% else %}{{ e.inicio.strftime('%d/%m') }} a {{ e.fim.strftime('%d/%m/%Y') }}{% endif %}</td>
+<td>{% if e.status == "aberto" %}<strong>aberto</strong>{% elif e.dias <= 30 %}em {{ e.dias }} dias{% else %}{{ "previsto" if e.estimado else "confirmado" }}{% endif %}{% if e.estimado and e.status != "aberto" %}<div class="muted small">estimativa</div>{% endif %}</td>
+<td><a href="{{ e.url }}" rel="nofollow noopener">{{ e.onde }}</a></td></tr>{% endfor %}
 </tbody></table></div>
-<h2>Exterior</h2>
-<div class="scroll"><table class="t"><thead><tr><th>Destino</th><th>Período típico</th><th>Onde acompanhar</th></tr></thead><tbody>
-<tr><td>EUA – Common App (abertura)</td><td>1º de agosto</td><td><a href="https://www.commonapp.org/" target="_blank" rel="noopener">Common App</a></td></tr>
-<tr><td>EUA – Early Decision / Early Action</td><td>1º a 15 de novembro</td><td>site de cada universidade</td></tr>
-<tr><td>EUA – Regular Decision</td><td>1º a 15 de janeiro</td><td>site de cada universidade</td></tr>
-<tr><td>Reino Unido – UCAS</td><td>outubro (Oxford, Cambridge, Medicina) e final de janeiro (demais cursos)</td><td><a href="https://www.ucas.com/" target="_blank" rel="noopener">UCAS</a></td></tr>
-<tr><td>Portugal – estudante internacional (com ENEM)</td><td>várias fases entre outubro e julho, conforme a universidade</td><td><a href="https://www.dges.gov.pt/" target="_blank" rel="noopener">DGES</a> e site da universidade</td></tr>
-<tr><td>Alemanha – semestre de inverno / verão</td><td>até 15 de julho / até 15 de janeiro (uni-assist, em geral)</td><td><a href="https://www.uni-assist.de/" target="_blank" rel="noopener">uni-assist</a></td></tr>
-<tr><td>Canadá</td><td>outubro a fevereiro, para início em setembro</td><td>site de cada universidade</td></tr>
-<tr><td>Austrália</td><td>o ano todo; início em fevereiro/março e julho</td><td>site de cada universidade</td></tr>
-</tbody></table></div>
-<p class="muted small">Períodos de referência compilados pela Faculfora a partir dos editais e sites oficiais dos últimos anos.</p>
+{% endfor %}
+<p class="muted small">Estimativas seguem o mesmo dia da semana e a mesma época dos editais anteriores e são trocadas pela data oficial quando o edital é publicado. Confirme sempre no site oficial. Veja também as <a href="/bolsas-de-estudo-no-exterior/">bolsas de estudo</a>.</p>
 {% endblock %}

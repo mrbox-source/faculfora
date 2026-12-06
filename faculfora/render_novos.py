@@ -10,7 +10,7 @@ from collections import defaultdict
 
 import pandas as pd
 
-from . import curadoria, europe
+from . import agenda, curadoria, europe
 
 log = logging.getLogger("faculfora.render_novos")
 
@@ -167,13 +167,20 @@ def build_novos(s, us: dict, br: dict, ex: dict) -> list:
     s.page("/calculadora-remessa-estudante/", "remessa.html", 0.8, iof=curadoria.IOF)
     idx.append({"t": "Calculadora de remessa para estudar fora", "u": "/calculadora-remessa-estudante/", "k": "Ferramenta"})
 
-    # ---------------------------------------------- 11. Bolsas
-    for b in curadoria.BOLSAS:
-        d = dt.date.fromisoformat(b["proximo"] if b["prazo"] < hoje.isoformat() else b["prazo"])
-        b["alvo"], b["estimado"] = d, b["prazo"] < hoje.isoformat()
-    bolsas = sorted(curadoria.BOLSAS, key=lambda b: b["alvo"])
+    # ---------------------------------------------- 11. Bolsas e agenda (datas recalculadas a cada build)
+    ag = s.ctx["agenda"]
+    bolsas = []
+    for e in ag:
+        if e["grupo"] == "Bolsas":
+            bolsas.append({**e["bolsa"], "alvo": e["fim"], "estimado": e["estimado"], "status": e["status"]})
     s.page("/bolsas-de-estudo-no-exterior/", "bolsas.html", 0.9, lst=bolsas, rev=curadoria.REVISADO)
-    _ics(s, bolsas)
+    (s.out / "bolsas-de-estudo.ics").write_text(agenda.ics([e for e in ag if e["grupo"] == "Bolsas"], s.ctx["site_url"],
+                                                           "Prazos de bolsas no exterior (Faculfora)"), encoding="utf-8")
+    (s.out / "calendario.ics").write_text(agenda.ics(ag, s.ctx["site_url"], "Faculfora: prazos de faculdade e bolsas"), encoding="utf-8")
+    sent = ex.get("sentinela") or {}
+    if sent.get("fontes"):
+        s.page("/status/fontes/", "status_fontes.html", 0.1, sitemap=False, st=sent,
+               lst=sorted(sent["fontes"].values(), key=lambda x: (x.get("confere") is not False, x["grupo"], x["nome"])))
     idx.append({"t": "Bolsas de estudo no exterior: prazos", "u": "/bolsas-de-estudo-no-exterior/", "k": "Bolsas"})
 
     # ---------------------------------------------- 4. Dados abertos (por último: usa tudo acima)
@@ -194,24 +201,6 @@ def _pt_espera(t: str) -> str:
     t = re.sub(r"(\d+)\s*Weeks?", lambda m: m.group(1) + (" semana" if m.group(1) == "1" else " semanas"), t, flags=re.I)
     t = re.sub(r"(\d+)\s*(?:Calendar\s*)?Days?", lambda m: m.group(1) + (" dia" if m.group(1) == "1" else " dias"), t, flags=re.I)
     return t.replace("< ", "menos de ").replace("<", "menos de ")
-
-
-def _ics(s, bolsas):
-    site = s.ctx["site_url"]
-    agora = dt.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
-    esc = lambda t: t.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")  # noqa: E731
-    ev = []
-    for b in bolsas:
-        d = b["alvo"]
-        nota = " (data estimada pelo calendário habitual; confirme no site oficial)" if b["estimado"] else ""
-        ev += ["BEGIN:VEVENT", f"UID:{b['slug']}-{d:%Y}@{site.split('//')[-1]}", f"DTSTAMP:{agora}",
-               f"DTSTART;VALUE=DATE:{d:%Y%m%d}", f"DTEND;VALUE=DATE:{d + dt.timedelta(days=1):%Y%m%d}",
-               f"SUMMARY:{esc('Prazo: ' + b['nome'])}", f"DESCRIPTION:{esc(b['nivel'] + '. ' + b['cobre'] + nota)}",
-               f"URL:{b['url']}", "BEGIN:VALARM", "TRIGGER:-P14D", "ACTION:DISPLAY", f"DESCRIPTION:{esc('Faltam 2 semanas: ' + b['nome'])}",
-               "END:VALARM", "END:VEVENT"]
-    cal = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Faculfora//Bolsas//PT", "CALSCALE:GREGORIAN",
-           "X-WR-CALNAME:Prazos de bolsas no exterior (Faculfora)"] + ev + ["END:VCALENDAR"]
-    (s.out / "bolsas-de-estudo.ics").write_text("\r\n".join(cal) + "\r\n", encoding="utf-8")
 
 
 def _flat(rows):

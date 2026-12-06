@@ -144,6 +144,7 @@ def build(out: Path, site: str, urls: list[str], ctx: dict) -> None:
                "## Optional", "",
                f"- [Lista completa para LLMs]({site}/llms-full.txt): todas as páginas de país, estado, curso, profissão e instituição",
                f"- [Sitemap XML]({site}/sitemap.xml): índice de todas as URLs com data da última alteração",
+               f"- [Calendário .ics]({site}/calendario.ics): prazos de Sisu, ProUni, FIES, ENEM, candidaturas no exterior e bolsas, recalculados todo dia",
                f"- [Metodologia]({site}/metodologia/): definições, filtros e limitações dos dados",
                f"- [Sobre]({site}/sobre/)",
                f"- [Créditos das imagens]({site}/creditos-das-imagens/)", ""]

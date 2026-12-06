@@ -90,6 +90,15 @@ def main() -> int:
         fotos.preparar(data, offline=bool(os.environ.get("FACULFORA_OFFLINE")))
     except Exception:  # noqa: BLE001
         log.exception("Falha ao preparar fotos")
+    if not os.environ.get("FACULFORA_OFFLINE"):
+        try:
+            from . import sentinela  # noqa: PLC0415
+            ex["sentinela"] = sentinela.verificar(data)
+        except Exception:  # noqa: BLE001
+            log.exception("Sentinela falhou")
+    else:
+        p = data / "sentinela.json"
+        ex["sentinela"] = __import__("json").loads(p.read_text()) if p.exists() else {}
     build_dir = data / f"build-{int(time.time())}"
     fx = {k: src[k] for k in ("usd", "eur", "ppp", "cad", "aud", "gbp")}
     n = build_site(build_dir, us, br, fx, extra=ex)

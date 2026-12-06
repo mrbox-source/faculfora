@@ -32,6 +32,12 @@
   {{ m.stat("Paridade de poder de compra", "R$ " ~ ppp.valor|num(2) ~ " por US$", "Banco Mundial " ~ (ppp.ano or "")) }}
 </section>
 
+<section>
+  <h2>Próximos prazos</h2>
+  <div class="cards">{% for e in agenda[:6] %}<a class="card" href="/calendario-de-inscricoes/"><strong>{{ e.nome }}</strong><span>{% if e.status == "aberto" %}aberto até {{ e.fim.strftime('%d/%m') }}{% else %}{{ e.inicio.strftime('%d/%m/%Y') }}{% if e.estimado %} (previsto){% endif %}{% endif %}</span></a>{% endfor %}</div>
+  <p><a href="/calendario-de-inscricoes/">Calendário completo</a> · <a href="/calendario.ics">assinar no celular</a></p>
+</section>
+
 {{ m.ad() }}
 
 <section>

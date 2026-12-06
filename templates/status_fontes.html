@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}Status das fontes curadas{% endblock %}
+{% block desc %}Verificação automática das fontes oficiais usadas nos valores curados.{% endblock %}
+{% block body %}
+<h1>Status das fontes curadas</h1>
+<p class="lead">Verificação automática semanal das páginas oficiais de onde vêm os valores digitados à mão. Última execução: {{ st.execucao }}. Alertas: <strong>{{ st.alertas }}</strong>.</p>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Grupo</th><th>Fonte</th><th>Status</th><th>Valor usado no site</th><th>Valor aparece na página?</th><th>Página mudou em</th><th>Datas novas</th><th>Anos futuros citados</th></tr></thead><tbody>
+{% for x in lst %}<tr><td>{{ x.grupo }}</td><td><a href="{{ x.url }}" rel="nofollow noopener">{{ x.nome }}</a></td><td>{{ x.status }}{% if x.erro %}<div class="muted small">{{ x.erro }}</div>{% endif %}</td>
+<td>{{ x.valor if x.valor is not none else "—" }}</td><td>{% if x.confere is sameas true %}sim{% elif x.confere is sameas false %}<strong>NÃO — revisar</strong>{% else %}—{% endif %}</td>
+<td>{{ x.mudou or "—" }}</td><td class="small">{{ (x.datas_novas or [])|join(", ") }}</td><td>{{ (x.anos_novos or [])|join(", ") }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
