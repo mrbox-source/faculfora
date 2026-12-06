@@ -63,6 +63,7 @@ class Site:
         self.ctx = ctx
         self.urls: list[tuple[str, float]] = []
         self.fp: dict[str, str] = {}
+        self.titles: dict[str, str] = {}
         self.env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                                autoescape=select_autoescape(["html", "xml"]),
                                trim_blocks=True, lstrip_blocks=True)
@@ -96,6 +97,9 @@ class Site:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html, encoding="utf-8")
         self.fp[url] = fingerprint(html)
+        mt = re.search(r"<title>(.*?)</title>", html, re.S)
+        if mt:
+            self.titles[url] = " ".join(mt.group(1).split()).replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", '"')
         if sitemap:
             self.urls.append((url, prio))
 
@@ -211,7 +215,13 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     (out / "busca.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     write_sitemaps(out, site_url, s.urls, hoje, s.fp)
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\n\nSitemap: {site_url}/sitemap.xml\n")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\n\nSitemap: {site_url}/sitemap.xml\n"
+                                    f"# Resumo para modelos de linguagem: {site_url}/llms.txt\n")
+    try:
+        from . import llms
+        llms.build(out, site_url, [u for u, _ in s.urls], {**ctx, "_titulos": s.titles})
+    except Exception:  # noqa: BLE001
+        log.exception("Falha ao gerar llms.txt")
     key = os.environ.get("INDEXNOW_KEY", "").strip()
     if re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):
         (out / f"{key}.txt").write_text(key)
