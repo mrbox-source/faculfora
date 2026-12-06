@@ -35,8 +35,10 @@ def fontes() -> list[dict]:
     out = []
     for c in curadoria.COMPROVACAO:
         if c.get("valor"):
+            tot = c["valor"] * c["meses"] if c["periodo"] == "mes" else None
+            procura = _variantes(c["valor"]) + (_variantes(tot) if tot else []) + (_variantes(c["valor_alt"]) if c.get("valor_alt") else [])
             out.append({"id": f"comprovacao-{c['slug']}", "grupo": "Comprovação financeira", "nome": c["pais"], "url": c["url"],
-                        "valor": c["valor"], "procura": _variantes(c["valor"])})
+                        "valor": c["valor"], "procura": procura})
     for b in curadoria.BOLSAS:
         out.append({"id": f"bolsa-{b['slug']}", "grupo": "Bolsas", "nome": b["nome"], "url": b["url"], "valor": b["prazo"]})
     for nome, val, _, url in curadoria.VISTO_EUA_TAXAS:
