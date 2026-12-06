@@ -88,7 +88,8 @@ def build_novos(s, us: dict, br: dict, ex: dict) -> list:
     roi = []
     for c in br["cursos"]:
         f, x = fies["por_slug"].get(c["slug"]), c.get("salario")
-        if not f or not x or f.get("n", 0) < 5:
+        # só cursos que levam diretamente à profissão (evita, por ex., licenciatura de matemática -> matemático)
+        if not f or not x or f.get("n", 0) < 5 or c.get("carreira") != c["slug"]:
             continue
         sem = sem_by_slug.get(c["slug"]) or sem_by_slug.get(c.get("carreira") or "")
         anos = round(statistics.median(sem) / 2, 1) if sem else None
