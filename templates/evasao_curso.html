@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Evasão em {{ r.nome_br }}: {{ r.tda|pct100(0) }} desistem — ranking por faculdade{% endblock %}
+{% block desc %}Em {{ r.nome_br }}, {{ r.tca|pct100(0) }} dos ingressantes de {{ ingresso }} se formaram e {{ r.tda|pct100(0) }} desistiram até {{ ref }}. Veja as faculdades com menor e maior evasão (INEP).{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Evasão por curso", "/evasao/"), (r.nome_br, None)]) }}{% endblock %}
+{% block body %}
+<h1>Evasão em {{ r.nome_br }}</h1>
+<div class="grid3">{{ m.stat("Concluíram o curso", r.tca|pct100(0), "ingressantes de " ~ ingresso ~ " até " ~ ref) }}{{ m.stat("Desistiram", r.tda|pct100(0)) }}{{ m.stat("Ainda matriculados", r.tap|pct100(0)) }}</div>
+<p>Na rede pública a desistência foi de {{ r.tda_publica|pct100(0) }}; na privada, {{ r.tda_privada|pct100(0) }}{% if r.tda_ead %}; nos cursos a distância, {{ r.tda_ead|pct100(0) }}{% endif %}. Dados de {{ r.cursos|num }} cursos com {{ r.ingressantes|num }} ingressantes.{% if tem_br %} Veja também <a href="/brasil/curso/{{ r.slug }}/">vagas e concorrência de {{ r.nome_br }}</a>.{% endif %}</p>
+{{ m.ad() }}
+<h2>Por instituição (menor desistência primeiro)</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso e instituição</th><th>Rede</th><th>Ingressantes</th><th>Concluíram</th><th>Desistiram</th></tr></thead><tbody>
+{% for x in r.lista[:400] %}<tr><td>{{ x.curso }}{% if x.ead %} (EAD){% endif %}<div class="muted small">{{ x.ies }}</div></td><td>{{ "Pública" if x.publica else "Privada" }}</td>
+<td data-v="{{ x.ingressantes }}">{{ x.ingressantes|num }}</td><td data-v="{{ x.tca or 0 }}">{{ x.tca|pct100(0) }}</td><td data-v="{{ x.tda }}">{{ x.tda|pct100(0) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP, Indicadores de Trajetória da Educação Superior. Cursos com pelo menos 30 ingressantes na coorte.</p>
+{{ m.faq([("Qual a taxa de evasão de " ~ r.nome_br ~ "?", "Dos alunos que entraram em " ~ ingresso ~ ", " ~ (r.tda|pct100(0)) ~ " desistiram do curso até " ~ ref ~ " e " ~ (r.tca|pct100(0)) ~ " se formaram, segundo o INEP."),
+ ("Evasão é maior na faculdade pública ou privada?", "Em " ~ r.nome_br ~ ", a desistência acumulada foi de " ~ (r.tda_publica|pct100(0)) ~ " na rede pública e " ~ (r.tda_privada|pct100(0)) ~ " na privada.")]) }}
+{% endblock %}

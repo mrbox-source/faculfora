@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Quanto tempo leva para a faculdade se pagar? Retorno por curso{% endblock %}
+{% block desc %}Em quantos meses o diploma se paga: mensalidade média (FIES), duração do curso e salário inicial (Novo CAGED) comparado a quem só tem ensino médio, para {{ lst|length }} cursos.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Retorno do investimento", None)]) }}{% endblock %}
+{% block body %}
+<h1>Em quanto tempo a faculdade se paga?</h1>
+<p class="lead">Juntamos três dados oficiais: a mensalidade média em faculdades particulares (FIES {{ ano_fies }}), a duração do curso e o salário mediano de admissão da profissão (Novo CAGED). O retorno é o tempo, trabalhando na área, para que o ganho a mais em relação a quem só tem ensino médio pague o que foi gasto em mensalidades.</p>
+{% if ref.get('7') %}<div class="grid3">{{ m.stat("Salário inicial com ensino médio", ref['7']|reais, "mediana de admissão, todas as ocupações") }}{% if ref.get('9') %}{{ m.stat("Salário inicial com superior completo", ref['9']|reais, "mediana de admissão, todas as ocupações") }}{% endif %}{{ m.stat("Período", ref.periodo or "—", "Novo CAGED") }}</div>{% endif %}
+<h2>Simule o seu caso</h2>
+<form class="sim" id="roi" onsubmit="return false">
+  <label>Curso <select id="roi-c"><option value="">Escolha…</option>{% for r in lst %}<option value="{{ loop.index0 }}">{{ r.nome }}</option>{% endfor %}</select></label>
+  <label>Mensalidade (R$) <input type="number" id="roi-m" min="0" step="10"></label>
+  <label>Bolsa ou desconto (%) <input type="number" id="roi-d" min="0" max="100" value="0"></label>
+  <label>Duração (anos) <input type="number" id="roi-a" min="1" max="7" step="0.5"></label>
+  <label>Salário esperado (R$) <input type="number" id="roi-s" min="0" step="50"></label>
+  <label>Salário sem o diploma (R$) <input type="number" id="roi-b" min="0" step="50" value="{{ (ref.get('7') or 1800)|round|int }}"></label>
+</form>
+<p class="callout" id="roi-out">Escolha um curso ou preencha os valores.</p>
+{{ m.ad() }}
+<h2>Ranking: cursos que se pagam mais rápido</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Mensalidade média</th><th>Duração</th><th>Custo total</th><th>Salário inicial</th><th>Ganho mensal</th><th>Retorno</th><th>Desistência</th></tr></thead><tbody>
+{% for r in lst %}<tr><td><a href="/brasil/curso/{{ r.slug }}/">{{ r.nome }}</a><div class="muted small"><a href="/salarios/{{ r.sal_slug }}/">{{ r.profissao }}</a></div></td>
+<td data-v="{{ r.mensalidade }}">{{ r.mensalidade|reais }}</td><td data-v="{{ r.anos }}">{{ r.anos|num(1) }} anos{% if r.anos_est %}*{% endif %}</td>
+<td data-v="{{ r.custo }}">{{ r.custo|reais }}</td><td data-v="{{ r.salario }}">{{ r.salario|reais }}</td>
+<td data-v="{{ r.ganho or 0 }}">{{ r.ganho|reais if r.ganho else "—" }}</td>
+<td data-v="{{ r.meses or 9999 }}">{% if r.meses %}{{ (r.meses/12)|num(1) }} anos{% else %}não se paga{% endif %}</td>
+<td data-v="{{ r.evasao or 0 }}">{% if r.evasao %}<a href="/evasao/{{ r.slug }}/">{{ r.evasao|pct100(0) }}</a>{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">* duração padrão de 4 anos quando o curso não informa semestres no Sisu. Mensalidade: mediana declarada no FIES (valor cheio, sem descontos). Salário: mediana de admissão com carteira assinada e jornada de 30 h ou mais. Não considera reajustes, juros nem crescimento salarial ao longo da carreira, que tendem a encurtar o retorno. Desistência: taxa acumulada da coorte de ingressantes acompanhada pelo INEP.</p>
+<script type="application/json" id="roi-data">{{ lst|map(attribute='mensalidade')|list|tojson }}</script>
+<script type="application/json" id="roi-data2">{{ {"a": lst|map(attribute='anos')|list, "s": lst|map(attribute='salario')|list}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script>
+(function(){var M=JSON.parse(document.getElementById('roi-data').textContent),D=JSON.parse(document.getElementById('roi-data2').textContent);
+var $=function(i){return document.getElementById(i)},o=$('roi-out'),f=function(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR')};
+function calc(){var m=+$('roi-m').value,d=+$('roi-d').value||0,a=+$('roi-a').value,s=+$('roi-s').value,b=+$('roi-b').value;
+if(!m||!a||!s){o.textContent='Escolha um curso ou preencha mensalidade, duração e salário.';return}
+var c=m*(1-d/100)*12*a,g=s-b;if(g<=0){o.textContent='Custo total '+f(c)+'. Com esse salário o diploma não supera a renda sem ele, então não se paga.';return}
+var meses=c/g;o.textContent='Custo total das mensalidades: '+f(c)+'. Ganho de '+f(g)+' por mês em relação a quem não tem o diploma. O curso se paga em '+(meses/12).toLocaleString('pt-BR',{maximumFractionDigits:1})+' anos de trabalho ('+Math.ceil(meses)+' meses).'}
+$('roi-c').addEventListener('change',function(){var i=this.value;if(i==='')return;$('roi-m').value=Math.round(M[i]);$('roi-a').value=D.a[i];$('roi-s').value=Math.round(D.s[i]);calc()});
+['roi-m','roi-d','roi-a','roi-s','roi-b'].forEach(function(i){$(i).addEventListener('input',calc)})})();
+</script>{% endblock %}

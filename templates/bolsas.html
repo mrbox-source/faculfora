@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Bolsas de estudo no exterior para brasileiros: prazos e calendário{% endblock %}
+{% block desc %}Prazos das principais bolsas internacionais para brasileiros (Chevening, Fulbright, DAAD, Eiffel, Erasmus Mundus, MEXT) com calendário para importar no celular.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Bolsas de estudo", None)]) }}{% endblock %}
+{% block body %}
+<h1>Bolsas de estudo no exterior: prazos</h1>
+<p class="lead">As principais bolsas governamentais abertas a brasileiros, em ordem de prazo. Assine o calendário para receber um aviso duas semanas antes de cada inscrição fechar.</p>
+<p><a class="btn" href="/bolsas-de-estudo.ics">Adicionar ao calendário (Google, Apple, Outlook)</a> <span class="muted small">Sem cadastro: o arquivo .ics não coleta nenhum dado.</span></p>
+{{ m.ad() }}
+<div class="scroll"><table class="t"><thead><tr><th>Bolsa</th><th>País</th><th>Nível</th><th>Próximo prazo</th><th>O que cobre</th></tr></thead><tbody>
+{% for b in lst %}<tr><td><a href="{{ b.url }}" rel="nofollow noopener"><strong>{{ b.nome }}</strong></a><div class="muted small">inscrições abrem em {{ b.abre }}</div></td><td>{{ b.pais }}</td><td>{{ b.nivel }}</td>
+<td>{{ b.alvo.strftime('%d/%m/%Y') }}{% if b.estimado %}<div class="muted small">estimativa pelo ciclo anterior ({{ b.prazo[8:10] }}/{{ b.prazo[5:7] }}/{{ b.prazo[:4] }})</div>{% else %}<div class="muted small">{{ b.ciclo }}</div>{% endif %}</td><td class="small">{{ b.cobre }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Datas revisadas em {{ rev }} nos sites oficiais. Quando o prazo do ciclo atual já passou, mostramos a data estimada do próximo ciclo com base no calendário habitual: confirme no site oficial quando o edital sair.</p>
+{{ m.faq([("Quais bolsas pagam graduação no exterior para brasileiros?", "Bolsas integrais de graduação são raras; a mais conhecida é a do governo do Japão (MEXT), com inscrições em junho. Para graduação nos EUA, a principal fonte são as bolsas das próprias universidades."),
+ ("Quando abrem as inscrições da Chevening?", "Em geral em agosto, com prazo no início de outubro, para mestrados no Reino Unido que começam no ano seguinte.")]) }}
+{% endblock %}

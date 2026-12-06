@@ -43,6 +43,19 @@
 {% for f in i.fies[:80] %}<tr><td>{{ f.curso }}</td><td>{{ f.turno }}</td><td>{{ f.municipio }}</td><td data-v="{{ f.mensalidade }}">{{ f.mensalidade|reais }}</td></tr>{% endfor %}
 </tbody></table></div>
 {% endif %}
+{% if i.evasao %}
+<h2>Quantos alunos concluem e quantos desistem</h2>
+<p class="muted">Ingressantes acompanhados pelo INEP por até 10 anos (Indicadores de Trajetória). Compare com a média nacional de cada curso.</p>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Ingressantes</th><th>Concluíram</th><th>Desistiram</th></tr></thead><tbody>
+{% for x in i.evasao[:40] %}<tr><td><a href="/evasao/{{ x.slug }}/">{{ x.curso }}</a>{% if x.ead %} (EAD){% endif %}</td><td data-v="{{ x.ingressantes }}">{{ x.ingressantes|num }}</td><td data-v="{{ x.tca or 0 }}">{{ x.tca|pct100(0) }}</td><td data-v="{{ x.tda }}">{{ x.tda|pct100(0) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if i.enade %}
+<h2>Desempenho no Enade por curso</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Área</th><th>Edição</th><th>Conceito</th><th>Formação geral</th><th>Específica</th><th>IDD</th></tr></thead><tbody>
+{% for x in i.enade[:60] %}<tr><td><a href="/enade/{{ x.area_slug }}/">{{ x.area }}</a><div class="muted small">{{ x.municipio }}{% if x.ead %} · EAD{% endif %}</div></td><td>{{ x.ano }}</td><td data-v="{{ x.faixa or 0 }}"><strong>{{ x.faixa or "SC" }}</strong></td><td data-v="{{ x.fg or 0 }}">{{ x.fg|nota }}</td><td data-v="{{ x.ce or 0 }}">{{ x.ce|nota }}</td><td data-v="{{ x.idd_faixa or 0 }}">{{ x.idd_faixa or "—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
 <h2>Cursos com mais alunos</h2>
 <div class="cards">{% for c in i.cursos_top[:18] %}{% if c.slug %}<a class="card" href="/brasil/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.mat|num }} alunos</span></a>{% endif %}{% endfor %}</div>
 <p class="muted small">Fontes: INEP (Censo da Educação Superior {{ ano_inep }}; Indicadores de Qualidade {{ ano_ind }}), MEC (Sisu {{ ano_sisu }}, ProUni {{ ano_prouni }}, FIES {{ ano_fies }}). Código e-MEC {{ i.co }}.</p>

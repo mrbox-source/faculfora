@@ -20,6 +20,8 @@
 {% if p.slug == "portugal" %}<p><a href="/portugal/cursos/">Desemprego dos diplomados e notas por curso em Portugal (InfoCursos) →</a></p>{% endif %}
 <h2>Visto de estudante</h2>
 <p>{{ p.visto }}</p>
+{% if p.comprovacao and p.comprovacao.valor %}{% set c = p.comprovacao %}{% set tot = c.valor * (c.meses if c.periodo == "mes" else 1) %}
+<p class="callout"><strong>Quanto comprovar:</strong> {{ c.regra }} Equivale a cerca de <strong>{{ tot|fx_brl(c.moeda) }}</strong> para o primeiro ano. <a href="/comprovacao-financeira-visto-estudante/">Compare com outros países →</a></p>{% endif %}
 <h2>Por que estudar {{ p.prep }} {{ p.nome }}</h2>
 <ul>{% for d in p.destaques %}<li>{{ d }}</li>{% endfor %}</ul>
 <h2>Bolsas de estudo</h2>

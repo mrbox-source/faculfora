@@ -11,6 +11,11 @@
 <div class="scroll"><table class="t sortable"><thead><tr><th>Estado</th><th>Salário mediano</th><th>Contratações</th></tr></thead><tbody>
 {% for uf, v in x.ufs.items()|sort(attribute='1.mediana', reverse=true) %}<tr><td>{{ uf }}</td><td data-v="{{ v.mediana }}">{{ v.mediana|reais }}</td><td>{{ v.n|num }}</td></tr>{% endfor %}
 </tbody></table></div>
+{% if x.municipios %}<h2>Cidades que mais contratam</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Cidade</th><th>Contratações</th><th>Salário mediano</th></tr></thead><tbody>
+{% for c in x.municipios[:20] %}<tr><td>{{ c.nome }}{% if c.uf %}/{{ c.uf }}{% endif %}</td><td data-v="{{ c.n }}">{{ c.n|num }}</td><td data-v="{{ c.mediana }}">{{ c.mediana|reais }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/onde-tem-emprego/">Onde há emprego em outras profissões →</a></p>{% endif %}
 {% if cursos %}<h2>Cursos que levam a essa carreira</h2><div class="cards">{% for c in cursos %}<a class="card" href="/brasil/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.vagas|num }} vagas/ano</span></a><a class="card" href="/brasil-vs-exterior/{{ c.slug }}/"><strong>{{ c.nome }}: Brasil ou exterior?</strong><span>Comparar custo e salário</span></a>{% endfor %}</div>{% endif %}
 <p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais, famílias da CBO correspondentes à profissão.</p>
 {% endblock %}

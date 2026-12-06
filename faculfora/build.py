@@ -45,6 +45,24 @@ def load_extra(data: Path, br: dict) -> dict:
         "statcan": _safe("StatCan", intl.load_statcan, {}, f["statcan"]),
         "cricos": _safe("CRICOS", intl.load_cricos, {}, f["cricos"]),
         "uis": _safe("UIS", intl.load_uis, {}, f["uis"]),
+        "novos": _novos(raw, br, f),
+    }
+
+
+def _novos(raw: Path, br: dict, f: dict) -> dict:
+    from . import novos_load  # noqa: PLC0415
+    from .novos_fetch import fetch_novos  # noqa: PLC0415
+    try:
+        n = fetch_novos(raw)
+    except Exception:  # noqa: BLE001
+        log.exception("Fontes novas falharam")
+        n = {"enade": [], "trajetoria": None, "municipios": {}, "visto": {}}
+    return {
+        "enade": _safe("Enade", novos_load.load_enade, {"cursos": {}, "areas": {}, "anos": []}, n["enade"]),
+        "trajetoria": _safe("Trajetória", novos_load.load_trajetoria, {}, n["trajetoria"], br.get("curso_map", {})),
+        "municipios": n.get("municipios") or {},
+        "visto": n.get("visto") or {},
+        "salario_ref": _safe("Salário de referência", br_extra.load_salario_ref, {}, f["caged"]),
     }
 
 

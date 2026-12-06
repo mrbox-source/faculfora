@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Calculadora de remessa para estudar no exterior: IOF, spread e custo em reais{% endblock %}
+{% block desc %}Quanto custa de verdade enviar dinheiro para pagar a faculdade ou manter um estudante no exterior: PTAX do dia, spread do banco ou fintech, IOF de {{ iof.aliquota|num(1) }}% e tarifas.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Calculadora de remessa", None)]) }}{% endblock %}
+{% block body %}
+<h1>Calculadora de remessa para estudante</h1>
+<p class="lead">Informe quanto precisa chegar lá fora. A calculadora parte da cotação oficial PTAX e soma o spread cobrado pela instituição, o IOF e a tarifa, para mostrar quanto sai do seu bolso em reais e quanto você paga além da cotação oficial.</p>
+<form class="sim" id="rm" onsubmit="return false">
+  <label>Valor a receber no exterior <input type="number" id="rm-v" min="0" step="100" value="10000"></label>
+  <label>Moeda <select id="rm-m">{% for k, nome in [("usd","Dólar americano"),("eur","Euro"),("gbp","Libra esterlina"),("cad","Dólar canadense"),("aud","Dólar australiano")] %}{% if fx.get(k) %}<option value="{{ fx[k].valor }}" data-k="{{ k }}">{{ nome }} (PTAX R$ {{ fx[k].valor|num(4) }})</option>{% endif %}{% endfor %}</select></label>
+  <label>Spread sobre a PTAX (%) <input type="number" id="rm-s" min="0" max="15" step="0.1" value="2"></label>
+  <label>IOF (%) <input type="number" id="rm-i" min="0" max="10" step="0.01" value="{{ iof.aliquota }}"></label>
+  <label>Tarifa fixa (R$) <input type="number" id="rm-t" min="0" step="1" value="0"></label>
+</form>
+<div class="grid3" id="rm-out"></div>
+{{ m.ad() }}
+<h2>Compare cenários</h2>
+<div class="scroll"><table class="t" id="rm-tab"><thead><tr><th>Cenário</th><th>Spread</th><th>Total em reais</th><th>Acima da PTAX</th></tr></thead><tbody></tbody></table></div>
+<p class="muted small">Cenários ilustrativos de spread; consulte o Valor Efetivo Total (VET) informado pela instituição antes de fechar o câmbio.</p>
+<h2>O que pesa no custo</h2>
+<ul>
+<li><strong>IOF</strong>: {{ iof.texto }} <a href="{{ iof.url }}" rel="nofollow noopener">{{ iof.fonte }}</a>.</li>
+<li><strong>Spread</strong>: diferença entre a cotação que a instituição cobra e a cotação oficial. É onde bancos e fintechs mais variam.</li>
+<li><strong>VET</strong>: por norma do Banco Central, toda operação de câmbio deve informar o Valor Efetivo Total, que já inclui cotação, tarifas e IOF. É o número para comparar.</li>
+<li><strong>Tarifas no exterior</strong>: o banco que recebe pode cobrar tarifa de recebimento (SWIFT); pergunte à universidade.</li>
+</ul>
+{% endblock %}
+{% block scripts %}<script>
+(function(){var $=function(i){return document.getElementById(i)},f=function(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+function custo(v,p,s,i,t){var r=v*p*(1+s/100);return r*(1+i/100)+t}
+function run(){var v=+$('rm-v').value,p=+$('rm-m').value,s=+$('rm-s').value,i=+$('rm-i').value,t=+$('rm-t').value;if(!v||!p)return;
+var base=v*p,tot=custo(v,p,s,i,t),ext=tot-base;
+$('rm-out').innerHTML='<div class="stat"><span class="stat-l">Valor pela PTAX</span><span class="stat-v">'+f(base)+'</span></div><div class="stat"><span class="stat-l">Total que sai do seu bolso</span><span class="stat-v">'+f(tot)+'</span><span class="stat-s">VET aproximado: R$ '+(tot/v).toLocaleString('pt-BR',{maximumFractionDigits:4})+'</span></div><div class="stat"><span class="stat-l">Custo da remessa</span><span class="stat-v">'+f(ext)+'</span><span class="stat-s">'+(ext/base*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% acima da PTAX</span></div>';
+var tb=$('rm-tab').querySelector('tbody');tb.innerHTML='';[['Fintech de câmbio',1],['Corretora',2],['Banco tradicional',4],['Cartão internacional',6]].forEach(function(c){var x=custo(v,p,c[1],i,t),tr=document.createElement('tr');[c[0],c[1]+'%',f(x),f(x-base)].forEach(function(z){var td=document.createElement('td');td.textContent=z;tr.appendChild(td)});tb.appendChild(tr)})}
+['rm-v','rm-m','rm-s','rm-i','rm-t'].forEach(function(i){$(i).addEventListener('input',run);$(i).addEventListener('change',run)});run()})();
+</script>{% endblock %}

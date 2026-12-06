@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Enade: os melhores cursos de cada área no Brasil{% endblock %}
+{% block desc %}Ranking dos cursos de graduação por conceito Enade e IDD em {{ areas|length }} áreas, com notas de formação geral e específica (INEP {{ anos|join(", ") }}).{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Brasil", "/brasil/cursos/"), ("Enade", None)]) }}{% endblock %}
+{% block body %}
+<h1>Enade: os melhores cursos de cada área</h1>
+<p class="lead">O Enade avalia os formandos de cada área a cada três anos. Reunimos as três últimas edições ({{ anos|join(", ") }}) para cobrir todas as áreas, com o conceito (1 a 5), as notas padronizadas de formação geral e específica e o IDD, que mede quanto o curso agregou em relação ao ENEM dos alunos.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Área</th><th>Cursos avaliados</th><th>Com conceito 5</th><th>Edição</th></tr></thead><tbody>
+{% for a in areas %}<tr><td><a href="/enade/{{ a.slug }}/">{{ a.nome }}</a></td><td data-v="{{ a.n }}">{{ a.n|num }}</td><td data-v="{{ a.n5 }}">{{ a.n5|num }}</td><td>{{ a.ano }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP, Conceito Enade e IDD. Quando um curso aparece em mais de uma edição, vale a mais recente.</p>
+{% endblock %}

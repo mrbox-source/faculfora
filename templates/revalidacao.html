@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Revalidação de diploma estrangeiro no Brasil: passo a passo e prazos{% endblock %}
+{% block desc %}Como revalidar um diploma de graduação obtido no exterior pela Plataforma Carolina Bori: regras, prazo de até {{ r.prazo_dias }} dias, tramitação simplificada e Revalida para medicina.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/ferramentas/"), ("Revalidação de diploma", None)]) }}{% endblock %}
+{% block body %}
+<article class="prose">
+<h1>Revalidação de diploma estrangeiro: o que acontece quando você volta</h1>
+<p class="lead">Quem se forma fora e quer exercer profissão regulamentada no Brasil, prestar concurso ou fazer pós aqui precisa revalidar o diploma de graduação numa universidade pública brasileira. Antes de escolher o curso no exterior, vale saber como funciona.</p>
+<h2>Passo a passo</h2>
+<ol>
+<li><strong>Junte os documentos</strong>: diploma e histórico com apostila de Haia (ou legalização consular), ementas das disciplinas e comprovante de carga horária. A universidade pode exigir tradução juramentada; confira as regras dela.</li>
+<li><strong>Escolha a universidade</strong> pública que tenha curso igual ou equivalente reconhecido pelo MEC.</li>
+<li><strong>Abra o pedido na <a href="{{ r.plataforma }}" rel="nofollow noopener">Plataforma Carolina Bori</a></strong>, o sistema oficial do MEC usado por todas as instituições revalidadoras.</li>
+<li><strong>Acompanhe a análise</strong>: a universidade compara currículo e carga horária e pode pedir provas ou disciplinas complementares.</li>
+<li><strong>Apostilamento</strong>: aprovado, o diploma estrangeiro recebe a certidão de revalidação e passa a valer como diploma brasileiro.</li>
+</ol>
+<h2>Prazos e regras</h2>
+<div class="grid3">{{ m.stat("Prazo máximo", r.prazo_dias ~ " dias", "prorrogável por igual período, com justificativa") }}{{ m.stat("Onde pedir", "Universidade pública", "via Plataforma Carolina Bori") }}{{ m.stat("Medicina", "Revalida", "exame do INEP em duas etapas") }}</div>
+<ul>{% for n, d in r.normas %}<li><strong>{{ n }}</strong>: {{ d }}.</li>{% endfor %}</ul>
+<p><strong>Tramitação simplificada</strong>: em casos previstos nas normas (por exemplo, bolsistas de agências públicas brasileiras e cursos que constam na lista do MEC), a análise é apenas documental e mais rápida. A regra tem sido alvo de mudanças; confirme a situação atual antes de contar com ela.</p>
+<p><strong>Medicina</strong>: o caminho mais comum é o <a href="{{ r.revalida }}" rel="nofollow noopener">Revalida</a>, exame do INEP com prova teórica e prova de habilidades clínicas.</p>
+<p>O MEC mantém um painel público integrado à Plataforma Carolina Bori com dados de pedidos, prazos e resultados por instituição. Consulte também o <a href="{{ r.servico }}" rel="nofollow noopener">serviço oficial no gov.br</a>.</p>
+{{ m.ad() }}
+<h2>Como isso afeta a escolha do curso no exterior</h2>
+<ul>
+<li>Prefira cursos com carga horária e conteúdo próximos ao currículo brasileiro da profissão.</li>
+<li>Guarde programas, ementas e comprovantes de carga horária de cada disciplina desde o primeiro semestre.</li>
+<li>Mestrado e doutorado passam por reconhecimento (não revalidação), também pela Plataforma Carolina Bori.</li>
+</ul>
+{{ m.faq([("Quanto tempo demora para revalidar um diploma estrangeiro?", "Pelas regras do MEC, a universidade tem até " ~ r.prazo_dias ~ " dias para concluir o processo, prorrogáveis por igual período com justificativa."),
+ ("Universidade particular pode revalidar diploma de graduação?", "Não. A revalidação de graduação é feita por universidades públicas que tenham curso equivalente reconhecido."),
+ ("Médico formado no exterior precisa fazer o Revalida?", "O Revalida, aplicado pelo INEP, é o caminho mais usado para revalidar diplomas de medicina; algumas universidades também fazem processos próprios.")]) }}
+<p class="muted small">Informações revisadas em {{ "dezembro de 2026" }} com base nas normas citadas. Este guia não substitui a consulta às regras da universidade escolhida.</p>
+</article>
+{% endblock %}

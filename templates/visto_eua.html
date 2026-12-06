@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Visto de estudante americano (F-1): espera nos consulados do Brasil, custos e etapas{% endblock %}
+{% block desc %}Tempo de espera para entrevista de visto F-1 em São Paulo, Rio, Brasília, Recife e Porto Alegre, taxas MRV e SEVIS em reais e o passo a passo do visto de estudante para os EUA.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("EUA", "/eua/"), ("Visto de estudante", None)]) }}{% endblock %}
+{% block body %}
+<h1>Visto de estudante para os EUA (F-1)</h1>
+<p class="lead">O visto F-1 é pedido depois que a universidade americana emite o formulário I-20. Abaixo, a espera por entrevista nos cinco consulados no Brasil, os custos em reais e as etapas.</p>
+<h2>Espera por entrevista nos consulados do Brasil</h2>
+{% if v.postos %}
+<div class="scroll"><table class="t"><thead><tr><th>Consulado</th><th>Visto de turismo (B1/B2): espera média</th><th>B1/B2: próxima vaga</th><th>Estudante (F, M, J): próxima vaga</th><th>Trabalho (H, L, O, P, Q)</th></tr></thead><tbody>
+{% for p, c in v.postos.items() %}<tr><td>{{ p }}</td>{% for x in c[:4] %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: Departamento de Estado dos EUA, Global Visa Wait Times{% if v.atualizado %} (atualizado em {{ v.atualizado }}){% endif %}; coletado em {{ v.coletado|data }}.</p>
+{% else %}
+<p class="callout">A tabela oficial de espera não pôde ser lida automaticamente hoje. Consulte a <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/global-visa-wait-times.html" rel="nofollow noopener">página do Departamento de Estado</a> e escolha o consulado (Brasília, Rio de Janeiro, São Paulo, Recife ou Porto Alegre).</p>
+{% endif %}
+<h2>Quanto custa</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Taxa</th><th>Valor</th><th>Em reais (PTAX)</th></tr></thead><tbody>
+{% for nome, val, moeda, url in taxas %}<tr><td><a href="{{ url }}" rel="nofollow noopener">{{ nome }}</a></td><td>{{ val|usd }}</td><td>{{ val|brl }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Valores oficiais vigentes na última revisão; podem mudar. Lei americana de 2025 prevê uma taxa adicional de integridade do visto; confirme no site do consulado se já está sendo cobrada.</p>
+{{ m.ad() }}
+<h2>Passo a passo</h2>
+<ol>
+<li>Seja admitido numa universidade certificada pelo SEVP e receba o <strong>I-20</strong>, que informa o custo do primeiro ano que você precisa comprovar (veja <a href="/comprovacao-financeira-visto-estudante/">quanto comprovar</a>).</li>
+<li>Pague a <strong>taxa SEVIS I-901</strong>.</li>
+<li>Preencha o formulário <strong>DS-160</strong> e pague a taxa MRV.</li>
+<li>Agende a <strong>entrevista</strong> no consulado (e a coleta de biometria no CASV).</li>
+<li>Leve passaporte, I-20, comprovantes financeiros e acadêmicos. A entrada nos EUA é permitida até 30 dias antes do início das aulas.</li>
+</ol>
+{{ m.faq([("Quanto tempo demora o visto de estudante americano no Brasil?", "Depende do consulado e da época. O Departamento de Estado publica mensalmente a espera para a próxima entrevista em cada consulado; as vagas de estudante costumam ser priorizadas antes do início do ano letivo."),
+ ("Quanto custa o visto F-1?", "A taxa MRV é de US$ 185 e a taxa SEVIS do F-1 é de US$ 350, pagas em reais pelo câmbio do dia."),
+ ("Preciso comprovar renda para o visto F-1?", "Sim. É preciso comprovar recursos para cobrir o custo do primeiro ano informado no I-20 (anuidade, moradia e despesas).")]) }}
+{% endblock %}

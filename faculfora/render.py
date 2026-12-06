@@ -205,6 +205,11 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     if extra is not None:
         from .render_extra import build_extra
         extra_idx = build_extra(s, us, br, extra)
+        try:
+            from .render_novos import build_novos
+            extra_idx += build_novos(s, us, br, extra)
+        except Exception:  # noqa: BLE001
+            log.exception("Falha nos serviços novos")
 
     # ---------------- busca, sitemap, robots, ads.txt, estáticos
     idx = ([{"t": c["nome"] + " nos EUA", "u": f"/curso/{c['slug']}-eua/", "k": "Curso EUA"} for c in courses]

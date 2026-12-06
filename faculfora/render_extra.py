@@ -41,6 +41,12 @@ def enrich(us: dict, br: dict, ex: dict):
     for p in europe.PAISES:
         p["brasileiros"] = uis.get(ISO_EUROPA.get(p["slug"], ""))
     us["brasileiros_eua"] = uis.get("Estados Unidos")
+    try:
+        from .render_novos import enrich_novos
+        enrich_novos(us, br, ex)
+    except Exception:  # noqa: BLE001
+        import logging
+        logging.getLogger(__name__).exception("enrich_novos falhou")
 
 
 def ies_slug(i: dict) -> str:

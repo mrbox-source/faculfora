@@ -147,8 +147,9 @@ def caged(raw: Path, cbo_keep: set[str], months: int = 12) -> Path | None:
         comps += [m for m in _ftp_list(f"{CAGED_FTP}{y}/") if re.fullmatch(r"20\d{4}", m)]
     comps = sorted(set(comps), reverse=True)[:months]
     for comp in comps:
-        cache = folder / f"adm_{comp}.csv.gz"
-        if cache.exists():
+        cache = folder / f"adm2_{comp}.csv.gz"
+        base = folder / f"base_{comp}.csv.gz"
+        if cache.exists() and base.exists():
             continue
         files = _ftp_list(f"{CAGED_FTP}{comp[:4]}/{comp}/")
         mov = next((f for f in files if f.upper().startswith("CAGEDMOV")), None)
@@ -162,28 +163,38 @@ def caged(raw: Path, cbo_keep: set[str], months: int = 12) -> Path | None:
         with py7zr.SevenZipFile(z) as a:
             a.extractall(tmp)
         txt = next(tmp.rglob("*.txt"))
-        parts = []
+        parts, bases = [], []
         for ch in pd.read_csv(txt, sep=";", dtype=str, chunksize=500_000, encoding="utf-8", encoding_errors="replace"):
             ch.columns = [_norm(c) for c in ch.columns]
             ch = ch[ch["saldomovimentacao"] == "1"]
-            ch["cbo4"] = ch["cbo2002ocupacao"].str[:4]
-            ch = ch[ch["cbo4"].isin(cbo_keep)]
             sal = pd.to_numeric(ch["salario"].str.replace(",", ".", regex=False), errors="coerce")
             hrs = pd.to_numeric(ch["horascontratuais"].str.replace(",", ".", regex=False), errors="coerce")
             ok = (sal >= 500) & (sal <= 150000) & (hrs >= 30)
             if "unidadesalariocodigo" in ch.columns:
                 ok &= ch["unidadesalariocodigo"].isin(["5", "05"])
-            parts.append(pd.DataFrame({"cbo4": ch["cbo4"][ok], "uf": ch["uf"][ok], "salario": sal[ok]}))
+            grau = ch["graudeinstrucao"] if "graudeinstrucao" in ch.columns else pd.Series("", index=ch.index)
+            mun = ch["municipio"] if "municipio" in ch.columns else pd.Series("", index=ch.index)
+            # referência: admissões de quem tem ensino médio completo (7) ou superior completo (9), todas as ocupações
+            for g in ("7", "9"):
+                sel = ok & (grau == g)
+                if sel.any():
+                    bases.append(pd.DataFrame({"grau": g, "salario": sal[sel]}).sample(frac=0.2, random_state=1))
+            cbo4 = ch["cbo2002ocupacao"].str[:4]
+            keep = ok & cbo4.isin(cbo_keep)
+            parts.append(pd.DataFrame({"cbo4": cbo4[keep], "uf": ch["uf"][keep], "municipio": mun[keep],
+                                       "grau": grau[keep], "salario": sal[keep]}))
         pd.concat(parts).to_csv(cache, index=False)
+        (pd.concat(bases) if bases else pd.DataFrame(columns=["grau", "salario"])).to_csv(base, index=False)
         z.unlink()
         for p in sorted(tmp.rglob("*"), reverse=True):
             p.unlink() if p.is_file() else p.rmdir()
         tmp.rmdir()
         log.info("CAGED %s processado", comp)
-    keep = sorted(folder.glob("adm_*.csv.gz"), reverse=True)
-    for old in keep[months:]:
-        old.unlink()
-    return folder if keep else None
+    keep = sorted(folder.glob("adm2_*.csv.gz"), reverse=True)
+    for old in keep[months:] + sorted(folder.glob("base_*.csv.gz"), reverse=True)[months:] + list(folder.glob("adm_*.csv.gz")):
+        if keep or not old.name.startswith("adm_"):
+            old.unlink()
+    return folder if keep or list(folder.glob("adm_*.csv.gz")) else None
 
 
 def _norm(s: str) -> str:

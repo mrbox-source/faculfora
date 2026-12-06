@@ -24,6 +24,8 @@ TIPOS = [
     (r"^/brasil-vs-exterior/[^/]+/$", "Brasil vs exterior", "mesmo curso no Brasil, EUA e Europa: custo e retorno"),
     (r"^/salarios/[^/]+/$", "Salários por profissão", "salário mediano de admissão (Novo CAGED)"),
     (r"^/enem/[^/]+/", "ENEM por estado e município", "nota média do ENEM (microdados INEP)"),
+    (r"^/evasao/[^/]+/$", "Evasão por curso", "conclusão e desistência por faculdade (Indicadores de Trajetória, INEP)"),
+    (r"^/enade/[^/]+/$", "Enade por área", "ranking de cursos por conceito Enade, formação geral, específica e IDD"),
 ]
 
 HUBS = [
@@ -51,6 +53,17 @@ HUBS = [
     ("/conversor-toefl-ielts/", "Conversor TOEFL/IELTS", "equivalência de notas"),
     ("/calendario-de-inscricoes/", "Calendário de inscrições", "prazos de Sisu, ProUni, FIES e universidades no exterior"),
     ("/ferramentas/", "Ferramentas", "todas as calculadoras e conversores"),
+    ("/sisu/onde-passo/", "Sisu: onde eu passo", "todos os cursos em que uma nota do ENEM supera a nota de corte, por modalidade de cota"),
+    ("/retorno-do-investimento/", "Retorno do investimento por curso", "em quantos anos a mensalidade se paga com o salário inicial da profissão"),
+    ("/evasao/", "Evasão por curso", "taxas de conclusão e desistência por curso e faculdade (INEP)"),
+    ("/enade/", "Ranking Enade", "melhores cursos de cada área pelo conceito Enade e IDD"),
+    ("/onde-tem-emprego/", "Onde há emprego", "cidades que mais contratam por profissão (Novo CAGED)"),
+    ("/comprovacao-financeira-visto-estudante/", "Comprovação financeira para visto", "quanto dinheiro comprovar em 11 países, em reais"),
+    ("/calculadora-remessa-estudante/", "Calculadora de remessa", "custo real de enviar dinheiro ao exterior com IOF e spread"),
+    ("/visto-americano-estudante/", "Visto americano F-1", "espera nos consulados do Brasil e custos"),
+    ("/revalidacao-de-diploma/", "Revalidação de diploma estrangeiro", "regras, prazos e Plataforma Carolina Bori"),
+    ("/bolsas-de-estudo-no-exterior/", "Bolsas no exterior", "prazos das principais bolsas para brasileiros, com calendário .ics"),
+    ("/dados-abertos/", "Dados abertos", "todas as tabelas do site em CSV, uso livre com citação"),
 ]
 
 FONTES = [

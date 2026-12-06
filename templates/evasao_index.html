@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Taxa de evasão por curso: quantos alunos desistem da faculdade{% endblock %}
+{% block desc %}Quantos alunos concluem e quantos desistem de cada curso de graduação no Brasil, acompanhando os ingressantes de {{ ingresso }} até {{ ref }} (INEP), com ranking por faculdade.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Brasil", "/brasil/cursos/"), ("Evasão por curso", None)]) }}{% endblock %}
+{% block body %}
+<h1>Evasão por curso: quem conclui e quem desiste</h1>
+<p class="lead">O INEP acompanhou cada aluno que entrou na faculdade em {{ ingresso }} até {{ ref }}. A taxa de desistência acumulada mostra a parcela que saiu do curso sem se formar; a de conclusão, a que se formou. Clique no curso para ver o ranking por instituição.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Ingressantes</th><th>Concluíram</th><th>Desistiram</th><th>Desistência na pública</th><th>Desistência na privada</th></tr></thead><tbody>
+{% for r in lst %}<tr><td><a href="/evasao/{{ r.slug }}/">{{ r.nome_br }}</a></td><td data-v="{{ r.ingressantes }}">{{ r.ingressantes|num }}</td>
+<td data-v="{{ r.tca or 0 }}">{{ r.tca|pct100(0) }}</td><td data-v="{{ r.tda or 0 }}">{{ r.tda|pct100(0) }}</td>
+<td data-v="{{ r.tda_publica or 0 }}">{{ r.tda_publica|pct100(0) }}</td><td data-v="{{ r.tda_privada or 0 }}">{{ r.tda_privada|pct100(0) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP, Indicadores de Trajetória da Educação Superior (coorte de ingressantes de {{ ingresso }}, acompanhada até {{ ref }}). Taxas ponderadas pelo número de ingressantes de cada curso. Quem trocou de curso conta como desistente do curso de origem.</p>
+{% endblock %}

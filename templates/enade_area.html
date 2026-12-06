@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Melhores cursos de {{ a.nome }} no Enade {{ a.ano }}: ranking{% endblock %}
+{% block desc %}Ranking dos {{ a.n|num }} cursos de {{ a.nome }} avaliados no Enade {{ a.ano }}: {{ a.n5|num }} com conceito 5, notas de formação geral e específica e IDD (INEP).{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Enade", "/enade/"), (a.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Melhores cursos de {{ a.nome }} no Enade</h1>
+<div class="grid3">{{ m.stat("Cursos avaliados", a.n|num, "Enade " ~ a.ano) }}{{ m.stat("Conceito 5", a.n5|num) }}{{ m.stat("Melhor nota contínua", a.lista[0].continuo|nota, a.lista[0].sigla or a.lista[0].ies) }}</div>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Instituição</th><th>Cidade</th><th>Conceito</th><th>Nota contínua</th><th>Formação geral</th><th>Específica</th><th>IDD</th><th>Participantes</th></tr></thead><tbody>
+{% for x in a.lista[:500] %}<tr><td>{{ loop.index }}</td><td>{{ x.sigla ~ " – " if x.sigla }}{{ x.ies }}{% if x.ead %} (EAD){% endif %}<div class="muted small">{{ x.cat }}</div></td><td>{{ x.municipio }}/{{ x.uf }}</td>
+<td data-v="{{ x.faixa or 0 }}"><strong>{{ x.faixa or "SC" }}</strong></td><td data-v="{{ x.continuo or 0 }}">{{ x.continuo|nota }}</td>
+<td data-v="{{ x.fg or 0 }}">{{ x.fg|nota }}</td><td data-v="{{ x.ce or 0 }}">{{ x.ce|nota }}</td>
+<td data-v="{{ x.idd_faixa or 0 }}">{{ x.idd_faixa or "—" }}</td><td data-v="{{ x.participantes or 0 }}">{{ x.participantes|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP, Conceito Enade e IDD ({{ a.ano }}). Notas padronizadas de 0 a 5. SC = sem conceito.</p>
+{{ m.faq([("Qual o melhor curso de " ~ a.nome ~ " no Enade?", "No Enade " ~ a.ano ~ ", a maior nota contínua em " ~ a.nome ~ " foi de " ~ (a.lista[0].ies) ~ " (" ~ (a.lista[0].continuo|nota) ~ ")."),
+ ("O que é o IDD?", "O Indicador de Diferença entre os Desempenhos compara o resultado do aluno no Enade com o que se esperaria pela nota dele no ENEM. Mede quanto o curso agregou.")]) }}
+{% endblock %}

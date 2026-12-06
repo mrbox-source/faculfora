@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Em quais cursos eu passaria no Sisu? Simulador com todas as notas de corte{% endblock %}
+{% block desc %}Digite suas notas do ENEM e veja todos os {{ n|num }} cursos do Sisu {{ ano }} em que você teria passado, com os pesos de cada curso e a nota de corte da sua modalidade de cota.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), ("Onde eu passo", None)]) }}{% endblock %}
+{% block body %}
+<h1>Em quais cursos eu passaria no Sisu?</h1>
+<p class="lead">Coloque suas cinco notas do ENEM e a modalidade em que concorre. A ferramenta calcula sua média com os pesos de cada um dos {{ n|num }} cursos do Sisu {{ ano }} e mostra todos em que sua nota supera a nota de corte, do maior para o menor folga.</p>
+<form class="sim" id="op" onsubmit="return false">
+  <label>Redação <input type="number" min="0" max="1000" step="0.1" data-i="0" required></label>
+  <label>Linguagens <input type="number" min="0" max="1000" step="0.1" data-i="1" required></label>
+  <label>Matemática <input type="number" min="0" max="1000" step="0.1" data-i="2" required></label>
+  <label>Ciências Humanas <input type="number" min="0" max="1000" step="0.1" data-i="3" required></label>
+  <label>Ciências da Natureza <input type="number" min="0" max="1000" step="0.1" data-i="4" required></label>
+  <label>Modalidade
+    <select id="op-mod">
+      <option value="AC">Ampla concorrência</option>
+      <option value="LI_EP">Escola pública (qualquer renda)</option>
+      <option value="LB_EP">Escola pública, renda até 1 salário mínimo per capita</option>
+      <option value="LI_PPI">Escola pública + preto, pardo ou indígena</option>
+      <option value="LB_PPI">Escola pública + PPI + baixa renda</option>
+      <option value="LI_Q">Escola pública + quilombola</option>
+      <option value="LB_Q">Escola pública + quilombola + baixa renda</option>
+      <option value="LI_PCD">Escola pública + pessoa com deficiência</option>
+      <option value="LB_PCD">Escola pública + PcD + baixa renda</option>
+    </select></label>
+  <label>Estado <select id="op-uf"><option value="">Todos</option>{% for u in ufs %}<option>{{ u }}</option>{% endfor %}</select></label>
+  <label>Curso contém <input id="op-q" type="search" placeholder="Ex.: medicina, direito"></label>
+</form>
+<p class="callout" id="op-out">Preencha as cinco notas para ver os resultados.</p>
+<div class="scroll"><table class="t" id="op-t" hidden><thead><tr><th>Curso e instituição</th><th>Sua nota</th><th>Corte</th><th>Folga</th></tr></thead><tbody></tbody></table></div>
+{{ m.ad() }}
+<h2>Como a simulação funciona</h2>
+<p>Desde a Lei 14.723/2023, quem se inscreve por cota concorre primeiro na ampla concorrência e, se não for aprovado, na sua modalidade. Por isso a ferramenta compara sua nota com a menor das duas notas de corte. Também são respeitadas as notas mínimas por prova e a média mínima que algumas instituições exigem. As notas de corte são as da chamada regular do Sisu {{ ano }} e mudam a cada edição; bônus regionais não são considerados.</p>
+{{ m.faq([
+ ("A nota de corte do Sisu é a mesma no próximo ano?", "Não. A nota de corte é a nota do último aprovado de cada modalidade na chamada regular e muda a cada edição conforme a concorrência. Use o resultado como referência."),
+ ("Por que minha nota é diferente em cada curso?", "Cada instituição define pesos diferentes para redação e para as quatro provas do ENEM. A média ponderada muda de um curso para outro."),
+ ("Cotista pode passar pela ampla concorrência?", "Sim. Pela Lei 14.723/2023, o candidato cotista concorre primeiro às vagas de ampla concorrência e só depois às vagas da sua modalidade.")]) }}
+{% endblock %}
+{% block scripts %}<script src="/static/onde.js?v=1" defer></script>{% endblock %}

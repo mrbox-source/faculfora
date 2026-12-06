@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Dados abertos da Faculfora: CSV de universidades, Sisu, salários e mais{% endblock %}
+{% block desc %}Baixe em CSV os dados usados no site: universidades dos EUA, cursos do Brasil, notas de corte do Sisu, salários, mensalidades, evasão, Enade e ENEM. Uso livre com citação.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Dados abertos", None)]) }}{% endblock %}
+{% block body %}
+<h1>Dados abertos</h1>
+<p class="lead">Todas as tabelas do site, prontas para planilha ou análise. Atualizadas automaticamente a partir das fontes oficiais. Uso livre, inclusive comercial, citando: <em>"Faculfora (faculfora.com.br), com dados de &lt;fonte oficial&gt;"</em>.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Arquivo</th><th>Linhas</th><th>Tamanho</th><th>Colunas (prévia)</th></tr></thead><tbody>
+{% for a in arquivos %}<tr><td><a href="/dados/{{ a.slug }}.csv" download><strong>{{ a.slug }}.csv</strong></a><div class="muted small">{{ a.titulo }}</div></td><td>{{ a.linhas|num }}</td><td>{{ a.kb|num }} KB</td><td class="small">{{ a.colunas|join(", ") }}</td></tr>{% endfor %}
+</tbody></table></div>
+{{ m.ad() }}
+<p>Formato: CSV em UTF-8, separado por vírgula, ponto como separador decimal. As fontes e a metodologia de cada tabela estão na página de <a href="/metodologia/">metodologia</a>. Encontrou um erro? Escreva para {{ contato_email }}.</p>
+{% endblock %}

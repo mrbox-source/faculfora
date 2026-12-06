@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Onde há mais vagas para cada profissão no Brasil (cidades e estados){% endblock %}
+{% block desc %}As cidades que mais contrataram médicos, enfermeiros, engenheiros, advogados e profissionais de TI nos últimos meses, com salário mediano de admissão (Novo CAGED).{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Salários", "/salarios/"), ("Onde há emprego", None)]) }}{% endblock %}
+{% block body %}
+<h1>Onde há mais vagas para cada profissão</h1>
+<p class="lead">Contratações com carteira assinada registradas no Novo CAGED, do Ministério do Trabalho, por cidade. Ajuda a escolher onde estudar pensando em onde o mercado está contratando.</p>
+{{ m.ad() }}
+{% for x in lst %}
+<h2><a href="/salarios/{{ x.slug }}/">{{ x.profissao }}</a></h2>
+<p class="muted small">{{ x.n|num }} contratações em {{ x.n_municipios|num }} cidades ({{ x.periodo }}). Salário mediano: {{ x.mediana|reais }}.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Cidade</th><th>Contratações</th><th>Salário mediano</th></tr></thead><tbody>
+{% for c in x.municipios[:8] %}<tr><td>{{ c.nome }}{% if c.uf %}/{{ c.uf }}{% endif %}</td><td>{{ c.n|num }}</td><td>{{ c.mediana|reais }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if loop.index == 6 %}{{ m.ad() }}{% endif %}
+{% endfor %}
+<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 h ou mais nas famílias da CBO de cada profissão. Cidades com ao menos 15 contratações no período.</p>
+{% endblock %}

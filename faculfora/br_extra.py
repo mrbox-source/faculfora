@@ -246,11 +246,12 @@ def load_fies(curso_map: dict) -> dict:
 def load_salarios(folder: Path | None) -> dict:
     if not folder:
         return {}
-    files = sorted(Path(folder).glob("adm_*.csv.gz"))
+    files = sorted(Path(folder).glob("adm2_*.csv.gz")) or sorted(Path(folder).glob("adm_*.csv.gz"))
     if not files:
         return {}
-    d = pd.concat([pd.read_csv(f, dtype={"cbo4": str, "uf": str}) for f in files])
-    periodo = (files[0].name[4:10], files[-1].name[4:10])
+    d = pd.concat([pd.read_csv(f, dtype={"cbo4": str, "uf": str, "municipio": str, "grau": str}) for f in files])
+    comps = [re.search(r"(\d{6})", f.name).group(1) for f in files]
+    periodo = (comps[0], comps[-1])
     out, feitos = {}, {}
     for k, (prof, cbos) in CARREIRAS.items():
         if prof in feitos:
@@ -267,10 +268,32 @@ def load_salarios(folder: Path | None) -> dict:
             sg = UF_IBGE.get(str(uf).split(".")[0])
             if sg and len(x) >= 20:
                 ufs[sg] = {"mediana": float(x["salario"].median()), "n": int(len(x))}
+        muni = []
+        if "municipio" in g.columns:
+            for mu, x in g.groupby("municipio"):
+                if len(x) >= 15:
+                    muni.append({"co": str(mu).split(".")[0], "n": int(len(x)), "mediana": float(x["salario"].median())})
+            muni.sort(key=lambda m: -m["n"])
+        sup = g[g["grau"].isin(["9", "10", "11", "80"])] if "grau" in g.columns else g.iloc[0:0]
         out[k] = {"slug": k, "profissao": prof, "mediana": float(g["salario"].median()), "p25": float(g["salario"].quantile(.25)),
+                  "municipios": muni[:40], "n_municipios": len(muni),
+                  "mediana_superior": float(sup["salario"].median()) if len(sup) >= 30 else None,
                   "p75": float(g["salario"].quantile(.75)), "n": int(len(g)), "ufs": ufs,
                   "periodo": f"{periodo[0][4:]}/{periodo[0][:4]} a {periodo[1][4:]}/{periodo[1][:4]}"}
     log.info("Salários CAGED: %d carreiras", len(out))
+    return out
+
+
+def load_salario_ref(folder: Path | None) -> dict:
+    """Salário mediano de admissão de quem tem ensino médio completo (7) e superior completo (9), todas as ocupações."""
+    bases = sorted(Path(folder).glob("base_*.csv.gz")) if folder else []
+    if not bases:
+        return {}
+    b = pd.concat([pd.read_csv(f, dtype={"grau": str}) for f in bases])
+    comps = [re.search(r"(\d{6})", f.name).group(1) for f in bases]
+    out = {g: float(b[b["grau"] == g]["salario"].median()) for g in ("7", "9") if (b["grau"] == g).sum() >= 100}
+    if out:
+        out["periodo"] = f"{comps[0][4:]}/{comps[0][:4]} a {comps[-1][4:]}/{comps[-1][:4]}"
     return out
 
 

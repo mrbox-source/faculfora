@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Quanto dinheiro comprovar para o visto de estudante em cada país (em reais){% endblock %}
+{% block desc %}Valor mínimo de comprovação financeira para visto de estudante na Alemanha, França, Portugal, Espanha, Itália, Irlanda, Holanda, Reino Unido, Canadá, Austrália e EUA, convertido em reais pela PTAX.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/ferramentas/"), ("Comprovação financeira", None)]) }}{% endblock %}
+{% block body %}
+<h1>Quanto dinheiro comprovar para o visto de estudante</h1>
+<p class="lead">Cada país exige que o estudante prove ter dinheiro para se manter. Reunimos os valores oficiais do primeiro ano e convertemos para reais pela cotação PTAX do Banco Central. Na maioria dos países a anuidade da universidade é cobrada à parte.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>País</th><th>Valor oficial</th><th>1º ano (moeda local)</th><th>1º ano em reais</th><th>Regra</th></tr></thead><tbody>
+{% for c in lst %}<tr><td>{% if c.slug in ["alemanha","franca","espanha","italia","portugal","irlanda","holanda","reino-unido"] %}<a href="/estudar-na-europa/{{ c.slug }}/">{{ c.pais }}</a>{% elif c.slug == "canada" %}<a href="/estudar-no-canada/">{{ c.pais }}</a>{% elif c.slug == "australia" %}<a href="/estudar-na-australia/">{{ c.pais }}</a>{% else %}<a href="/visto-americano-estudante/">{{ c.pais }}</a>{% endif %}</td>
+<td>{% if c.valor %}{{ c.valor|num(2 if c.valor % 1 else 0) }} {{ c.moeda|upper }}/{{ "mês" if c.periodo == "mes" else "ano" }}{% else %}definido pela universidade{% endif %}</td>
+<td data-v="{{ c.total or 0 }}">{{ c.total|num if c.total else "—" }}{% if c.total_alt %}<div class="muted small">{{ c.alt }}: {{ c.total_alt|num }}</div>{% endif %}</td>
+<td data-v="{{ c.total_brl or 0 }}"><strong>{{ c.total_brl|reais if c.total_brl else "—" }}</strong></td>
+<td class="small">{{ c.regra }} <a href="{{ c.url }}" rel="nofollow noopener">{{ c.fonte }}</a></td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Valores revisados em {{ rev }} nas fontes oficiais indicadas. As regras mudam com frequência (vários países reajustam anualmente): confira no consulado antes de pedir o visto. Conversão pela PTAX de {{ usd.data|data }}.</p>
+<h2>Dicas para a comprovação</h2>
+<ul>
+<li>Extratos precisam mostrar o saldo por um período mínimo (no Reino Unido, 28 dias seguidos).</li>
+<li>Bolsa de estudo pode substituir total ou parcialmente a comprovação, se a carta informar valores e duração.</li>
+<li>Patrocinador (pais) normalmente é aceito com declaração e comprovante de vínculo.</li>
+<li>Para enviar o dinheiro, calcule o custo real da remessa com IOF na <a href="/calculadora-remessa-estudante/">calculadora de remessa</a>.</li>
+</ul>
+{% endblock %}

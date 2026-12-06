@@ -19,9 +19,10 @@
   {% if c.fies %}{{ m.stat("Mensalidade em faculdade particular", c.fies.mediana|reais, "mediana FIES " ~ (c.fies.n|num) ~ " ofertas") }}{% endif %}
   {% if c.salario %}{{ m.stat("Salário inicial de " ~ c.salario.profissao|lower, c.salario.mediana|reais, "mediana de admissão (CAGED)") }}{% endif %}
   {% if c.sisu %}{{ m.stat("Nota de corte média no Sisu", c.sisu.media|nota, "de " ~ c.sisu.min|nota ~ " a " ~ c.sisu.max|nota) }}{% endif %}
+  {% if c.evasao %}{{ m.stat("Desistem do curso", c.evasao.tda|pct100(0), "concluem: " ~ c.evasao.tca|pct100(0) ~ " (INEP)") }}{% endif %}
   {% if c.prouni %}{{ m.stat("Bolsas ProUni concedidas", c.prouni.bolsas|num, (100 * c.prouni.integrais / c.prouni.bolsas)|num ~ "% integrais") }}{% endif %}
 </div>
-<p>{% if c.sisu %}<a href="/sisu/curso/{{ c.sisu.slug }}/">Notas de corte de {{ c.nome }} no Sisu →</a> · {% endif %}{% if c.salario %}<a href="/salarios/{{ c.salario.slug }}/">Salário por estado →</a> · {% endif %}{% if c.carreira == c.slug %}<a href="/brasil-vs-exterior/{{ c.slug }}/">Brasil ou exterior? →</a>{% endif %}</p>
+<p>{% if c.sisu %}<a href="/sisu/curso/{{ c.sisu.slug }}/">Notas de corte de {{ c.nome }} no Sisu →</a> · {% endif %}{% if c.salario %}<a href="/salarios/{{ c.salario.slug }}/">Salário por estado →</a> · {% endif %}{% if c.carreira == c.slug %}<a href="/brasil-vs-exterior/{{ c.slug }}/">Brasil ou exterior? →</a> · {% endif %}{% if c.evasao %}<a href="/evasao/{{ c.slug }}/">Evasão por faculdade →</a> · {% endif %}{% if c.fies and c.salario %}<a href="/retorno-do-investimento/">Em quanto tempo o curso se paga →</a>{% endif %}</p>
 {% endif %}
 {{ m.ad() }}
 {% if c.cpc_top %}
