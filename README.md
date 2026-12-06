@@ -51,3 +51,8 @@ lê os sitemaps de cada host em `INDEXNOW_HOSTS` (padrão: o host de `SITE_URL`)
 api.indexnow.org só as URLs novas ou com `lastmod` alterado e guarda o estado em `$DATA_DIR/indexnow/`
 (`status.json` tem o último resultado). A chave (`INDEXNOW_KEY`) é publicada em `/<chave>.txt`.
 Variáveis opcionais: `INDEXNOW_BATCH` (1000), `INDEXNOW_MAX_PER_RUN` (5000), `INDEXNOW_DELAY` (300 s).
+
+## Deploy automático
+
+Cada push no ramo `main` dispara um deploy no EasyPanel (webhook do GitHub para o gatilho de implantação do serviço).
+Mudanças só em `data/curadoria.json` nem precisam de deploy: o servidor baixa o arquivo do GitHub a cada atualização diária.
