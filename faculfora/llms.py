@@ -14,15 +14,16 @@ TIPOS = [
     (r"^/eua/[a-z-]+/$", "Estados dos EUA", "universidades por estado"),
     (r"^/estudar-na-europa/[^/]+/$", "Países da Europa", "mensalidade em universidade pública para não europeus, custo de vida, visto e bolsas"),
     (r"^/estudar-no-canada/[^/]+/$", "Províncias do Canadá", "mensalidade média para estudantes internacionais (Statistics Canada)"),
-    (r"^/estudar-na-australia/[^/]+/$", "Universidades da Austrália", "mensalidades registradas no CRICOS"),
-    (r"^/portugal/", "Portugal", "cursos e instituições com empregabilidade dos diplomados (InfoCursos)"),
+    (r"^/australia/universidade/[^/]+/$", "Universidades da Austrália", "mensalidades registradas no CRICOS"),
+    (r"^/portugal/curso/[^/]+/$", "Cursos em Portugal", "empregabilidade, desemprego registado e nota de acesso (InfoCursos)"),
+    (r"^/portugal/instituicao/[^/]+/$", "Instituições em Portugal", "cursos e estudantes brasileiros inscritos (InfoCursos)"),
     (r"^/sisu/[^/]+/[^/]+/$", "Sisu: notas de corte por curso", "nota de corte por modalidade de concorrência em cada oferta"),
     (r"^/sisu/[^/]+/$", "Sisu: instituições", "todas as ofertas do Sisu de cada instituição"),
     (r"^/brasil/curso/", "Cursos no Brasil", "vagas, candidatos por vaga, ingressantes e concluintes (Censo da Educação Superior/INEP)"),
     (r"^/brasil/instituicao/", "Instituições brasileiras", "IGC, CPC dos cursos e números do Censo (INEP)"),
     (r"^/brasil-vs-exterior/[^/]+/$", "Brasil vs exterior", "mesmo curso no Brasil, EUA e Europa: custo e retorno"),
     (r"^/salarios/[^/]+/$", "Salários por profissão", "salário mediano de admissão (Novo CAGED)"),
-    (r"^/enem/", "ENEM por estado e município", "nota média do ENEM (microdados INEP)"),
+    (r"^/enem/[^/]+/", "ENEM por estado e município", "nota média do ENEM (microdados INEP)"),
 ]
 
 HUBS = [
