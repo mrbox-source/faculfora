@@ -179,6 +179,8 @@ def build_novos(s, us: dict, br: dict, ex: dict) -> list:
     (s.out / "calendario.ics").write_text(agenda.ics(ag, s.ctx["site_url"], "Faculfora: prazos de faculdade e bolsas"), encoding="utf-8")
     sent = ex.get("sentinela") or {}
     if sent.get("fontes"):
+        (s.out / "status").mkdir(exist_ok=True)
+        (s.out / "status" / "fontes.json").write_text(json.dumps(sent, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
         s.page("/status/fontes/", "status_fontes.html", 0.1, sitemap=False, st=sent,
                lst=sorted(sent["fontes"].values(), key=lambda x: (x.get("confere") is not False, x["grupo"], x["nome"])))
     idx.append({"t": "Bolsas de estudo no exterior: prazos", "u": "/bolsas-de-estudo-no-exterior/", "k": "Bolsas"})

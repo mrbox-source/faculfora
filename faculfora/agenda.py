@@ -3,22 +3,15 @@
 Cada evento tem as datas confirmadas por edital (por ano) e uma regra para projetar as edições
 futuras. A cada build o site recalcula a próxima ocorrência: se o edital do ano ainda não saiu,
 projeta a data a partir da última confirmada (mesmo dia da semana, mesma semana do ano) e marca
-como "estimada". Para atualizar, basta acrescentar a data confirmada em CONFIRMADOS."""
+como "estimada". Para atualizar, basta acrescentar a data confirmada em data/curadoria.json (agenda_confirmados)."""
 from __future__ import annotations
 
 import datetime as dt
 
 from . import curadoria
 
-# slug -> {ano: (início, fim)} confirmados em editais / sites oficiais
-CONFIRMADOS = {
-    "sisu": {2026: ("2026-01-19", "2026-01-23")},
-    "sisu-resultado": {2026: ("2026-01-29", "2026-01-29")},
-    "prouni-1": {2026: ("2026-01-26", "2026-01-29")},
-    "fies-1": {2026: ("2026-02-03", "2026-02-06")},
-    "ucas-outubro": {2026: ("2026-10-15", "2026-10-15")},
-    "ucas-janeiro": {2026: ("2026-01-14", "2026-01-14"), 2027: ("2027-01-13", "2027-01-13")},
-}
+# slug -> {ano: (início, fim)} confirmados em editais / sites oficiais (em data/curadoria.json)
+CONFIRMADOS = {k: dict(v) for k, v in curadoria.CONFIRMADOS.items()}
 
 EVENTOS = [
     # Brasil

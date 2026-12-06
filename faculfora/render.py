@@ -222,7 +222,7 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     (out / "busca.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     write_sitemaps(out, site_url, s.urls, hoje, s.fp)
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\n\nSitemap: {site_url}/sitemap.xml\n"
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\nDisallow: /status/\n\nSitemap: {site_url}/sitemap.xml\n"
                                     f"# Resumo para modelos de linguagem: {site_url}/llms.txt\n")
     try:
         from . import llms
