@@ -31,6 +31,16 @@
 <div class="scroll"><table class="t"><thead><tr><th>Modalidade</th><th>Vagas</th><th>Inscritos</th><th>Nota de corte</th></tr></thead><tbody>
 {% for x in o.mods %}<tr><td><strong>{{ x.tipo }}</strong> – <small>{{ x.desc }}</small></td><td>{{ x.vagas }}</td><td>{{ x.inscritos|num }}</td><td>{{ x.nota|nota }}</td></tr>{% endfor %}
 </tbody></table></div>
+{% if o.hist %}
+<h2>Histórico da nota de corte ({{ o.hist[0].ed }}–{{ o.hist[-1].ed }})</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Edição do Sisu</th><th>Nota de corte (ampla concorrência)</th><th>Vagas</th><th>Inscritos</th></tr></thead><tbody>
+{% for h in o.hist|reverse %}<tr><td>{{ h.ed }}</td><td>{{ h.nota|nota }}</td><td>{{ h.vagas|num }}</td><td>{{ h.insc|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% set ns = o.hist|map(attribute="nota")|list %}
+<p>Nas últimas {{ ns|length }} edições, a nota de corte variou entre {{ ns|min|nota }} e {{ ns|max|nota }}.</p>
+<div class="sim" id="chance" data-notas="{{ ns|join(',') }}" data-eds="{{ o.hist|map(attribute='ed')|join(',') }}"><label>Sua média ponderada para este curso <input type="number" min="0" max="1000" step="0.01" id="chance-n"></label></div>
+<p class="callout" id="chance-out">Digite sua média (calculada acima) para ver em quantas edições você teria passado.</p>
+{% endif %}
 <p>
 {% if br_slug %}<a href="/brasil/curso/{{ br_slug }}/">{{ o.curso }} no Brasil: vagas, mensalidades e salários →</a><br>{% endif %}
 <a href="/sisu/curso/{{ o.curso_slug }}/">Notas de corte de {{ o.curso }} em todas as universidades →</a><br>
@@ -43,4 +53,8 @@
 <p class="muted small">Fonte: MEC – Relatório de inscrições e notas de corte do Sisu {{ ano }} (chamada regular) e relatório de vagas ofertadas. As notas de corte mudam a cada edição.</p>
 </article>
 {% endblock %}
-{% block scripts %}<script src="/static/calc.js?v=1" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/calc.js?v=2" defer></script>
+{% if o.hist %}<script>(function(){const b=document.getElementById('chance'),i=document.getElementById('chance-n'),o=document.getElementById('chance-out');const ns=b.dataset.notas.split(',').map(Number),es=b.dataset.eds.split(',');
+function run(){const v=parseFloat(i.value);if(!v){return}const ok=es.filter((e,k)=>v>=ns[k]);const pct=Math.round(100*ok.length/ns.length);
+o.innerHTML='Com <strong>'+v.toFixed(2).replace('.',',')+'</strong> você teria passado na ampla concorrência em <strong>'+ok.length+' de '+ns.length+'</strong> edições ('+pct+'%). '+(pct>=80?'Boa chance, se a concorrência se mantiver.':pct>=40?'Chance intermediária: a nota de corte oscila de um ano para outro.':'Chance baixa: considere outras opções em <a href="/sisu/onde-passo/">onde eu passo</a>.')+' Estimativa baseada no histórico; não é garantia.'}
+i.addEventListener('input',run);document.addEventListener('calc:media',e=>{i.value=e.detail.toFixed(2);run()});})();</script>{% endif %}{% endblock %}

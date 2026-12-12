@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set vig = lista|selectattr("vigente")|list %}
+{% block title %}Universidades de Portugal que aceitam o ENEM: lista oficial do INEP ({{ lista|length }}){% endblock %}
+{% block desc %}As {{ lista|length }} instituições portuguesas com convênio com o INEP para usar a nota do ENEM, com a validade de cada acordo, cursos e mensalidades. Lista oficial atualizada em {{ ep.atualizado|data }}.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Portugal", "/portugal/cursos/"), ("ENEM em Portugal", None)]) }}{% endblock %}
+{% block body %}
+<h1>Universidades de Portugal que aceitam o ENEM</h1>
+<p class="lead">Segundo o INEP, {{ lista|length }} instituições portuguesas têm convênio para usar os resultados do ENEM — {{ vig|length }} com acordo vigente hoje. Muitas listas na internet ainda citam mais de 50 instituições: são dados antigos, de convênios que expiraram.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Instituição</th><th>Convênio válido até</th><th>Situação</th><th>Cursos e dados</th></tr></thead><tbody>
+{% for x in lista %}<tr><td>{{ x.nome }}</td><td>{{ x.fim or "—" }}</td><td>{% if x.vigente %}✔ vigente{% elif x.vigente is none %}{{ x.ini }}{% else %}vencido — confirme{% endif %}</td>
+<td>{% for i in x.inst %}<a href="/portugal/instituicao/{{ i.slug }}/">{{ i.nome }}</a>{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Como usar a nota do ENEM em Portugal</h2>
+<ol>
+<li>Escolha o curso e confira as vagas para estudante internacional no site da instituição. Cada uma define nota mínima, pesos e prazos.</li>
+<li>Inscreva-se diretamente na instituição (não há um "Sisu português"). As candidaturas costumam abrir no 1º semestre para começar em setembro.</li>
+<li>Autorize o acesso às suas notas: com o convênio, a instituição consulta o desempenho direto no INEP.</li>
+<li>Planeje o custo: mesmo nas públicas, estudantes internacionais pagam propinas. Veja <a href="/estudar-na-europa/portugal/">custos e visto em Portugal</a> e a <a href="/comprovacao-financeira-visto-estudante/">comprovação financeira</a>.</li>
+</ol>
+<p><a href="/portugal/cursos/">Cursos em Portugal: empregabilidade e candidatos →</a></p>
+{{ m.faq([
+ ("Quantas universidades de Portugal aceitam o ENEM?", (lista|length|string) ~ " instituições estão na lista oficial do INEP atualizada em " ~ (ep.atualizado|data) ~ ", das quais " ~ (vig|length|string) ~ " com convênio vigente hoje."),
+ ("A Universidade de Coimbra aceita o ENEM?", "Coimbra foi a primeira a assinar o convênio, em 2014, mas não aparece na lista do INEP atualizada em " ~ (ep.atualizado|data) ~ ". O Instituto Politécnico de Coimbra e a Escola Superior de Enfermagem de Coimbra aparecem. Confirme diretamente com a universidade."),
+ ("Preciso pagar para estudar em Portugal com o ENEM?", "Sim. Mesmo nas instituições públicas, todos os estudantes pagam propinas, e estudantes internacionais costumam pagar valores maiores."),
+]) }}
+<p class="muted small">Fonte: <a href="{{ ep.fonte }}" rel="nofollow noopener" target="_blank">INEP – Enem Portugal</a>. Dados de cursos: DGEEC/InfoCursos{% if pt_ano %} {{ pt_ano }}{% endif %}.</p>
+{% endblock %}

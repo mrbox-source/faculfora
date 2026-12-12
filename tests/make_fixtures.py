@@ -22,12 +22,12 @@ for i in range(80):
 with zipfile.ZipFile(root/"scorecard"/"Most-Recent-Cohorts-Field-of-Study_10152026.zip","w") as z:
     z.writestr("Most-Recent-Cohorts-Field-of-Study.csv", "\n".join(fr))
 # INEP
-cc = ["NU_ANO_CENSO","NO_REGIAO","SG_UF","NO_MUNICIPIO","TP_REDE","CO_IES","NO_CURSO","CO_CURSO","TP_NIVEL_ACADEMICO","TP_GRAU_ACADEMICO","TP_MODALIDADE_ENSINO","CO_CINE_ROTULO","NO_CINE_ROTULO","CO_CINE_AREA_DETALHADA","NO_CINE_AREA_DETALHADA","NO_CINE_AREA_GERAL","QT_VG_TOTAL","QT_INSCRITO_TOTAL","QT_ING","QT_MAT","QT_CONC"]
+cc = ["NU_ANO_CENSO","NO_REGIAO","SG_UF","NO_MUNICIPIO","TP_REDE","CO_IES","NO_CURSO","CO_CURSO","TP_NIVEL_ACADEMICO","TP_GRAU_ACADEMICO","TP_MODALIDADE_ENSINO","CO_CINE_ROTULO","NO_CINE_ROTULO","CO_CINE_AREA_DETALHADA","NO_CINE_AREA_DETALHADA","NO_CINE_AREA_GERAL","QT_VG_TOTAL","QT_INSCRITO_TOTAL","QT_ING","QT_MAT","QT_CONC","CO_MUNICIPIO"]
 cr = [";".join(cc)]
 rot = [("0614C01","Ciência da computação","0614","Ciência da computação"),("0421D01","Direito","0421","Direito"),("0912M01","Medicina","0912","Medicina"),("0413A01","Administração","0413","Gestão e administração")]
 for k in range(600):
     r = random.choice(rot); uf = random.choice(["SP","RJ","MG","BA","RS"])
-    cr.append(";".join(str(x) for x in [2025,"Sudeste",uf,"São Paulo",random.choice([1,2]),random.randint(1,40),r[1].upper(),k,1,1,random.choice([1,2]),r[0],r[1],r[3] and r[2],r[3],"Área geral",random.randint(20,300),random.randint(20,3000),random.randint(10,200),random.randint(50,900),random.randint(5,150)]))
+    cr.append(";".join(str(x) for x in [2025,"Sudeste",uf,{"SP":"São Paulo","RJ":"Rio de Janeiro","MG":"Belo Horizonte","BA":"Salvador","RS":"Porto Alegre"}[uf],random.choice([1,2]),random.randint(1,40),r[1].upper(),k,1,1,random.choice([1,2]),r[0],r[1],r[3] and r[2],r[3],"Área geral",random.randint(20,300),random.randint(20,3000),random.randint(10,200),random.randint(50,900),random.randint(5,150),{"SP":3550308,"RJ":3304557,"MG":3106200,"BA":2927408,"RS":4314902}[uf]]))
 ic = ["CO_IES","NO_IES","SG_IES"]
 ir = [";".join(ic)] + [f"{i};Universidade Federal Teste {i};UFT{i}" for i in range(1,41)]
 with zipfile.ZipFile(root/"inep"/"microdados_censo_educacao_superior_2025.zip","w") as z:

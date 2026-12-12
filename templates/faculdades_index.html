@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Faculdades por curso e cidade: {{ n_cidades|num }} comparativos com Enade e evasão{% endblock %}
+{% block desc %}Compare as faculdades de cada curso na sua cidade: {{ n_cidades|num }} páginas com conceito Enade, evasão, nota do Sisu e mensalidade, a partir de dados oficiais do INEP e do MEC.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Faculdades por cidade", None)]) }}{% endblock %}
+{% block body %}
+<h1>Faculdades por curso e cidade</h1>
+<p class="lead">Escolha o curso e veja, na sua cidade, todas as instituições lado a lado: qualidade (Enade e IDD), quantos desistem, nota de corte do Sisu e mensalidade. São {{ n_cidades|num }} comparativos em {{ lista|length }} cursos.</p>
+<input class="filtro" type="search" placeholder="Filtrar curso…" oninput="for(const a of document.querySelectorAll('#cur a'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())">
+{{ m.ad() }}
+<div class="cards" id="cur">{% for x in lista %}<a class="card" href="/faculdades/{{ x.slug }}/"><strong>{{ x.nome }}</strong><span>{{ x.n }} cidade{{ "s" if x.n != 1 }}</span></a>{% endfor %}</div>
+<p class="muted small">Só publicamos cidades com pelo menos 3 instituições oferecendo o curso presencial. Fonte: INEP, Censo {{ fonte.censo }}.</p>
+{% endblock %}

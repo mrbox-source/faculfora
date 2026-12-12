@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Tenho direito ao ProUni ou ao FIES em {{ sm.ano }}? Teste em 1 minuto{% endblock %}
+{% block desc %}Descubra se você pode concorrer à bolsa integral ou parcial do ProUni, ao FIES ou ao Fies Social: renda per capita até {{ (sm.valor * rg.prouni_integral_sm)|reais }} (integral), {{ (sm.valor * rg.prouni_parcial_sm)|reais }} (parcial e FIES). Regras oficiais {{ sm.ano }}.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Tenho direito ao ProUni ou FIES?", None)]) }}{% endblock %}
+{% block body %}
+<h1>Tenho direito ao ProUni ou ao FIES?</h1>
+<p class="lead">Responda às perguntas abaixo. O cálculo usa o salário mínimo de {{ sm.valor|reais }} ({{ sm.ano }}) e as regras dos programas. Nada é enviado: tudo roda no seu navegador.</p>
+<form class="sim" id="el" onsubmit="return false">
+<label>Renda bruta mensal de toda a família (R$) <input type="number" id="renda" min="0" step="50" value="3000"></label>
+<label>Pessoas na família (incluindo você) <input type="number" id="pess" min="1" max="20" value="3"></label>
+<label>Média no ENEM <input type="number" id="media" min="0" max="1000" step="0.1" value="550"></label>
+<label>Nota da redação <input type="number" id="red" min="0" max="1000" step="1" value="600"></label>
+<label>Ano em que fez o ENEM <input type="number" id="ano" min="2009" max="{{ sm.ano }}" value="{{ sm.ano - 1 }}"></label>
+<label>Onde cursou o ensino médio <select id="esc"><option value="pub">Todo em escola pública</option><option value="bolsa">Particular com bolsa integral</option><option value="parc">Particular com bolsa parcial ou sem bolsa</option></select></label>
+<label><input type="checkbox" id="cad"> Estou inscrito no CadÚnico</label>
+<label><input type="checkbox" id="prof"> Sou professor da rede pública de educação básica</label>
+<label><input type="checkbox" id="pcd"> Sou pessoa com deficiência</label>
+</form>
+<div id="r" aria-live="polite"></div>
+{{ m.ad() }}
+<h2>As regras, resumidas</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Programa</th><th>Renda por pessoa</th><th>ENEM</th></tr></thead><tbody>
+<tr><td>ProUni – bolsa integral (100%)</td><td>até {{ rg.prouni_integral_sm|string|replace('.', ',') }} salário mínimo ({{ (sm.valor * rg.prouni_integral_sm)|reais }})</td><td>média ≥ {{ rg.enem_media_min }} e redação &gt; 0, na última edição ou na anterior</td></tr>
+<tr><td>ProUni – bolsa parcial (50%)</td><td>até {{ rg.prouni_parcial_sm|string|replace('.', ',') }} salários mínimos ({{ (sm.valor * rg.prouni_parcial_sm)|reais }})</td><td>idem</td></tr>
+<tr><td>FIES</td><td>até {{ rg.fies_sm|string|replace('.', ',') }} salários mínimos ({{ (sm.valor * rg.fies_sm)|reais }})</td><td>média ≥ {{ rg.enem_media_min }} e redação &gt; 0, ENEM desde {{ rg.fies_enem_desde }}</td></tr>
+<tr><td>Fies Social</td><td>até {{ rg.fies_social_sm|string|replace('.', ',') }} salário mínimo ({{ (sm.valor * rg.fies_social_sm)|reais }}) e inscrição no CadÚnico</td><td>idem FIES</td></tr>
+</tbody></table></div>
+<p>No ProUni, estudantes de escola particular sem bolsa integral também podem se inscrever, mas concorrem depois dos demais grupos. Professores da rede pública concorrem a licenciaturas e pedagogia sem o limite de renda. Os editais de cada edição podem trazer ajustes: confira sempre o edital oficial.</p>
+<p><a href="/simulador-fies/">Simulador do FIES →</a><br><a href="/prouni/">Bolsas do ProUni por curso →</a><br><a href="/calendario-de-inscricoes/">Datas de inscrição →</a></p>
+{{ m.faq([
+ ("Qual a renda para ter ProUni integral em " ~ sm.ano|string ~ "?", "Renda familiar bruta mensal de até " ~ rg.prouni_integral_sm|string|replace('.', ',') ~ " salário mínimo por pessoa, ou " ~ ((sm.valor * rg.prouni_integral_sm)|reais) ~ " com o mínimo de " ~ (sm.valor|reais) ~ "."),
+ ("Qual a renda máxima para o FIES?", "Até " ~ rg.fies_sm|string|replace('.', ',') ~ " salários mínimos por pessoa: " ~ ((sm.valor * rg.fies_sm)|reais) ~ " em " ~ sm.ano|string ~ "."),
+ ("Qual a nota mínima do ENEM para ProUni e FIES?", "Média de pelo menos " ~ rg.enem_media_min|string ~ " pontos nas provas objetivas e nota da redação maior que zero."),
+ ("Como calcular a renda per capita?", "Some a renda bruta mensal de todos os moradores da família e divida pelo número de pessoas."),
+]) }}
+<p class="muted small">Fontes: Lei nº 11.096/2005 (ProUni) e alterações, editais do ProUni e do FIES (MEC). Salário mínimo: {{ sm.norma }}. Resultado indicativo: a decisão é da comissão do programa após análise de documentos.</p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const $=id=>document.getElementById(id);const SM={{ sm.valor }},R={{ rg|tojson }},ANO={{ sm.ano }};
+const f=v=>'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0});
+function li(ok,t,d){return '<li class="'+(ok?'ok':'no')+'"><strong>'+(ok?'✔ ':'✘ ')+t+'</strong>'+(d?' — '+d:'')+'</li>'}
+function run(){const pc=(+$('renda').value||0)/Math.max(1,+$('pess').value||1),m=+$('media').value||0,red=+$('red').value||0,ano=+$('ano').value||0,esc=$('esc').value,cad=$('cad').checked,prof=$('prof').checked;
+const enem=m>=R.enem_media_min&&red>0,enemPU=enem&&ano>=ANO-2,enemF=enem&&ano>=R.fies_enem_desde;
+const o=[];
+const nEnem='média '+m+(red>0?'':' e redação zerada');
+o.push(li(enemPU&&(pc<=SM*R.prouni_integral_sm||prof),'ProUni bolsa integral',prof?'professor da rede pública não tem limite de renda (licenciaturas e pedagogia)':(pc<=SM*R.prouni_integral_sm?'renda por pessoa de '+f(pc)+' está dentro do limite de '+f(SM*R.prouni_integral_sm):'renda por pessoa de '+f(pc)+' passa de '+f(SM*R.prouni_integral_sm))+(enemPU?'':' · ENEM: '+(enem?'precisa ser das duas últimas edições':nEnem+' não atinge o mínimo'))));
+o.push(li(enemPU&&pc<=SM*R.prouni_parcial_sm,'ProUni bolsa parcial (50%)','limite de '+f(SM*R.prouni_parcial_sm)+' por pessoa'));
+o.push(li(enemF&&pc<=SM*R.fies_sm,'FIES','limite de '+f(SM*R.fies_sm)+' por pessoa'+(enemF?'':' · ENEM: média mínima '+R.enem_media_min+' e redação > 0')));
+o.push(li(enemF&&cad&&pc<=SM*R.fies_social_sm,'Fies Social (até 100% financiado)',cad?'limite de '+f(SM*R.fies_social_sm)+' por pessoa':'exige inscrição no CadÚnico'));
+let obs=esc==='parc'?'<p class="muted">No ProUni, quem estudou em escola particular sem bolsa integral pode se inscrever, mas só é chamado depois dos estudantes de escola pública e bolsistas integrais.</p>':'';
+$('r').innerHTML='<p class="callout">Renda por pessoa: <strong>'+f(pc)+'</strong> ('+(pc/SM).toLocaleString('pt-BR',{maximumFractionDigits:2})+' salário mínimo).</p><ul class="checks">'+o.join('')+'</ul>'+obs;}
+document.querySelectorAll('#el input,#el select').forEach(x=>x.addEventListener('input',run));run();})();
+</script>{% endblock %}

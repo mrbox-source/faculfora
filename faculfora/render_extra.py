@@ -47,6 +47,12 @@ def enrich(us: dict, br: dict, ex: dict):
     except Exception:  # noqa: BLE001
         import logging
         logging.getLogger(__name__).exception("enrich_novos falhou")
+    try:
+        from .render_mais import enrich_mais
+        enrich_mais(us, br, ex)
+    except Exception:  # noqa: BLE001
+        import logging
+        logging.getLogger(__name__).exception("enrich_mais falhou")
 
 
 def ies_slug(i: dict) -> str:
@@ -77,9 +83,11 @@ def build_extra(s, us: dict, br: dict, ex: dict) -> list:
             i["slug"] = f"{i['slug']}-{i['co']}"
         seen.add(i["slug"])
     inst_by_co = {i["co"]: i for i in insts}
+    br["ies_url"] = {}
     for i in insts:
         if i["matriculas"] < 50 and not i["igc"] and not i["sisu"]:
             continue
+        br["ies_url"][i["co"]] = f"/brasil/instituicao/{i['slug']}/"
         s.page(f"/brasil/instituicao/{i['slug']}/", "br_instituicao.html", 0.5, i=i, ano_ind=ano_ind, ano_sisu=ano_sisu,
                ano_prouni=prouni["ano"], ano_fies=fies["ano"])
         idx.append({"t": f"{i['sigla'] + ' – ' if i['sigla'] else ''}{i['nome']}", "u": f"/brasil/instituicao/{i['slug']}/", "k": i["uf"]})

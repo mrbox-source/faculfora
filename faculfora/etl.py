@@ -221,7 +221,7 @@ CURSO_COLS = {
     "NO_CURSO", "CO_CURSO", "TP_NIVEL_ACADEMICO", "TP_GRAU_ACADEMICO", "TP_MODALIDADE_ENSINO",
     "CO_CINE_ROTULO", "NO_CINE_ROTULO", "CO_CINE_AREA_DETALHADA", "NO_CINE_AREA_DETALHADA",
     "NO_CINE_AREA_GERAL", "QT_VG_TOTAL", "QT_INSCRITO_TOTAL", "QT_ING", "QT_MAT", "QT_CONC",
-    "IN_GRATUITO",
+    "IN_GRATUITO", "CO_MUNICIPIO",
 }
 IES_COLS = {"CO_IES", "NO_IES", "SG_IES", "SG_UF_IES", "NO_MUNICIPIO_IES", "TP_CATEGORIA_ADMINISTRATIVA", "TP_ORGANIZACAO_ACADEMICA"}
 GRAU = {1: "Bacharelado", 2: "Licenciatura", 3: "Tecnológico", 4: "Bacharelado e Licenciatura"}
@@ -326,4 +326,24 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
             "cursos_top": [{"slug": rot_slug.get(str(k).lower()), "nome": str(k), "mat": int(v)}
                            for k, v in g.groupby("NO_CINE_ROTULO")["QT_MAT"].sum().sort_values(ascending=False).head(30).items()],
         }
-    return {"cursos": cursos, "ano": ano, "curso_map": curso_map, "ies": ies_info}
+    # cada curso ofertado (código e-MEC), para páginas por cidade, comparações e EAD
+    inst = []
+    if "CO_CURSO" in cur.columns:
+        for r in cur.to_dict("records"):
+            co = r.get("CO_CURSO")
+            sl = rot_slug.get(str(r.get("NO_CINE_ROTULO", "")).strip().lower())
+            if pd.isna(co) or not sl:
+                continue
+            nome_c = r.get("NO_CURSO")
+            inst.append({
+                "co": str(int(float(co))), "slug": sl, "curso": _titulo(str(nome_c)) if pd.notna(nome_c) else "",
+                "co_ies": str(r.get("CO_IES")), "ies": _titulo(str(r.get("IES"))),
+                "sigla": str(r.get("SG_IES")) if pd.notna(r.get("SG_IES")) else "",
+                "uf": str(r.get("SG_UF") or ""), "municipio": str(r.get("NO_MUNICIPIO") or ""),
+                "co_mun": str(int(float(r["CO_MUNICIPIO"]))) if pd.notna(r.get("CO_MUNICIPIO")) else "",
+                "rede": "Pública" if r.get("TP_REDE") == 1 else "Privada", "ead": r.get("TP_MODALIDADE_ENSINO") == 2,
+                "gratuito": r.get("IN_GRATUITO") in (1, "1", 1.0),
+                "grau": GRAU.get(int(r["TP_GRAU_ACADEMICO"])) if pd.notna(r.get("TP_GRAU_ACADEMICO")) else "",
+                "vagas": int(r.get("QT_VG_TOTAL") or 0), "inscritos": int(r.get("QT_INSCRITO_TOTAL") or 0),
+                "ing": int(r.get("QT_ING") or 0), "mat": int(r.get("QT_MAT") or 0), "conc": int(r.get("QT_CONC") or 0)})
+    return {"cursos": cursos, "ano": ano, "curso_map": curso_map, "ies": ies_info, "instancias": inst}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Faculdade de {{ nome }}: compare as opções em {{ cidades|length }} cidades{% endblock %}
+{% block desc %}Onde estudar {{ nome }} presencial: {{ cidades|length }} cidades com 3 ou mais instituições. Veja em cada cidade o ranking por Enade, evasão, nota do Sisu e mensalidade.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Faculdades", "/faculdades/"), (nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Faculdade de {{ nome }}: escolha a cidade</h1>
+<p class="lead">{{ cidades|length }} cidades têm pelo menos três instituições com {{ nome }} presencial. Em cada página, as faculdades aparecem lado a lado com conceito Enade, evasão, nota de corte do Sisu e mensalidade.</p>
+<input class="filtro" type="search" placeholder="Filtrar cidade ou estado…" oninput="for(const r of document.querySelectorAll('#cid tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable" id="cid"><thead><tr><th>Cidade</th><th>Instituições</th><th>Públicas</th><th>Calouros</th><th>Melhor Enade</th><th>Mensalidade mediana</th></tr></thead><tbody>
+{% for c in cidades %}<tr><td><a href="{{ c.url }}">{{ c.mun }}/{{ c.uf }}</a></td><td data-v="{{ c.st.n }}">{{ c.st.n }}</td><td>{{ c.st.publicas }}</td><td data-v="{{ c.st.ing }}">{{ c.st.ing|num }}</td>
+<td data-v="{{ c.st.melhor.enade if c.st.melhor else 0 }}">{{ (c.st.melhor.enade ~ " – " ~ (c.st.melhor.sigla or c.st.melhor.ies)) if c.st.melhor else "—" }}</td><td data-v="{{ c.st.mensalidade or 0 }}">{{ c.st.mensalidade|reais if c.st.mensalidade else "—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/brasil/curso/{{ slug }}/">{{ nome }} no Brasil: totais e estados →</a></p>
+<p class="muted small">Fonte: INEP, Censo da Educação Superior {{ fonte.censo }} e Enade {{ fonte.enade }}; MEC, FIES.</p>
+{% endblock %}

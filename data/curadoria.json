@@ -315,5 +315,219 @@
   "plataforma": "https://plataformacarolinabori.mec.gov.br/",
   "servico": "https://www.gov.br/pt-br/servicos/reconhecer-ou-revalidar-diploma-de-curso-superior-obtido-no-exterior",
   "revalida": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/revalida"
+ },
+ "salario_minimo": {
+  "valor": 1621,
+  "ano": 2026,
+  "norma": "Decreto nº 12.797/2025",
+  "fonte": "https://www.gov.br/planalto/pt-br"
+ },
+ "prouni_fies_regras": {
+  "fonte_prouni": "https://acessounico.mec.gov.br/prouni",
+  "fonte_fies": "https://acessounico.mec.gov.br/fies",
+  "prouni_integral_sm": 1.5,
+  "prouni_parcial_sm": 3,
+  "fies_sm": 3,
+  "fies_social_sm": 0.5,
+  "enem_media_min": 450,
+  "enem_redacao_min": 0.01,
+  "fies_enem_desde": 2010,
+  "fies_carencia_meses": 18
+ },
+ "enem_portugal": {
+  "fonte": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/enem-portugal",
+  "atualizado": "2026-01-06",
+  "lista": [
+   [
+    "Universidade Nova de Lisboa",
+    "Em renovação",
+    null
+   ],
+   [
+    "Instituto Politécnico de Beja – IPBeja",
+    "07/06/2022",
+    "06/06/2027"
+   ],
+   [
+    "Instituto Politécnico de Leiria",
+    "07/06/2022",
+    "06/06/2027"
+   ],
+   [
+    "Instituto Politécnico do Porto – IPP",
+    "16/08/2022",
+    "15/08/2027"
+   ],
+   [
+    "Instituto Politécnico de Coimbra – IPC",
+    "14/10/2022",
+    "13/10/2027"
+   ],
+   [
+    "Universidade da Beira Interior – UBI",
+    "07/06/2022",
+    "06/06/2027"
+   ],
+   [
+    "Universidade do Minho – UMinho",
+    "29/06/2022",
+    "28/06/2027"
+   ],
+   [
+    "Instituto Politécnico de Santarém",
+    "07/06/2022",
+    "06/06/2027"
+   ],
+   [
+    "Instituto Politécnico de Castelo Branco",
+    "07/06/2022",
+    "06/06/2027"
+   ],
+   [
+    "Instituto Politécnico de Bragança",
+    "11/08/2022",
+    "10/08/2027"
+   ],
+   [
+    "Universidade Lusófona de Humanidades e Tecnologias (ULHT)",
+    "29/06/2022",
+    "28/06/2027"
+   ],
+   [
+    "Instituto Politécnico de Portalegre",
+    "04/10/2022",
+    "03/10/2027"
+   ],
+   [
+    "Instituto Politécnico de Viseu",
+    "29/06/2022",
+    "28/06/2027"
+   ],
+   [
+    "Universidade Católica Portuguesa – UCP",
+    "06/09/2023",
+    "05/09/2028"
+   ],
+   [
+    "Instituto Universitário de Ciências Psicológicas, Sociais e da Vida – ISPA",
+    "06/09/2023",
+    "05/09/2028"
+   ],
+   [
+    "Escola Superior Artística do Porto – ESAP",
+    "01/12/2023",
+    "30/11/2028"
+   ],
+   [
+    "Universidade de Aveiro",
+    "09/02/2024",
+    "08/02/2029"
+   ],
+   [
+    "Escola Superior de Enfermagem de Coimbra – ESEnfC",
+    "12/03/2024",
+    "11/03/2029"
+   ],
+   [
+    "Universidade da Maia – UMAIA",
+    "12/03/2024",
+    "11/03/2029"
+   ],
+   [
+    "Instituto Politécnico da Maia e Universidade da Maia",
+    "19/03/2024",
+    "18/03/2029"
+   ],
+   [
+    "Universidade Europeia",
+    "10/05/2024",
+    "09/05/2029"
+   ],
+   [
+    "Escola Superior de Saúde do Alcoitão",
+    "09/05/2024",
+    "08/05/2029"
+   ],
+   [
+    "Escola Superior de Saúde Norte da Cruz Vermelha Portuguesa",
+    "16/01/2025",
+    "15/01/2030"
+   ],
+   [
+    "Instituto Português de Administração de Marketing – IPAM (Lisboa)",
+    "24/06/2025",
+    "23/06/2030"
+   ],
+   [
+    "Instituto Politécnico de Viana do Castelo – IPVC",
+    "24/06/2025",
+    "23/06/2030"
+   ],
+   [
+    "Instituto Português de Administração de Marketing – IPAM (Porto)",
+    "24/06/2025",
+    "23/06/2030"
+   ]
+  ]
+ },
+ "revalida_numeros": {
+  "edicoes": [
+   {
+    "edicao": "2025/1",
+    "etapa1_presentes": 15952,
+    "etapa1_aprovados": 4503,
+    "etapa2_presentes": 7292,
+    "etapa2_aprovados": 4353,
+    "nota_corte_etapa2": 65.655,
+    "fonte": "Inep (resultados divulgados no Sistema Revalida), compilados por Estratégia MED"
+   },
+   {
+    "edicao": "2025/2",
+    "aprovados_final": 5666,
+    "fonte": "Inep, relação final publicada no Diário Oficial da União"
+   }
+  ],
+  "paises_2023_1": [
+   [
+    "Bolívia",
+    42
+   ],
+   [
+    "Paraguai",
+    29
+   ],
+   [
+    "Cuba",
+    16
+   ],
+   [
+    "Argentina",
+    7
+   ]
+  ],
+  "ies_2023_1": [
+   [
+    "Universidad de Aquino Bolivia (Bolívia)",
+    984,
+    39
+   ],
+   [
+    "Universidad Privada del Este (Paraguai)",
+    492,
+    144
+   ],
+   [
+    "Universidad de Buenos Aires (Argentina)",
+    97,
+    49
+   ],
+   [
+    "Universidad Nacional de Rosario (Argentina)",
+    70,
+    37
+   ]
+  ],
+  "fonte_2023": "Inep, apresentação na Câmara dos Deputados em 12/09/2023 (Revalida 2023/1, 1ª etapa)",
+  "fonte_2023_url": "https://www2.camara.leg.br/atividade-legislativa/comissoes/comissoes-permanentes/cffc"
  }
 }

@@ -375,3 +375,34 @@ def load_enem(zpath: Path | None) -> dict:
         m["rank"] = i
     log.info("ENEM %d: %d municípios", ano, len(mun))
     return {"municipios": mun, "ufs": ufs, "ano": ano}
+
+
+# ======================================================================= Sisu: histórico de notas de corte
+def load_sisu_hist(pasta) -> dict:
+    """{(co, turno): [(edição, nota AC, nota mínima, vagas, inscritos), ...]} de todas as edições anteriores
+    resumidas (servidor) ou versionadas no repositório (data/sisu/historico)."""
+    pastas = [Path(pasta)] if pasta else []
+    pastas.append(ROOT / "data" / "sisu" / "historico")
+    arqs = {}
+    for p in pastas:
+        if p and p.exists():
+            for f in sorted(p.glob("*.csv.gz")):
+                arqs.setdefault(f.name, f)
+    out = defaultdict(list)
+    eds = []
+    for nome, f in sorted(arqs.items()):
+        try:
+            d = pd.read_csv(f)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Sisu histórico %s: %s", nome, e)
+            continue
+        ed = str(d["edicao"].iloc[0]) if len(d) else nome.split(".")[0].replace("-", "/")
+        eds.append(ed)
+        for r in d.itertuples(index=False):
+            if pd.isna(r.co):
+                continue
+            out[(str(int(r.co)), str(r.turno).strip().title())].append(
+                (ed, None if pd.isna(r.nota_ac) else float(r.nota_ac), None if pd.isna(r.nota_min) else float(r.nota_min),
+                 int(r.vagas or 0) if not pd.isna(r.vagas) else 0, int(r.inscritos or 0) if not pd.isna(r.inscritos) else 0))
+    log.info("Sisu histórico: %d edições, %d ofertas", len(eds), len(out))
+    return {"ofertas": dict(out), "edicoes": sorted(set(eds))}

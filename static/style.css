@@ -74,3 +74,11 @@ table.t:not(.scroll table){border:1px solid var(--line);border-radius:var(--r)}
 @media (max-width:640px){.foto img{aspect-ratio:4/3}}
 .btn{display:inline-block;background:var(--brand);color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}
 .btn:hover{background:var(--brand2);color:#fff}
+.filtro,.busca-grande input{width:100%;padding:12px 14px;font-size:1rem;border:1px solid #cfc9bd;border-radius:10px;margin:8px 0 14px;box-sizing:border-box}
+.busca-grande{display:block;font-weight:600}
+ul.checks{list-style:none;padding:0}
+ul.checks li{padding:10px 14px;border-radius:8px;margin:6px 0}
+ul.checks li.ok{background:#e8f6ec}
+ul.checks li.no{background:#fbecec}
+tr.destaque td{background:#fff7e6}
+.sim label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}

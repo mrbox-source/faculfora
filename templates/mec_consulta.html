@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Faculdade é reconhecida pelo MEC? Consulte {{ n|num }} instituições{% endblock %}
+{% block desc %}Digite o nome ou a sigla e veja se a faculdade aparece no Censo da Educação Superior do INEP, a nota IGC do MEC e quantos cursos ela tem. Com o passo a passo para conferir o reconhecimento do curso no e-MEC.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Faculdade reconhecida pelo MEC?", None)]) }}{% endblock %}
+{% block body %}
+<h1>Faculdade é reconhecida pelo MEC?</h1>
+<p class="lead">Busque entre as {{ n|num }} instituições de ensino superior que informaram dados ao INEP no Censo {{ fonte.censo }}. Se a faculdade não aparece aqui, desconfie e confira no e-MEC antes de pagar matrícula.</p>
+<label class="busca-grande">Nome, sigla ou cidade da faculdade <input type="search" id="q" placeholder="Ex.: UNIP, Estácio, Federal de Goiás…" autocomplete="off"></label>
+<div id="res" aria-live="polite"><p class="muted">Carregando a lista…</p></div>
+{{ m.ad() }}
+<h2>Como conferir o reconhecimento do curso</h2>
+<ol>
+<li><strong>Instituição credenciada:</strong> toda faculdade precisa de credenciamento no MEC para funcionar. Quem aparece na busca acima está no Censo da Educação Superior, que reúne as instituições cadastradas no sistema e-MEC.</li>
+<li><strong>Curso autorizado ou reconhecido:</strong> o credenciamento é da instituição; cada curso tem o seu ato. Um curso novo começa <em>autorizado</em> e precisa ser <em>reconhecido</em> antes de formar a primeira turma para o diploma ter validade.</li>
+<li><strong>Confira no e-MEC:</strong> em <a href="https://emec.mec.gov.br/" rel="nofollow noopener" target="_blank">emec.mec.gov.br</a>, use a "Consulta Avançada", escolha "Curso de Graduação", digite o nome da instituição e veja a situação do curso e a modalidade (presencial ou EAD) no polo em que você vai estudar.</li>
+<li><strong>EAD:</strong> verifique também se o <em>polo</em> da sua cidade está cadastrado. Polo não cadastrado é sinal de alerta.</li>
+</ol>
+<h2>O que significam os indicadores</h2>
+<p><strong>IGC</strong> (Índice Geral de Cursos) é a nota da instituição de 1 a 5 calculada pelo INEP; 3 ou mais é considerado satisfatório. {{ n_igc|num }} instituições têm IGC publicado; as demais são novas ou não tiveram cursos avaliados no ciclo.</p>
+{{ m.faq([
+ ("Como saber se a faculdade é reconhecida pelo MEC?", "Procure a instituição no cadastro e-MEC (emec.mec.gov.br). Ali aparecem o credenciamento da instituição e a situação de cada curso (autorizado ou reconhecido). Esta página mostra se a faculdade está no Censo do INEP e a nota IGC."),
+ ("Diploma de curso não reconhecido vale?", "O diploma só tem validade nacional se o curso for reconhecido pelo MEC. Cursos autorizados ainda em funcionamento normalmente pedem o reconhecimento antes de a primeira turma se formar."),
+ ("Faculdade EAD é reconhecida pelo MEC?", "Pode ser, desde que a instituição seja credenciada para EAD e o curso esteja autorizado/reconhecido. Confira também o polo no e-MEC."),
+]) }}
+<p class="muted small">Fontes: INEP – Censo da Educação Superior {{ fonte.censo }} e IGC. Esta consulta não substitui o e-MEC, que é o cadastro oficial.</p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){let D=[];const q=document.getElementById('q'),res=document.getElementById('res');
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+fetch('/dados/instituicoes-mec.json').then(r=>r.json()).then(d=>{D=d.map(x=>({x,k:norm(x.join(' '))}));res.innerHTML='<p class="muted">Digite ao menos 3 letras.</p>';if(q.value)run();});
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function run(){const t=norm(q.value.trim());if(t.length<3){res.innerHTML='<p class="muted">Digite ao menos 3 letras.</p>';return}
+const ws=t.split(/\s+/);const r=D.filter(o=>ws.every(w=>o.k.includes(w))).slice(0,40);
+if(!r.length){res.innerHTML='<p class="callout">Nenhuma instituição encontrada com esse nome no Censo do INEP. Confira a grafia ou consulte o <a href="https://emec.mec.gov.br/" target="_blank" rel="nofollow noopener">e-MEC</a>.</p>';return}
+res.innerHTML='<div class="scroll"><table class="t"><thead><tr><th>Instituição</th><th>Cidade</th><th>Rede</th><th>IGC</th><th>Cursos</th></tr></thead><tbody>'+r.map(({x})=>'<tr><td>'+(x[7]?'<a href="'+x[7]+'">':'')+(x[1]?esc(x[1])+' – ':'')+esc(x[0])+(x[7]?'</a>':'')+'<div class="muted small">✔ consta no Censo · código e-MEC '+esc(x[4])+'</div></td><td>'+esc(x[3])+'/'+esc(x[2])+'</td><td>'+esc(x[8])+'</td><td>'+(x[5]?'<strong>'+x[5]+'</strong>':'—')+'</td><td>'+x[6]+'</td></tr>').join('')+'</tbody></table></div>';}
+q.addEventListener('input',run);})();
+</script>{% endblock %}

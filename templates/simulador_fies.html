@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Simulador do FIES {{ sm.ano }}: quanto vou pagar por mês depois de formado{% endblock %}
+{% block desc %}Simule o FIES: total financiado, coparticipação durante o curso e parcela depois de formado, com correção pela inflação. Regras do FIES {{ sm.ano }}: renda de até {{ rg.fies_sm|string|replace('.', ',') }} salários mínimos per capita ({{ (sm.valor * rg.fies_sm)|reais }}).{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Simulador do FIES", None)]) }}{% endblock %}
+{% block body %}
+<h1>Simulador do FIES</h1>
+<p class="lead">Informe a mensalidade e a duração do curso para estimar quanto o FIES financia, quanto você paga durante a faculdade e qual será a parcela depois de formado.</p>
+<form class="sim" id="fies" onsubmit="return false">
+<label>Mensalidade do curso (R$) <input type="number" id="mens" min="100" step="10" value="1200"></label>
+<label>Duração (semestres) <input type="number" id="sem" min="2" max="14" value="8"></label>
+<label>Percentual financiado (%) <input type="number" id="pct" min="10" max="100" step="5" value="100"></label>
+<label>Carência após formar (meses) <input type="number" id="car" min="0" max="36" value="{{ rg.fies_carencia_meses or 18 }}"></label>
+<label>Prazo para pagar (meses) <input type="number" id="prazo" min="12" max="300" value="150"></label>
+<label>Inflação estimada (IPCA, % ao ano) <input type="number" id="ipca" min="0" max="20" step="0.1" value="4.5"></label>
+</form>
+<div class="grid4" id="out"></div>
+<p class="callout" id="txt"></p>
+{{ m.ad() }}
+<h2>Como o cálculo funciona</h2>
+<ul>
+<li><strong>Total financiado</strong> = mensalidade × 6 meses × semestres × percentual financiado. A parte não financiada (coparticipação) é paga por você direto à faculdade durante o curso.</li>
+<li>No Fies com juros zero, o saldo devedor não tem juros reais: é corrigido pela inflação (IPCA). Por isso mostramos a parcela em valores de hoje e o valor nominal estimado.</li>
+<li>O prazo e a forma de amortização definitivos constam no seu contrato. A simulação serve para planejar e não substitui o contrato.</li>
+<li>Para entrar: ENEM a partir de {{ rg.fies_enem_desde or 2010 }} com média mínima de {{ rg.enem_media_min }} pontos, redação acima de zero e renda familiar de até {{ rg.fies_sm|string|replace('.', ',') }} salários mínimos por pessoa ({{ (sm.valor * rg.fies_sm)|reais }} em {{ sm.ano }}). O <strong>Fies Social</strong> é para quem está no CadÚnico com renda de até meio salário mínimo por pessoa ({{ (sm.valor * rg.fies_social_sm)|reais }}).</li>
+</ul>
+{% if fies.por_slug %}<p>Quer saber a mensalidade do seu curso? Veja as <a href="/mensalidades/">mensalidades informadas ao FIES por curso</a>.</p>{% endif %}
+<p><a href="/tenho-direito-prouni-fies/">Tenho direito ao ProUni ou ao FIES? →</a><br><a href="/calendario-de-inscricoes/">Datas de inscrição do FIES →</a></p>
+{{ m.faq([
+ ("Quem pode fazer o FIES em " ~ sm.ano|string ~ "?", "Quem fez o ENEM a partir de " ~ (rg.fies_enem_desde or 2010)|string ~ " com média de pelo menos " ~ rg.enem_media_min|string ~ " pontos e nota da redação maior que zero, e tem renda familiar bruta de até " ~ rg.fies_sm|string|replace('.', ',') ~ " salários mínimos por pessoa (" ~ ((sm.valor * rg.fies_sm)|reais) ~ ")."),
+ ("O FIES tem juros?", "Na modalidade Fies (juros zero), o saldo é corrigido apenas pela inflação. Confirme as condições no edital e no contrato."),
+ ("Quando começo a pagar o FIES?", "Durante o curso você paga a coparticipação (a parte não financiada). A amortização começa depois da formatura, após o período de carência previsto no contrato."),
+]) }}
+<p class="muted small">Regras: editais do FIES (MEC/FNDE) e salário mínimo de {{ sm.valor|reais }} ({{ sm.norma }}). Simulação aproximada. Consulte <a href="{{ rg.fonte_fies }}" rel="nofollow noopener" target="_blank">o portal oficial</a>.</p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const $=id=>document.getElementById(id);const f=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+function run(){const m=+$('mens').value||0,s=+$('sem').value||0,p=(+$('pct').value||0)/100,c=+$('car').value||0,n=+$('prazo').value||1,i=(+$('ipca').value||0)/100;
+const tot=m*6*s*p,cop=m*(1-p),parc=tot/n,mi=Math.pow(1+i,1/12)-1,meses=6*s+c;
+const nomFim=tot*Math.pow(1+mi,meses+n/2);
+$('out').innerHTML=[['Total financiado',f(tot),'em valores de hoje'],['Você paga por mês no curso',f(cop),'coparticipação'],['Parcela depois de formado',f(parc),'em valores de hoje, '+n+' meses'],['Parcela nominal estimada',f(nomFim/n),'corrigida pelo IPCA']].map(x=>'<div class="stat"><span class="stat-l">'+x[0]+'</span><span class="stat-v">'+x[1]+'</span><span class="stat-s">'+x[2]+'</span></div>').join('');
+$('txt').textContent='Você começa a pagar cerca de '+Math.round(meses/12*10)/10+' anos depois de entrar no curso e termina '+Math.round(n/12*10)/10+' anos depois disso.';}
+document.querySelectorAll('#fies input').forEach(x=>x.addEventListener('input',run));run();})();
+</script>{% endblock %}

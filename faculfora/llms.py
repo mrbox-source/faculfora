@@ -8,6 +8,11 @@ from pathlib import Path
 
 # (prefixo regex da URL de detalhe, título da seção, descrição do tipo de página)
 TIPOS = [
+    (r"^/faculdades/[^/]+/[^/]+/[^/]+-ou-[^/]+/$", "Comparações entre faculdades brasileiras", "duas instituições do mesmo curso e cidade lado a lado: Enade, IDD, evasão, Sisu e mensalidade"),
+    (r"^/faculdades/[^/]+/[^/]+/$", "Faculdades por curso e cidade", "todas as instituições de um curso presencial numa cidade, com Enade, evasão, nota do Sisu e mensalidade"),
+    (r"^/faculdades/[^/]+/$", "Faculdades por curso", "cidades com 3 ou mais instituições oferecendo o curso"),
+    (r"^/ead/[^/]+/$", "Ranking EAD por curso", "cursos a distância ordenados por Enade, com evasão e mensalidade"),
+    (r"^/salarios/[^/]+/[a-z]{2}/$", "Salários por profissão e estado", "salário mediano de admissão no estado e cidades que mais contratam (Novo CAGED)"),
     (r"^/universidade/[^/]+/$", "Universidades dos EUA", "custo anual, salário dos formados, taxa de admissão e de conclusão (College Scorecard)"),
     (r"^/curso/[^/]+-eua/$", "Cursos nos EUA", "salário mediano por curso e universidade (College Scorecard, nível bacharelado)"),
     (r"^/comparar/", "Comparações entre universidades dos EUA", "duas universidades lado a lado"),
@@ -29,6 +34,13 @@ TIPOS = [
 ]
 
 HUBS = [
+    ("/faculdades/", "Faculdades por curso e cidade", "comparativos com Enade, evasão, Sisu e mensalidade"),
+    ("/ead/", "Ranking de faculdades EAD", "melhores cursos a distância por Enade e evasão"),
+    ("/faculdade-reconhecida-pelo-mec/", "Faculdade reconhecida pelo MEC?", "busca nas instituições do Censo do INEP com IGC"),
+    ("/simulador-fies/", "Simulador do FIES", "valor financiado, coparticipação e parcela após formado"),
+    ("/tenho-direito-prouni-fies/", "Tenho direito ao ProUni ou FIES?", "teste de renda e nota com as regras oficiais"),
+    ("/medicina-no-exterior-revalida/", "Medicina no exterior e Revalida", "taxas de aprovação do Revalida por edição e por universidade estrangeira"),
+    ("/portugal/enem/", "ENEM em Portugal", "lista oficial do INEP de instituições portuguesas conveniadas, com validade"),
     ("/", "Página inicial", "visão geral: quanto custa e quanto rende estudar fora e no Brasil"),
     ("/sisu/", "Notas de corte do Sisu", "busca por curso e instituição"),
     ("/calculadora-sisu/", "Calculadora do Sisu", "calcula a nota ponderada do ENEM e compara com as notas de corte"),

@@ -12,6 +12,7 @@
     var m = s / w, c = parseFloat(f.dataset.corte), txt = (sel ? sel + ': ' : '') + 'sua nota ponderada é ' + fmt(m) + '.';
     if (!isNaN(c)) txt += m >= c ? ' Acima da nota de corte da ampla concorrência (' + fmt(c) + ').' : ' Faltam ' + fmt(c - m) + ' pontos para a nota de corte da ampla concorrência (' + fmt(c) + ').';
     out.textContent = txt;
+    try { document.dispatchEvent(new CustomEvent('calc:media', { detail: m })); } catch (e) {}
   }
   ins.forEach(function (i) { i.addEventListener('input', calc); });
   var cq = document.getElementById('cq'), res = document.getElementById('cres'), idx = null;

@@ -9,7 +9,7 @@
 {{ m.ad() }}
 <h2>Por estado</h2>
 <div class="scroll"><table class="t sortable"><thead><tr><th>Estado</th><th>Salário mediano</th><th>Contratações</th></tr></thead><tbody>
-{% for uf, v in x.ufs.items()|sort(attribute='1.mediana', reverse=true) %}<tr><td>{{ uf }}</td><td data-v="{{ v.mediana }}">{{ v.mediana|reais }}</td><td>{{ v.n|num }}</td></tr>{% endfor %}
+{% for uf, v in x.ufs.items()|sort(attribute='1.mediana', reverse=true) %}<tr><td>{% if uf in (x.uf_paginas or []) %}<a href="/salarios/{{ x.slug }}/{{ uf|lower }}/">{{ uf }}</a>{% else %}{{ uf }}{% endif %}</td><td data-v="{{ v.mediana }}">{{ v.mediana|reais }}</td><td>{{ v.n|num }}</td></tr>{% endfor %}
 </tbody></table></div>
 {% if x.municipios %}<h2>Cidades que mais contratam</h2>
 <div class="scroll"><table class="t sortable"><thead><tr><th>Cidade</th><th>Contratações</th><th>Salário mediano</th></tr></thead><tbody>

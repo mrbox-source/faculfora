@@ -56,11 +56,16 @@ def sisu(raw: Path) -> dict:
     out = {}
     for kind, pat in (("notas", r"inscricoes-e-notas-de-corte"), ("vagas", r"vagas-ofertadas\.xlsx")):
         for url in _latest([l for l in links if re.search(pat, l) and "semestre" not in l]):
-            try:
-                out[kind] = download(url, raw / "sisu" / url.rsplit("/", 1)[-1])
+            ok = False
+            for u in (url.rstrip("/") + "/@@download/file", url):  # gov.br (Plone) serve o arquivo em /@@download/file
+                try:
+                    out[kind] = download(u, raw / "sisu" / url.rsplit("/", 1)[-1])
+                    ok = True
+                    break
+                except Exception as e:  # noqa: BLE001
+                    log.warning("Sisu %s: %s", u, e)
+            if ok:
                 break
-            except Exception as e:  # noqa: BLE001
-                log.warning("Sisu %s: %s", url, e)
     repo = Path(__file__).resolve().parent.parent / "data" / "sisu"  # cópia versionada (baixada pelo navegador)
     for kind in ("notas", "vagas"):
         if kind in out:
@@ -70,7 +75,88 @@ def sisu(raw: Path) -> dict:
         if cands:
             out[kind] = sorted(cands, key=lambda c: c.name)[-1]
             log.info("Sisu %s: usando arquivo local %s", kind, out[kind].name)
+    conhecidos = [SISU_REL + n for n in (
+        "portal-sisu-sisu-2024-inscricoes-e-notas-de-corte.xlsx", "portal-sisu-2023-2-inscricoes-e-notas-de-corte.xlsx",
+        "portal-sisu-sisu-2023-1-inscricoes-e-notas-de-corte.xlsx", "portal-sisu-sisu-2022-2-inscricoes-e-notas-de-corte.xlsx",
+        "portal-sisu-inscricoes-e-notas-de-corte-sisu-2022-1.xlsx", "portal-sisu-sisu-2021-2-inscricoes-e-notas-de-corte.xlsx",
+        "portal-sisu-sisu-2021-1-inscricoes-e-nota-de-corte.xlsx", "portal-sisu-sisu-2020-2-inscricoes-e-notas-de-corte.xlsx",
+        "portal-sisu-sisu-2020-1-inscricoes-e-notas-de-corte.xlsx", "portal-sisu-inscricoes-e-notas-de-corte-sisu-2019-2.xlsx",
+        "portal-sisu-inscricoes-e-notas-de-corte-sisu-2019-1.xlsx")]
+    out["historico"] = list(dict.fromkeys([l for l in links if re.search(r"inscric\w*-e-notas?-de-corte", l)] + conhecidos))
     return out
+
+
+def _edicao(nome: str) -> str | None:
+    m = re.search(r"(20\d\d)(?:[-_](\d))?", nome)
+    if not m:
+        return None
+    return f"{m.group(1)}/{m.group(2)}" if m.group(2) else m.group(1)
+
+
+def resumir_sisu(dest):
+    """Planilha 'inscrições e notas de corte' -> uma linha por curso/turno (nota AC, nota mínima, vagas, inscritos)."""
+    import pandas as pd  # noqa: PLC0415
+    xl = pd.ExcelFile(dest)
+    sh = next((x for x in xl.sheet_names if re.search(r"inscri|nota", x, re.I) and not re.search(r"dicion", x, re.I)),
+              xl.sheet_names[-1])
+    d = xl.parse(sh)
+    if not any(re.search(r"CO_IES_CURSO|NOTA", str(c), re.I) for c in d.columns):
+        for i in range(min(10, len(d))):  # cabeçalho fora da 1ª linha
+            if any(re.search(r"CO_IES_CURSO", str(v), re.I) for v in d.iloc[i].values):
+                d.columns = d.iloc[i].values
+                d = d.iloc[i + 1:]
+                break
+    col = lambda pat: next((c for c in d.columns if re.search(pat, str(c), re.I)), None)  # noqa: E731
+    cco, ctu, cno, cti, cds = col(r"^CO_IES_CURSO$|CO_IES_CURSO"), col(r"TURNO"), col(r"NOTA.?CORTE"), (col(r"^TIPO_CONC") or col(r"TIPO_CONC|TP_MOD")), col(r"DS_MOD|MOD_CONC")
+    cva, cin = col(r"QT_VAGAS"), col(r"QT_INSCRI")
+    nota = pd.to_numeric(d[cno].astype(str).str.replace(",", ".", regex=False), errors="coerce")
+    ac = d[cti].astype(str).str.strip().isin(["AC", "A0"]) if cti else False
+    if cds:
+        ac = ac | d[cds].astype(str).str.contains("ampla", case=False)
+    x = pd.DataFrame({"co": pd.to_numeric(d[cco], errors="coerce"), "turno": d[ctu].astype(str).str.title() if ctu else "",
+                      "nota": nota, "ac": ac,
+                      "vagas": pd.to_numeric(d[cva], errors="coerce") if cva else 0,
+                      "inscritos": pd.to_numeric(d[cin], errors="coerce") if cin else 0}).dropna(subset=["co"])
+    g = x.groupby(["co", "turno"])
+    r = pd.DataFrame({"nota_ac": x[x["ac"]].groupby(["co", "turno"])["nota"].max(), "nota_min": g["nota"].min(),
+                      "vagas": g["vagas"].sum(), "inscritos": g["inscritos"].sum()}).reset_index()
+    return r
+
+
+def sisu_historico(raw: Path, links: list, atual: Path | None) -> Path | None:
+    """Notas de corte (ampla concorrência) de todas as edições anteriores publicadas, uma linha por
+    curso/turno/edição. Cada planilha é baixada e resumida uma vez só (cache por edição)."""
+    import pandas as pd  # noqa: PLC0415
+    pasta = raw / "sisu" / "historico"
+    pasta.mkdir(parents=True, exist_ok=True)
+    feitos = []
+    vistos = set()
+    for url in links:
+        nome = url.rstrip("/").rsplit("/", 1)[-1]
+        ed = _edicao(nome)
+        if not ed or ed in vistos or (atual and nome == atual.name):
+            continue
+        vistos.add(ed)
+        resumo = pasta / f"{ed.replace('/', '-')}.csv.gz"
+        if resumo.exists():
+            feitos.append(resumo)
+            continue
+        dest = pasta / nome
+        try:
+            try:
+                download(url.rstrip("/") + "/@@download/file", dest, timeout=900)
+            except Exception:  # noqa: BLE001
+                download(url, dest, timeout=900)
+            r = resumir_sisu(dest)
+            r["edicao"] = ed
+            r.to_csv(resumo, index=False)
+            feitos.append(resumo)
+            log.info("Sisu histórico %s: %d cursos", ed, len(r))
+        except Exception as e:  # noqa: BLE001
+            log.warning("Sisu histórico %s: %s", ed, e)
+        finally:
+            dest.unlink(missing_ok=True)
+    return pasta if feitos else None
 
 
 # ------------------------------------------------------------------ INEP: CPC / IGC
@@ -261,7 +347,7 @@ def fetch_extra(raw: Path, cbo_keep: set[str]) -> dict:
     if os.environ.get("FACULFORA_OFFLINE") == "1":
         return _offline(raw)
     return {
-        "sisu": _try("Sisu", sisu, raw) or {},
+        "sisu": _sisu_com_historico(raw),
         "indicadores": _try("CPC/IGC", inep_indicadores, raw) or {},
         "enem": _try("ENEM", enem, raw),
         "caged": _try("CAGED", caged, raw, cbo_keep, int(os.environ.get("CAGED_MESES", "6"))),
@@ -272,11 +358,18 @@ def fetch_extra(raw: Path, cbo_keep: set[str]) -> dict:
     }
 
 
+def _sisu_com_historico(raw: Path) -> dict:
+    f = _try("Sisu", sisu, raw) or {}
+    f["historico_dir"] = _try("Sisu histórico", sisu_historico, raw, f.get("historico") or [], f.get("notas"))
+    return f
+
+
 def _offline(raw: Path) -> dict:
     g = lambda pat: next(iter(sorted(raw.glob(pat))), None)  # noqa: E731
     uis = raw / "uis_brasileiros.json"
     return {
-        "sisu": {k: v for k, v in (("notas", g("sisu/*notas*.xlsx")), ("vagas", g("sisu/*vagas*.xlsx"))) if v},
+        "sisu": {**{k: v for k, v in (("notas", g("sisu/*notas*.xlsx")), ("vagas", g("sisu/*vagas*.xlsx"))) if v},
+                 "historico_dir": raw / "sisu" / "historico" if (raw / "sisu" / "historico").exists() else None},
         "indicadores": {k: v for k, v in (("cpc", g("indicadores/CPC_*.xlsx")), ("igc", g("indicadores/IGC_*.xlsx"))) if v},
         "enem": g("enem/*.zip"),
         "caged": raw / "caged" if (raw / "caged").exists() else None,

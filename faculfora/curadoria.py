@@ -51,6 +51,11 @@ def _carregar() -> dict:
 
 
 _D = _carregar()
+try:  # chaves novas ausentes numa cópia remota/cache antiga: completa com a do pacote
+    for _k, _v in json.loads(LOCAL.read_text(encoding="utf-8")).items():
+        _D.setdefault(_k, _v)
+except Exception:  # noqa: BLE001
+    pass
 REVISADO = _D["revisado"]
 COMPROVACAO = _D["comprovacao"]
 IOF = _D["iof"]
@@ -58,3 +63,7 @@ VISTO_EUA_TAXAS = [tuple(x) for x in _D["visto_eua_taxas"]]
 BOLSAS = _D["bolsas"]
 REVALIDACAO = {**_D["revalidacao"], "normas": [tuple(x) for x in _D["revalidacao"]["normas"]]}
 CONFIRMADOS = {k: {int(y): tuple(v) for y, v in d.items()} for k, d in _D["agenda_confirmados"].items()}
+SALARIO_MINIMO = _D.get("salario_minimo") or {"valor": 1621, "ano": 2026, "norma": ""}
+REGRAS = _D.get("prouni_fies_regras") or {}
+ENEM_PORTUGAL = _D.get("enem_portugal") or {"lista": []}
+REVALIDA_NUM = _D.get("revalida_numeros") or {}

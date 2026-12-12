@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set st = c.st %}
+{% block title %}Faculdade de {{ nome }} em {{ c.mun }} ({{ c.uf }}): {{ st.n }} opções comparadas{% endblock %}
+{% block desc %}{{ st.n }} instituições oferecem {{ nome }} presencial em {{ c.mun }}/{{ c.uf }}{% if st.publicas %}, {{ st.publicas }} públicas{% endif %}. Compare Enade, evasão, nota do Sisu{% if st.mensalidade %} e mensalidade (mediana {{ st.mensalidade|reais }}){% endif %} com dados oficiais do INEP e do MEC.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Faculdades", "/faculdades/"), (nome, "/faculdades/" ~ slug ~ "/"), (c.mun ~ " (" ~ c.uf ~ ")", None)]) }}{% endblock %}
+{% block body %}
+<h1>Faculdade de {{ nome }} em {{ c.mun }} ({{ c.uf }})</h1>
+<p class="lead">{{ st.n }} instituições oferecem {{ nome }} presencial em {{ c.mun }}: {{ st.publicas }} pública{{ "s" if st.publicas != 1 }} e {{ st.n - st.publicas }} privada{{ "s" if st.n - st.publicas != 1 }}. Juntas, abriram {{ st.vagas|num }} vagas e receberam {{ st.ing|num }} calouros no Censo {{ fonte.censo }}.</p>
+<div class="grid4">
+{{ m.stat("Melhor no Enade", (st.melhor.sigla or st.melhor.ies) if st.melhor else "—", ("conceito " ~ st.melhor.enade) if st.melhor else "nenhuma avaliada") }}
+{{ m.stat("Mensalidade mediana", st.mensalidade|reais if st.mensalidade else "—", ("a partir de " ~ st.mens_min|reais) if st.mens_min else "sem dados do FIES") }}
+{{ m.stat("Desistência típica", st.tda|pct100(0) if st.tda is not none else "—", "ingressantes de " ~ fonte.ingresso if st.tda is not none else "") }}
+{{ m.stat("Menor nota de corte no Sisu", st.sisu_min|nota if st.sisu_min else "—", ("ampla concorrência, Sisu " ~ fonte.sisu) if st.sisu_min else "sem vagas no Sisu") }}
+</div>
+{{ m.ad() }}
+<h2>Comparativo das {{ st.n }} instituições</h2>
+<p class="muted small">Ordenado pelo conceito Enade (1 a 5). Clique no cabeçalho para reordenar. Evasão = percentual de ingressantes que desistiram do curso.</p>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Instituição</th><th>Rede</th><th>Enade</th><th>IDD</th><th>Evasão</th><th>Nota Sisu</th><th>Mensalidade</th><th>Calouros</th><th>Candidatos/vaga</th></tr></thead><tbody>
+{% for i in c.ies %}<tr><td>{% if i.url %}<a href="{{ i.url }}">{{ i.sigla ~ " – " if i.sigla }}{{ i.ies }}</a>{% else %}{{ i.sigla ~ " – " if i.sigla }}{{ i.ies }}{% endif %}<div class="muted small">{{ i.graus|join(", ") }}{% if i.igc %} · IGC {{ i.igc }}{% endif %}</div></td>
+<td>{{ i.rede }}{% if i.gratuito and i.rede == "Privada" %} (gratuito){% endif %}</td>
+<td data-v="{{ i.enade or 0 }}"><strong>{{ i.enade or "—" }}</strong></td><td data-v="{{ i.idd or 0 }}">{{ i.idd or "—" }}</td>
+<td data-v="{{ i.tda if i.tda is not none else 999 }}">{{ i.tda|pct100(0) if i.tda is not none else "—" }}</td>
+<td data-v="{{ i.sisu or 0 }}">{% if i.sisu_url %}<a href="{{ i.sisu_url }}">{{ i.sisu|nota }}</a>{% else %}—{% endif %}</td>
+<td data-v="{{ i.mensalidade or 0 }}">{{ i.mensalidade|reais if i.mensalidade else "—" }}</td>
+<td data-v="{{ i.ing }}">{{ i.ing|num }}</td><td data-v="{{ (i.inscritos / i.vagas) if i.vagas else 0 }}">{{ ((i.inscritos / i.vagas)|num(1)) if i.vagas else "—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if c.pares %}<h2>Comparações diretas</h2><div class="cards">{% for p in c.pares %}<a class="card" href="{{ p.url }}"><strong>{{ p.a.sigla or p.a.ies }} ou {{ p.b.sigla or p.b.ies }}?</strong><span>{{ nome }} em {{ c.mun }}, lado a lado</span></a>{% endfor %}</div>{% endif %}
+<h2>Como escolher</h2>
+<ul>
+<li><strong>Enade</strong> mede o desempenho dos formandos (1 a 5). <strong>IDD</strong> mostra quanto o curso acrescentou em relação ao ENEM de entrada.</li>
+<li><strong>Evasão</strong> alta pode indicar curso caro, difícil ou com pouco apoio: compare com a mediana de {{ st.tda|pct100(0) if st.tda is not none else "—" }} da cidade.</li>
+<li>Instituições públicas são gratuitas e entram pelo <a href="/sisu/onde-passo/">Sisu</a>; nas privadas, veja o <a href="/tenho-direito-prouni-fies/">ProUni e o FIES</a>.</li>
+</ul>
+<p><a href="/faculdades/{{ slug }}/">{{ nome }} em outras cidades →</a>{% if ead_ok %}<br><a href="/ead/{{ slug }}/">{{ nome }} a distância (EAD): ranking →</a>{% endif %}<br><a href="/brasil/curso/{{ slug }}/">{{ nome }} no Brasil: vagas, concorrência e salários →</a><br><a href="/evasao/{{ slug }}/">Evasão em {{ nome }} no Brasil →</a></p>
+{% if outras %}<h2>{{ nome }} em outras cidades do mesmo estado ({{ c.uf }})</h2><div class="cards">{% for o in outras %}<a class="card" href="{{ o.url }}"><strong>{{ o.mun }}</strong><span>{{ o.st.n }} instituições · {{ o.st.ing|num }} calouros</span></a>{% endfor %}</div>{% endif %}
+{{ m.faq([
+ ("Quantas faculdades de " ~ nome ~ " existem em " ~ c.mun ~ "?", (st.n|string) ~ " instituições oferecem " ~ nome ~ " presencial em " ~ c.mun ~ "/" ~ c.uf ~ " segundo o Censo da Educação Superior " ~ (fonte.censo|string) ~ " (INEP): " ~ (st.publicas|string) ~ " públicas e " ~ ((st.n - st.publicas)|string) ~ " privadas."),
+ ("Qual a melhor faculdade de " ~ nome ~ " em " ~ c.mun ~ "?", ("Pelo Enade, a melhor avaliada é " ~ (st.melhor.sigla or st.melhor.ies) ~ ", com conceito " ~ (st.melhor.enade|string) ~ " de 5. Compare também evasão e IDD na tabela.") if st.melhor else "Nenhum curso da cidade tem conceito Enade publicado no último ciclo; compare evasão e concorrência na tabela."),
+ ("Quanto custa a mensalidade de " ~ nome ~ " em " ~ c.mun ~ "?", ("A mediana das mensalidades informadas ao FIES é de " ~ (st.mensalidade|reais) ~ ", a partir de " ~ (st.mens_min|reais) ~ ".") if st.mensalidade else "Não há mensalidades informadas ao FIES para esses cursos. Nas instituições públicas o curso é gratuito."),
+]) }}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":{{ ("Faculdades de " ~ nome ~ " em " ~ c.mun)|tojson }},"numberOfItems":{{ st.n }},"itemListElement":[{% for i in c.ies[:30] %}{"@type":"ListItem","position":{{ loop.index }},"item":{"@type":"EducationalOccupationalProgram","name":{{ (nome ~ " – " ~ (i.sigla or i.ies))|tojson }},"provider":{"@type":"CollegeOrUniversity","name":{{ i.ies|tojson }}},"educationalProgramMode":"in-person","programType":{{ (i.graus|join(", ") or "Graduação")|tojson }}{% if i.mensalidade %},"offers":{"@type":"Offer","price":{{ i.mensalidade|round(2) }},"priceCurrency":"BRL"}{% endif %}}}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+<p class="muted small">Fontes: INEP – Censo da Educação Superior {{ fonte.censo }} (cursos presenciais), Conceito Enade e IDD {{ fonte.enade }}, Indicadores de Trajetória (ingressantes de {{ fonte.ingresso }}, situação em {{ fonte.ref }}); MEC – Sisu {{ fonte.sisu }} e FIES (mensalidades informadas pelas instituições). Uma instituição pode ter mais de um curso/campus na cidade; mostramos o melhor conceito e a mediana dos demais indicadores.</p>
+{% endblock %}

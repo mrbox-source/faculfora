@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set a, b = p.a, p.b %}
+{% set na, nb = (a.sigla or a.ies), (b.sigla or b.ies) %}
+{% block title %}{{ na }} ou {{ nb }}: {{ p.nome }} em {{ p.cid.mun }} comparado{% endblock %}
+{% block desc %}{{ p.nome }} em {{ p.cid.mun }}/{{ p.cid.uf }}: {{ na }} (Enade {{ a.enade or "—" }}, evasão {{ a.tda|pct100(0) if a.tda is not none else "—" }}) ou {{ nb }} (Enade {{ b.enade or "—" }}, evasão {{ b.tda|pct100(0) if b.tda is not none else "—" }})? Mensalidade, nota do Sisu e concorrência lado a lado.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Faculdades", "/faculdades/"), (p.nome, "/faculdades/" ~ p.slug ~ "/"), (p.cid.mun, p.pagina), (na ~ " ou " ~ nb, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ na }} ou {{ nb }}: {{ p.nome }} em {{ p.cid.mun }}</h1>
+<p class="lead">Comparação do curso de {{ p.nome }} presencial das duas instituições em {{ p.cid.mun }}/{{ p.cid.uf }}, com dados oficiais.</p>
+{% macro melhor(x, y, maior=true) %}{% if x is not none and y is not none and x != y %}{{ "✔" if (x > y) == maior else "" }}{% endif %}{% endmacro %}
+<div class="scroll"><table class="t"><thead><tr><th></th><th>{{ na }}</th><th>{{ nb }}</th></tr></thead><tbody>
+<tr><td>Instituição</td><td>{% if a.url %}<a href="{{ a.url }}">{{ a.ies }}</a>{% else %}{{ a.ies }}{% endif %}</td><td>{% if b.url %}<a href="{{ b.url }}">{{ b.ies }}</a>{% else %}{{ b.ies }}{% endif %}</td></tr>
+<tr><td>Rede</td><td>{{ a.rede }}</td><td>{{ b.rede }}</td></tr>
+<tr><td>Conceito Enade (1–5)</td><td>{{ a.enade or "—" }} {{ melhor(a.enade, b.enade) }}</td><td>{{ b.enade or "—" }} {{ melhor(b.enade, a.enade) }}</td></tr>
+<tr><td>Nota contínua Enade</td><td>{{ a.enade_cont|nota }}</td><td>{{ b.enade_cont|nota }}</td></tr>
+<tr><td>IDD (valor agregado)</td><td>{{ a.idd or "—" }} {{ melhor(a.idd, b.idd) }}</td><td>{{ b.idd or "—" }} {{ melhor(b.idd, a.idd) }}</td></tr>
+<tr><td>Desistência (evasão)</td><td>{{ a.tda|pct100(0) if a.tda is not none else "—" }} {{ melhor(a.tda, b.tda, false) }}</td><td>{{ b.tda|pct100(0) if b.tda is not none else "—" }} {{ melhor(b.tda, a.tda, false) }}</td></tr>
+<tr><td>Concluíram o curso</td><td>{{ a.tca|pct100(0) if a.tca is not none else "—" }}</td><td>{{ b.tca|pct100(0) if b.tca is not none else "—" }}</td></tr>
+<tr><td>IGC da instituição (1–5)</td><td>{{ a.igc or "—" }}</td><td>{{ b.igc or "—" }}</td></tr>
+<tr><td>Nota de corte Sisu (AC)</td><td>{% if a.sisu_url %}<a href="{{ a.sisu_url }}">{{ a.sisu|nota }}</a>{% else %}—{% endif %}</td><td>{% if b.sisu_url %}<a href="{{ b.sisu_url }}">{{ b.sisu|nota }}</a>{% else %}—{% endif %}</td></tr>
+<tr><td>Mensalidade (FIES)</td><td>{{ a.mensalidade|reais if a.mensalidade else ("gratuito" if a.rede == "Pública" else "—") }}</td><td>{{ b.mensalidade|reais if b.mensalidade else ("gratuito" if b.rede == "Pública" else "—") }}</td></tr>
+<tr><td>Vagas por ano</td><td>{{ a.vagas|num }}</td><td>{{ b.vagas|num }}</td></tr>
+<tr><td>Candidatos por vaga</td><td>{{ ((a.inscritos / a.vagas)|num(1)) if a.vagas else "—" }}</td><td>{{ ((b.inscritos / b.vagas)|num(1)) if b.vagas else "—" }}</td></tr>
+<tr><td>Calouros</td><td>{{ a.ing|num }}</td><td>{{ b.ing|num }}</td></tr>
+<tr><td>Formados no ano</td><td>{{ a.conc|num }}</td><td>{{ b.conc|num }}</td></tr>
+</tbody></table></div>
+{{ m.ad() }}
+<p>✔ indica o melhor resultado em cada indicador quando ambos têm dado. Nenhum número sozinho decide: um Enade alto com evasão alta pode indicar curso exigente; uma mensalidade menor pode ter custos de deslocamento maiores.</p>
+<p><a href="{{ p.pagina }}">Todas as faculdades de {{ p.nome }} em {{ p.cid.mun }} →</a></p>
+{{ m.faq([
+ (na ~ " ou " ~ nb ~ ": qual é melhor em " ~ p.nome ~ "?", "No Enade, " ~ na ~ " tem conceito " ~ (a.enade or "não publicado")|string ~ " e " ~ nb ~ " tem " ~ (b.enade or "não publicado")|string ~ ". A desistência foi de " ~ (a.tda|pct100(0) if a.tda is not none else "—") ~ " e " ~ (b.tda|pct100(0) if b.tda is not none else "—") ~ ", respectivamente (INEP)."),
+ ("Qual é mais barata?", na ~ ": " ~ (a.mensalidade|reais ~ " por mês (FIES)" if a.mensalidade else ("pública e gratuita" if a.rede == "Pública" else "mensalidade não informada ao FIES")) ~ "; " ~ nb ~ ": " ~ (b.mensalidade|reais ~ " por mês (FIES)" if b.mensalidade else ("pública e gratuita" if b.rede == "Pública" else "mensalidade não informada ao FIES")) ~ "."),
+]) }}
+<p class="muted small">Fontes: INEP – Censo {{ fonte.censo }}, Enade/IDD {{ fonte.enade }}, Indicadores de Trajetória; MEC – Sisu {{ fonte.sisu }} e FIES.</p>
+{% endblock %}

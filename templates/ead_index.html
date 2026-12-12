@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Melhores faculdades EAD por curso: ranking com Enade e evasão{% endblock %}
+{% block desc %}Ranking de faculdades a distância (EAD) em {{ lista|length }} cursos, pelo conceito Enade e pela evasão, com dados oficiais do INEP. Veja quais cursos EAD têm nota 4 ou 5.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Faculdades EAD", None)]) }}{% endblock %}
+{% block body %}
+<h1>Melhores faculdades EAD por curso</h1>
+<p class="lead">Graduação a distância é mais barata, mas a qualidade varia muito. Aqui estão, curso a curso, as instituições EAD ordenadas pelo conceito Enade — e quantos alunos desistem.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Curso</th><th>Cursos EAD</th><th>Com Enade 4 ou 5</th><th>Calouros EAD</th><th>Desistência EAD</th><th>Desistência presencial</th></tr></thead><tbody>
+{% for x in lista %}<tr><td><a href="/ead/{{ x.slug }}/">{{ x.nome }}</a></td><td data-v="{{ x.st.n }}">{{ x.st.n|num }}</td><td data-v="{{ x.st.bons }}">{{ x.st.bons|num }}</td><td data-v="{{ x.st.ing }}">{{ x.st.ing|num }}</td>
+<td data-v="{{ x.st.tda or 0 }}">{{ x.st.tda|pct100(0) if x.st.tda is not none else "—" }}</td><td data-v="{{ x.pres_tda or 0 }}">{{ x.pres_tda|pct100(0) if x.pres_tda is not none else "—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP – Censo {{ fonte.censo }}, Enade {{ fonte.enade }} e Indicadores de Trajetória (ingressantes de {{ fonte.ingresso }}). Desistência = mediana entre os cursos.</p>
+{% endblock %}

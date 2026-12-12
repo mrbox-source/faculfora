@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Salário de {{ x.profissao }} {{ prep }} {{ uf_nome }}: {{ v.mediana|reais }} na admissão{% endblock %}
+{% block desc %}Quanto ganha {{ x.profissao|lower }} {{ prep }} {{ uf_nome }}: salário mediano de admissão de {{ v.mediana|reais }} ({{ v.n|num }} contratações, Novo CAGED {{ x.periodo }}), contra {{ x.mediana|reais }} no Brasil. Cidades e ranking dos estados.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Salários", "/salarios/"), (x.profissao, "/salarios/" ~ x.slug ~ "/"), (uf_nome, None)]) }}{% endblock %}
+{% block body %}
+{% set dif = (100 * (v.mediana / x.mediana - 1)) if x.mediana else none %}
+<h1>Salário de {{ x.profissao }} {{ prep }} {{ uf_nome }}</h1>
+<div class="grid3">{{ m.stat("Salário mediano de admissão", v.mediana|reais, uf_nome) }}{{ m.stat("Comparado ao Brasil", ((dif|round(0)|int)|string ~ "%") if dif is not none else "—", "mediana nacional " ~ x.mediana|reais) }}{{ m.stat("Contratações analisadas", v.n|num, x.periodo) }}</div>
+<p>{% if dif is not none %}{{ x.profissao }} contratado {{ prep }} {{ uf_nome }} começa ganhando {{ "mais" if dif > 0 else "menos" }} que a mediana nacional ({{ dif|abs|round(0)|int }}% de diferença). {% endif %}{{ uf_nome }} fica em {{ (outros|map(attribute=0)|list).index(uf) + 1 }}º lugar entre {{ outros|length }} estados com dados suficientes.</p>
+{{ m.ad() }}
+{% if cidades %}<h2>Cidades que mais contratam {{ prep }} {{ uf_nome }}</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Cidade</th><th>Contratações</th><th>Salário mediano</th></tr></thead><tbody>
+{% for c in cidades %}<tr><td>{{ c.nome }}</td><td data-v="{{ c.n }}">{{ c.n|num }}</td><td data-v="{{ c.mediana }}">{{ c.mediana|reais }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+<h2>Ranking dos estados</h2>
+<div class="scroll"><table class="t"><thead><tr><th>#</th><th>Estado</th><th>Salário mediano</th><th>Contratações</th></tr></thead><tbody>
+{% for u, w in outros %}<tr{% if u == uf %} class="destaque"{% endif %}><td>{{ loop.index }}</td><td>{% if u == uf %}<strong>{{ u }}</strong>{% else %}<a href="/salarios/{{ x.slug }}/{{ u|lower }}/">{{ u }}</a>{% endif %}</td><td>{{ w.mediana|reais }}</td><td>{{ w.n|num }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/salarios/{{ x.slug }}/">Salário de {{ x.profissao }} no Brasil →</a><br><a href="/onde-tem-emprego/">Onde há mais vagas →</a></p>
+{{ m.faq([
+ ("Quanto ganha " ~ x.profissao|lower ~ " " ~ prep ~ " " ~ uf_nome ~ "?", "O salário mediano de admissão foi de " ~ (v.mediana|reais) ~ " em " ~ (v.n|num) ~ " contratações registradas no Novo CAGED entre " ~ x.periodo ~ ". Metade dos contratados recebeu mais que isso e metade, menos."),
+ ("Esse é o salário de quem já trabalha há anos?", "Não. O CAGED registra o salário na contratação, então o número representa o valor de entrada no emprego formal, que tende a ser menor que a média de quem já está empregado."),
+]) }}
+<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais nas famílias da CBO correspondentes à profissão. Estados com ao menos 50 contratações.</p>
+{% endblock %}

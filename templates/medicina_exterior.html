@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set e1 = rv.edicoes[0] if rv.edicoes else none %}
+{% block title %}Medicina no exterior e Revalida: {{ ((100 * e1.etapa1_aprovados / e1.etapa1_presentes)|num(0)) if e1 else "" }}% passam na 1ª etapa{% endblock %}
+{% block desc %}Vale a pena fazer medicina na Bolívia, no Paraguai ou na Argentina? Taxas de aprovação do Revalida por edição e por universidade estrangeira, com números do INEP, custos e o caminho para revalidar o diploma.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Revalidação de diploma", "/revalidacao-de-diploma/"), ("Medicina no exterior", None)]) }}{% endblock %}
+{% block body %}
+<h1>Medicina no exterior: quantos conseguem revalidar o diploma</h1>
+<p class="lead">Para exercer no Brasil, quem se forma em medicina fora precisa revalidar o diploma — quase sempre pelo <strong>Revalida</strong>, exame do INEP em duas etapas. Os números mostram que a maior parte dos candidatos não passa na primeira tentativa.</p>
+{% if e1 %}<div class="grid4">
+{{ m.stat("Aprovados na 1ª etapa", ((100 * e1.etapa1_aprovados / e1.etapa1_presentes)|num(1)) ~ "%", (e1.etapa1_aprovados|num) ~ " de " ~ (e1.etapa1_presentes|num) ~ " presentes · " ~ e1.edicao) }}
+{{ m.stat("Aprovados na 2ª etapa", ((100 * e1.etapa2_aprovados / e1.etapa2_presentes)|num(1)) ~ "%", (e1.etapa2_aprovados|num) ~ " de " ~ (e1.etapa2_presentes|num) ~ " presentes") }}
+{{ m.stat("Nota de corte da 2ª etapa", e1.nota_corte_etapa2|nota, "edição " ~ e1.edicao) }}
+{% for e in rv.edicoes[1:2] %}{{ m.stat("Aprovados finais " ~ e.edicao, e.aprovados_final|num, "relação final no DOU") }}{% endfor %}
+</div>{% endif %}
+{{ m.ad() }}
+{% if rv.ies_2023_1 %}<h2>Aprovação por universidade de origem</h2>
+<p>O INEP não publica microdados do Revalida. O único recorte oficial por instituição estrangeira foi apresentado à Câmara dos Deputados, para a 1ª etapa da edição 2023/1. Ele mostra diferenças enormes entre faculdades:</p>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Universidade (país)</th><th>Inscritos</th><th>Aprovados</th><th>Aprovação</th></tr></thead><tbody>
+{% for n, i, a in rv.ies_2023_1 %}<tr><td>{{ n }}</td><td data-v="{{ i }}">{{ i|num }}</td><td data-v="{{ a }}">{{ a|num }}</td><td data-v="{{ a / i }}"><strong>{{ (100 * a / i)|num(1) }}%</strong></td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: {{ rv.fonte_2023 }}. Mostramos apenas as linhas legíveis da tabela oficial.</p>{% endif %}
+{% if rv.paises_2023_1 %}<h2>De onde vêm os candidatos</h2>
+<div class="scroll"><table class="t"><thead><tr><th>País de formação</th><th>Participação nos inscritos (2023/1)</th></tr></thead><tbody>
+{% for p, v in rv.paises_2023_1 %}<tr><td>{{ p }}</td><td>{{ v }}%</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+<h2>Antes de decidir</h2>
+<ul>
+<li><strong>Escolha a faculdade pelos resultados no Revalida</strong>, não só pela mensalidade: a diferença de aprovação entre instituições do mesmo país passa de dez vezes.</li>
+<li><strong>Conte com o tempo do Revalida</strong>: são duas etapas (prova teórica e prova de habilidades clínicas) e muitos candidatos fazem várias tentativas.</li>
+<li><strong>Compare com o Brasil</strong>: {% if med %}medicina tem {{ med.vagas|num }} vagas por ano no Brasil, {{ med.pct_publica|num(0) }}% dos cursos em instituições públicas{% if med_cidades %}, e você pode <a href="/faculdades/medicina/">comparar as faculdades de medicina em {{ med_cidades }} cidades</a>{% endif %}{% else %}veja as opções de medicina no Brasil{% endif %}. Para bolsas e financiamento, veja <a href="/tenho-direito-prouni-fies/">ProUni e FIES</a>.</li>
+<li><strong>A revalidação pela universidade</strong> (sem Revalida) existe, mas para medicina é rara. O passo a passo está em <a href="/revalidacao-de-diploma/">revalidação de diploma</a>.</li>
+</ul>
+{{ m.faq([
+ ("Qual a taxa de aprovação do Revalida?", ("Na edição " ~ e1.edicao ~ ", " ~ ((100 * e1.etapa1_aprovados / e1.etapa1_presentes)|num(1)) ~ "% dos presentes passaram na 1ª etapa e " ~ ((100 * e1.etapa2_aprovados / e1.etapa2_presentes)|num(1)) ~ "% na 2ª etapa, segundo os resultados do INEP.") if e1 else "Consulte os resultados no site do INEP."),
+ ("Medicina na Bolívia ou no Paraguai vale a pena?", "Depende da faculdade. Na 1ª etapa do Revalida 2023/1, a Universidad Privada del Este (Paraguai) aprovou 29% dos inscritos e a Universidad de Aquino Bolivia, 4%, segundo o INEP."),
+ ("O diploma de medicina do exterior vale no Brasil?", "Só depois de revalidado por universidade pública brasileira, normalmente após aprovação no Revalida do INEP."),
+]) }}
+<p class="muted small">Fontes: {% for e in rv.edicoes %}{{ e.edicao }} – {{ e.fonte }}; {% endfor %}{{ rv.fonte_2023 }}. Página oficial: <a href="{{ rev.revalida }}" rel="nofollow noopener" target="_blank">Revalida (INEP)</a>.</p>
+{% endblock %}
