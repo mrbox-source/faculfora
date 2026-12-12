@@ -93,7 +93,7 @@ def _linhas(br: dict, ex: dict) -> list:
         e, t, c, g = en.get(r["co"]) or {}, tr.get(r["co"]) or {}, cpc.get(r["co"]) or {}, igc.get(r["co_ies"]) or {}
         so = sorted(sisu_co.get(r["co"], []), key=lambda o: o["nota_ac"])
         out.append({**r, "enade": e.get("faixa"), "enade_cont": e.get("continuo"), "enade_ano": e.get("ano"),
-                    "idd": e.get("idd_faixa"), "cpc": c.get("cpc"), "igc": g.get("faixa"),
+                    "idd": e.get("idd_faixa"), "cpc": c.get("cpc"), "igc": int(g["faixa"]) if g.get("faixa") else None,
                     "tca": t.get("tca"), "tda": t.get("tda"), "mensalidade": fies.get(r["co"]),
                     "sisu": so[0]["nota_ac"] if so else None,
                     "sisu_url": f"/sisu/{so[0]['ies_slug']}/{so[0]['slug']}/" if so else None,
@@ -136,9 +136,23 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
     fonte = {"censo": ano_censo, "enade": ano_enade, "ingresso": tr.get("ingresso"), "ref": tr.get("ref"),
              "sisu": (ex.get("sisu") or {}).get("ano"), "fies": (ex.get("fies") or {}).get("ano")}
 
-    ead_cnt = defaultdict(int)
+    # cursos EAD aparecem no Censo uma vez por município de polo: junta por código do curso
+    ead_por_co = {}
     for r in linhas:
-        if r["ead"] and (r["enade"] or r["tda"] is not None):
+        if not r["ead"]:
+            continue
+        x = ead_por_co.get(r["co"])
+        if x is None:
+            ies_i = br.get("ies", {}).get(r["co_ies"]) or {}
+            ead_por_co[r["co"]] = {**r, "polos": 1, "municipio": ies_i.get("municipio") or r["municipio"], "uf": ies_i.get("uf") or r["uf"]}
+        else:
+            x["polos"] += 1
+            for k in ("vagas", "inscritos", "ing", "mat", "conc"):
+                x[k] += r[k]
+    ead_rows = list(ead_por_co.values())
+    ead_cnt = defaultdict(int)
+    for r in ead_rows:
+        if r["enade"] or r["tda"] is not None:
             ead_cnt[r["slug"]] += 1
     ead_ok = {k for k, v in ead_cnt.items() if v >= 5}
 
@@ -211,9 +225,8 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
 
     # ---------------------------------------------- 5. ranking EAD
     ead = defaultdict(list)
-    for r in linhas:
-        if r["ead"]:
-            ead[r["slug"]].append(r)
+    for r in ead_rows:
+        ead[r["slug"]].append(r)
     ead_l = []
     for slug, rows in ead.items():
         nome = nome_curso.get(slug)
@@ -251,13 +264,14 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
     # ---------------------------------------------- 8. faculdade é reconhecida pelo MEC?
     ies_l = []
     igc = (ex.get("indicadores") or {}).get("igc", {})
-    n_cur = defaultdict(int)
+    n_cur = defaultdict(set)
     for r in linhas:
-        n_cur[r["co_ies"]] += 1
+        n_cur[r["co_ies"]].add(r["co"])
+    n_cur = {k: len(v) for k, v in n_cur.items()}
     for co, i in br.get("ies", {}).items():
         g = igc.get(co) or {}
         ies_l.append([i["nome"], i.get("sigla") or "", i.get("uf") or "", i.get("municipio") or "", co,
-                      g.get("faixa"), n_cur.get(co, i.get("ofertas", 0)), br.get("ies_url", {}).get(co) or "", i.get("rede", "")])
+                      int(g["faixa"]) if g.get("faixa") else None, n_cur.get(co, i.get("ofertas", 0)), br.get("ies_url", {}).get(co) or "", i.get("rede", "")])
     if ies_l:
         (s.out / "dados").mkdir(parents=True, exist_ok=True)
         (s.out / "dados" / "instituicoes-mec.json").write_text(json.dumps(ies_l, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

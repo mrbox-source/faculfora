@@ -7,11 +7,11 @@
 <h1>Melhores faculdades EAD de {{ x.nome }}</h1>
 <div class="grid4">{{ m.stat("Cursos EAD", x.st.n|num) }}{{ m.stat("Com Enade 4 ou 5", x.st.bons|num, "de " ~ x.st.com_enade ~ " avaliados") }}{{ m.stat("Desistência EAD", x.st.tda|pct100(0) if x.st.tda is not none else "—", ("presencial: " ~ x.pres_tda|pct100(0)) if x.pres_tda is not none else "") }}{{ m.stat("Mensalidade mediana", x.st.mensalidade|reais if x.st.mensalidade else "—", "FIES") }}</div>
 {{ m.ad() }}
-<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Instituição</th><th>Enade</th><th>IDD</th><th>Desistência</th><th>Mensalidade</th><th>Calouros</th><th>Sede</th></tr></thead><tbody>
+<div class="scroll"><table class="t sortable"><thead><tr><th>#</th><th>Instituição</th><th>Enade</th><th>IDD</th><th>Desistência</th><th>Mensalidade</th><th>Calouros</th><th>Polos</th><th>Sede</th></tr></thead><tbody>
 {% for r in x.rows %}<tr><td>{{ loop.index }}</td><td>{% if r.url %}<a href="{{ r.url }}">{{ r.sigla ~ " – " if r.sigla }}{{ r.ies }}</a>{% else %}{{ r.sigla ~ " – " if r.sigla }}{{ r.ies }}{% endif %}<div class="muted small">{{ r.curso }} · {{ r.grau }}</div></td>
 <td data-v="{{ r.enade or 0 }}"><strong>{{ r.enade or "—" }}</strong></td><td data-v="{{ r.idd or 0 }}">{{ r.idd or "—" }}</td>
 <td data-v="{{ r.tda if r.tda is not none else 999 }}">{{ r.tda|pct100(0) if r.tda is not none else "—" }}</td><td data-v="{{ r.mensalidade or 0 }}">{{ r.mensalidade|reais if r.mensalidade else "—" }}</td>
-<td data-v="{{ r.ing }}">{{ r.ing|num }}</td><td>{{ r.municipio }}/{{ r.uf }}</td></tr>{% endfor %}
+<td data-v="{{ r.ing }}">{{ r.ing|num }}</td><td data-v="{{ r.polos }}">{{ r.polos|num }}</td><td>{{ r.municipio }}/{{ r.uf }}</td></tr>{% endfor %}
 </tbody></table></div>
 <p>{% if tem_cidade %}<a href="/faculdades/{{ x.slug }}/">{{ x.nome }} presencial na sua cidade →</a><br>{% endif %}<a href="/enade/">Ranking Enade por área →</a></p>
 {{ m.faq([
@@ -19,5 +19,5 @@
  ("Faculdade EAD de " ~ x.nome ~ " vale a pena?", "Depende da instituição: " ~ (x.st.bons|string) ~ " dos " ~ (x.st.n|string) ~ " cursos têm Enade 4 ou 5. A desistência mediana no EAD é de " ~ (x.st.tda|pct100(0) if x.st.tda is not none else "—") ~ ((", contra " ~ x.pres_tda|pct100(0) ~ " no presencial.") if x.pres_tda is not none else ".")),
  ("Diploma EAD vale o mesmo que o presencial?", "Sim. O diploma de graduação a distância reconhecido pelo MEC tem a mesma validade do presencial e não informa a modalidade."),
 ]) }}
-<p class="muted small">Fontes: INEP – Censo {{ fonte.censo }} (cursos EAD, listados pela sede), Enade e IDD {{ fonte.enade }}, Indicadores de Trajetória; MEC – FIES.</p>
+<p class="muted small">Polos = municípios com alunos do curso no Censo. Fontes: INEP – Censo {{ fonte.censo }} (cursos EAD), Enade e IDD {{ fonte.enade }}, Indicadores de Trajetória; MEC – FIES.</p>
 {% endblock %}
