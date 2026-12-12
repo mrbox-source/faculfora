@@ -107,12 +107,15 @@ def resumir_sisu(dest):
                 d = d.iloc[i + 1:]
                 break
     col = lambda pat: next((c for c in d.columns if re.search(pat, str(c), re.I)), None)  # noqa: E731
-    cco, ctu, cno, cti, cds = col(r"^CO_IES_CURSO$|CO_IES_CURSO"), col(r"TURNO"), col(r"NOTA.?CORTE"), (col(r"^TIPO_CONC") or col(r"TIPO_CONC|TP_MOD")), col(r"DS_MOD|MOD_CONC")
+    cco, ctu, cno, cti, cds = col(r"^CO_IES_CURSO$|CO_IES_CURSO"), col(r"TURNO"), col(r"NOTA.?CORTE"), col(r"^TIPO_CONC"), (col(r"^DS_MOD") or col(r"DS_MOD"))
     cva, cin = col(r"QT_VAGAS"), col(r"QT_INSCRI")
     nota = pd.to_numeric(d[cno].astype(str).str.replace(",", ".", regex=False), errors="coerce")
     ac = d[cti].astype(str).str.strip().isin(["AC", "A0"]) if cti else False
     if cds:
         ac = ac | d[cds].astype(str).str.contains("ampla", case=False)
+    ctp = col(r"^TP_MOD")
+    if ctp:
+        ac = ac | (d[ctp].astype(str).str.strip() == "A")
     x = pd.DataFrame({"co": pd.to_numeric(d[cco], errors="coerce"), "turno": d[ctu].astype(str).str.title() if ctu else "",
                       "nota": nota, "ac": ac,
                       "vagas": pd.to_numeric(d[cva], errors="coerce") if cva else 0,
