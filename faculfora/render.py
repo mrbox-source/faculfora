@@ -115,7 +115,7 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
         "agenda": agenda.proximos(),
         "site_url": site_url, "site_nome": "Faculfora", "hoje": hoje,
         "usd": fx["usd"], "eur": fx["eur"], "ppp": fx["ppp"], "fx": fx,
-        "adsense_client": os.environ.get("ADSENSE_CLIENT", "").strip(),
+        "adsense_client": os.environ.get("ADSENSE_CLIENT", "").strip() or "ca-pub-9883148896057085",
         "adsense_slot": os.environ.get("ADSENSE_SLOT", "").strip(),
         "ga_id": os.environ.get("GA_ID", "").strip(),
         "google_verif": os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip(),
