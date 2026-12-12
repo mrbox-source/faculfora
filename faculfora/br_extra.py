@@ -58,6 +58,9 @@ CARREIRAS = {
     "gestao-de-recursos-humanos": ("Profissional de RH", ["2524"]),
     "design": ("Designer", ["2624"]),
 }
+# Piso legal em salários mínimos (admissões abaixo disso são registros de outra natureza, como residência ou
+# erro de digitação, e distorcem medianas locais). Lei 3.999/1961: médicos e cirurgiões-dentistas, 3 SM.
+PISO_SM = {"medicina": 3, "odontologia": 3}
 CBO_KEEP = {c for _, cbos in CARREIRAS.values() for c in cbos}
 UF_IBGE = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA", "22": "PI",
            "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA", "31": "MG", "32": "ES",
@@ -260,7 +263,9 @@ def load_salarios(folder: Path | None) -> dict:
                 del out[k]
             continue
         feitos[prof] = k
-        g = d[d["cbo4"].isin(cbos)]
+        from . import curadoria  # noqa: PLC0415
+        piso = PISO_SM.get(k, 1) * float(curadoria.SALARIO_MINIMO.get("valor") or 1621)
+        g = d[d["cbo4"].isin(cbos) & (d["salario"] >= piso)]
         if len(g) < 30:
             continue
         ufs = {}
@@ -271,14 +276,14 @@ def load_salarios(folder: Path | None) -> dict:
         muni = []
         if "municipio" in g.columns:
             for mu, x in g.groupby("municipio"):
-                if len(x) >= 15:
+                if len(x) >= 20:
                     muni.append({"co": str(mu).split(".")[0], "n": int(len(x)), "mediana": float(x["salario"].median())})
             muni.sort(key=lambda m: -m["n"])
         sup = g[g["grau"].isin(["9", "10", "11", "80"])] if "grau" in g.columns else g.iloc[0:0]
         out[k] = {"slug": k, "profissao": prof, "mediana": float(g["salario"].median()), "p25": float(g["salario"].quantile(.25)),
                   "municipios": muni[:40], "n_municipios": len(muni),
                   "mediana_superior": float(sup["salario"].median()) if len(sup) >= 30 else None,
-                  "p75": float(g["salario"].quantile(.75)), "n": int(len(g)), "ufs": ufs,
+                  "p75": float(g["salario"].quantile(.75)), "n": int(len(g)), "ufs": ufs, "piso": piso,
                   "periodo": f"{periodo[0][4:]}/{periodo[0][:4]} a {periodo[1][4:]}/{periodo[1][:4]}"}
     log.info("Salários CAGED: %d carreiras", len(out))
     return out

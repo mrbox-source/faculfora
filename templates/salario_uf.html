@@ -22,5 +22,5 @@
  ("Quanto ganha " ~ x.profissao|lower ~ " " ~ prep ~ " " ~ uf_nome ~ "?", "O salário mediano de admissão foi de " ~ (v.mediana|reais) ~ " em " ~ (v.n|num) ~ " contratações registradas no Novo CAGED entre " ~ x.periodo ~ ". Metade dos contratados recebeu mais que isso e metade, menos."),
  ("Esse é o salário de quem já trabalha há anos?", "Não. O CAGED registra o salário na contratação, então o número representa o valor de entrada no emprego formal, que tende a ser menor que a média de quem já está empregado."),
 ]) }}
-<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais nas famílias da CBO correspondentes à profissão. Estados com ao menos 50 contratações.</p>
+<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais nas famílias da CBO correspondentes à profissão. Estados com ao menos 50 contratações; excluídas admissões abaixo de {{ x.piso|reais if x.piso else "1 salário mínimo" }}{% if x.piso and x.piso > 2000 %} (piso legal da profissão){% endif %}.</p>
 {% endblock %}

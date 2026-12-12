@@ -17,5 +17,5 @@
 </tbody></table></div>
 <p><a href="/onde-tem-emprego/">Onde há emprego em outras profissões →</a></p>{% endif %}
 {% if cursos %}<h2>Cursos que levam a essa carreira</h2><div class="cards">{% for c in cursos %}<a class="card" href="/brasil/curso/{{ c.slug }}/"><strong>{{ c.nome }}</strong><span>{{ c.vagas|num }} vagas/ano</span></a><a class="card" href="/brasil-vs-exterior/{{ c.slug }}/"><strong>{{ c.nome }}: Brasil ou exterior?</strong><span>Comparar custo e salário</span></a>{% endfor %}</div>{% endif %}
-<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais, famílias da CBO correspondentes à profissão.</p>
+<p class="muted small">Fonte: Novo CAGED (MTE), admissões com jornada de 30 horas ou mais, famílias da CBO correspondentes à profissão. Excluímos admissões abaixo de {{ x.piso|reais if x.piso else "1 salário mínimo" }}{% if x.piso and x.piso > 2000 %} (piso legal da profissão){% endif %}; cidades com ao menos 20 contratações.</p>
 {% endblock %}
