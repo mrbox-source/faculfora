@@ -159,7 +159,7 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
     # ---------------------------------------------- 1 + 4. curso x cidade e comparações "X ou Y"
     pres = defaultdict(lambda: defaultdict(list))  # slug -> (cidade) -> linhas
     for r in linhas:
-        if not r["ead"] and r["municipio"] and r["uf"]:
+        if not r["ead"] and r["municipio"] and r["uf"] in UF_NOME:
             pres[r["slug"]][(r["municipio"], r["uf"])].append(r)
     hub, comparacoes = defaultdict(list), []
     for slug, cidades in pres.items():

@@ -339,11 +339,12 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
                 "co": str(int(float(co))), "slug": sl, "curso": _titulo(str(nome_c)) if pd.notna(nome_c) else "",
                 "co_ies": str(r.get("CO_IES")), "ies": _titulo(str(r.get("IES"))),
                 "sigla": str(r.get("SG_IES")) if pd.notna(r.get("SG_IES")) else "",
-                "uf": str(r.get("SG_UF") or ""), "municipio": str(r.get("NO_MUNICIPIO") or ""),
+                "uf": str(r["SG_UF"]) if pd.notna(r.get("SG_UF")) else "",
+                "municipio": str(r["NO_MUNICIPIO"]) if pd.notna(r.get("NO_MUNICIPIO")) else "",
                 "co_mun": str(int(float(r["CO_MUNICIPIO"]))) if pd.notna(r.get("CO_MUNICIPIO")) else "",
                 "rede": "Pública" if r.get("TP_REDE") == 1 else "Privada", "ead": r.get("TP_MODALIDADE_ENSINO") == 2,
                 "gratuito": r.get("IN_GRATUITO") in (1, "1", 1.0),
                 "grau": GRAU.get(int(r["TP_GRAU_ACADEMICO"])) if pd.notna(r.get("TP_GRAU_ACADEMICO")) else "",
-                "vagas": int(r.get("QT_VG_TOTAL") or 0), "inscritos": int(r.get("QT_INSCRITO_TOTAL") or 0),
-                "ing": int(r.get("QT_ING") or 0), "mat": int(r.get("QT_MAT") or 0), "conc": int(r.get("QT_CONC") or 0)})
+                **{k: int(r[c]) if pd.notna(r.get(c)) else 0 for k, c in (("vagas", "QT_VG_TOTAL"), ("inscritos", "QT_INSCRITO_TOTAL"),
+                                                             ("ing", "QT_ING"), ("mat", "QT_MAT"), ("conc", "QT_CONC"))}})
     return {"cursos": cursos, "ano": ano, "curso_map": curso_map, "ies": ies_info, "instancias": inst}
