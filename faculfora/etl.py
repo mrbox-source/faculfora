@@ -232,9 +232,47 @@ PERFIL_COLS = [
     "QT_ING_RESERVA_VAGA", "QT_ING_PROCESCPUBLICA", "QT_ING_PROCESCPRIVADA", "QT_ING_ENEM", "QT_ING_VESTIBULAR",
     "QT_ING_APOIO_SOCIAL", "QT_ING_ATIV_EXTRACURRICULAR",
 ]
-CURSO_COLS |= set(PERFIL_COLS)
+
 IES_COLS = {"CO_IES", "NO_IES", "SG_IES", "SG_UF_IES", "NO_MUNICIPIO_IES", "TP_CATEGORIA_ADMINISTRATIVA", "TP_ORGANIZACAO_ACADEMICA"}
 GRAU = {1: "Bacharelado", 2: "Licenciatura", 3: "Tecnológico", 4: "Bacharelado e Licenciatura"}
+
+
+def _int_ou_none(v):
+    try:
+        return int(float(v)) if pd.notna(v) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _perfil_ingressantes(zpath: Path, rot_slug: dict) -> dict:
+    with zipfile.ZipFile(zpath) as z:
+        name = sorted([n for n in z.namelist() if re.search(r"CADASTRO_CURSOS", n, re.I) and n.lower().endswith(".csv")], key=len)[0]
+        with z.open(name) as f:
+            cols = [c.strip().strip('"').upper() for c in f.readline().decode("latin-1").strip().split(";")]
+        pcols = [c for c in PERFIL_COLS if c in cols]
+        if not pcols:
+            return {}
+        use = ["NO_CINE_ROTULO", "TP_REDE", "TP_NIVEL_ACADEMICO", "QT_ING"] + pcols
+        acc = None
+        with z.open(name) as f:
+            for ch in pd.read_csv(io.TextIOWrapper(f, encoding="latin-1", errors="replace"), sep=";", chunksize=100_000,
+                                  usecols=lambda c: c.upper() in use, low_memory=True):
+                ch.columns = [c.upper() for c in ch.columns]
+                if "TP_NIVEL_ACADEMICO" in ch:
+                    ch = ch[pd.to_numeric(ch["TP_NIVEL_ACADEMICO"], errors="coerce") == 1]
+                for c in ["QT_ING"] + pcols:
+                    ch[c] = pd.to_numeric(ch[c], errors="coerce").fillna(0).astype("float32")
+                ch["ING_PUB"] = ch["QT_ING"].where(pd.to_numeric(ch["TP_REDE"], errors="coerce") == 1, 0)
+                g = ch.groupby("NO_CINE_ROTULO")[["QT_ING", "ING_PUB"] + pcols].sum()
+                acc = g if acc is None else acc.add(g, fill_value=0)
+    out = {}
+    if acc is None:
+        return out
+    for rot, r in acc.iterrows():
+        sl = rot_slug.get(str(rot).strip().lower())
+        if sl and r["QT_ING"] >= 100:
+            out[sl] = {"ing": int(r["QT_ING"]), "ing_pub": int(r["ING_PUB"]), **{c[7:].lower(): int(r[c]) for c in pcols}}
+    return out
 
 
 def load_br(zpath: Path | None, ano: int | None) -> dict:
@@ -336,20 +374,12 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
             "cursos_top": [{"slug": rot_slug.get(str(k).lower()), "nome": str(k), "mat": int(v)}
                            for k, v in g.groupby("NO_CINE_ROTULO")["QT_MAT"].sum().sort_values(ascending=False).head(30).items()],
         }
-    # perfil dos ingressantes por curso (Cine rótulo)
-    pcols = [c for c in PERFIL_COLS if c in cur.columns]
+    # perfil dos ingressantes por curso (Cine rótulo): leitura separada, em blocos, para poupar memória
     perfil = {}
-    if pcols:
-        tmp = cur[["NO_CINE_ROTULO", "QT_ING", "TP_REDE"] + pcols].copy()
-        for c in pcols:
-            tmp[c] = pd.to_numeric(tmp[c], errors="coerce").fillna(0)
-        for rot, g in tmp.groupby("NO_CINE_ROTULO"):
-            sl = rot_slug.get(str(rot).strip().lower())
-            ing = float(g["QT_ING"].sum())
-            if not sl or ing < 100:
-                continue
-            perfil[sl] = {"ing": int(ing), **{c[7:].lower(): int(g[c].sum()) for c in pcols},
-                          "ing_pub": int(g.loc[g["TP_REDE"] == 1, "QT_ING"].sum())}
+    try:
+        perfil = _perfil_ingressantes(zpath, rot_slug)
+    except Exception as e:  # noqa: BLE001
+        log.warning("INEP perfil dos ingressantes: %s", e)
     # cada curso ofertado (código e-MEC), para páginas por cidade, comparações e EAD
     inst = []
     if "CO_CURSO" in cur.columns:
@@ -367,7 +397,7 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
                 "municipio": str(r["NO_MUNICIPIO"]) if pd.notna(r.get("NO_MUNICIPIO")) else "",
                 "co_mun": str(int(float(r["CO_MUNICIPIO"]))) if pd.notna(r.get("CO_MUNICIPIO")) else "",
                 "rede": "Pública" if r.get("TP_REDE") == 1 else "Privada", "ead": r.get("TP_MODALIDADE_ENSINO") == 2,
-                "org": int(r["TP_ORGANIZACAO_ACADEMICA"]) if pd.notna(r.get("TP_ORGANIZACAO_ACADEMICA")) else None,
+                "org": _int_ou_none(r.get("TP_ORGANIZACAO_ACADEMICA")),
                 "gratuito": r.get("IN_GRATUITO") in (1, "1", 1.0),
                 "grau": GRAU.get(int(r["TP_GRAU_ACADEMICO"])) if pd.notna(r.get("TP_GRAU_ACADEMICO")) else "",
                 **{k: int(r[c]) if pd.notna(r.get(c)) else 0 for k, c in (("vagas", "QT_VG_TOTAL"), ("inscritos", "QT_INSCRITO_TOTAL"),
