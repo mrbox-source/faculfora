@@ -82,3 +82,13 @@ ul.checks li.ok{background:#e8f6ec}
 ul.checks li.no{background:#fbecec}
 tr.destaque td{background:#fff7e6}
 .sim label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
+.cookie{flex-wrap:wrap}
+.cookie-bt{display:flex;gap:8px;flex-wrap:wrap}
+.cookie button.sec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.revisao{margin:32px 0 8px;padding-top:12px;border-top:1px solid #e4dfd3}
+table.t.leg td,table.t.leg th{vertical-align:top}
+.ad::before{content:"Publicidade";display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#8a8577;margin-bottom:4px}
+.texto{max-width:760px}
+.timeline{list-style:none;padding:0}.timeline li{border-left:3px solid #e4dfd3;padding:6px 0 10px 14px;margin:0}
+.timeline time{font-weight:700}.timeline .tag{display:inline-block;font-size:.75rem;background:#eef4f5;border-radius:6px;padding:1px 8px;margin-left:6px}
+.timeline p{margin:4px 0 0}

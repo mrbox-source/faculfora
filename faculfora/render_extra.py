@@ -151,7 +151,8 @@ def build_extra(s, us: dict, br: dict, ex: dict) -> list:
                 m["url"] = f"/enem/{u['slug']}/{sl}/"
         for u in enem["ufs"]:
             for m in u["municipios"]:
-                s.page(m["url"], "enem_municipio.html", 0.4, mu=m, u=u, ano=enem["ano"], total=len(enem["municipios"]))
+                s.page(m["url"], "enem_municipio.html", 0.4, mu=m, u=u, ano=enem["ano"], total=len(enem["municipios"]),
+                       noindex=m["n"] < 100)
             idx.append({"t": f"Nota média do ENEM em {u['nome']}", "u": f"/enem/{u['slug']}/", "k": "ENEM"})
 
     # ------------------------------------------------ Portugal (InfoCursos)

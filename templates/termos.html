@@ -1,13 +1,29 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
 {% block title %}Termos de Uso – Faculfora{% endblock %}
-{% block desc %}Termos de uso do site Faculfora.{% endblock %}
+{% block desc %}Condições de uso do site Faculfora, licença dos dados abertos, limites de responsabilidade e correções.{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Termos de uso", None)]) }}{% endblock %}
 {% block body %}
-<article class="prose">
+<article class="texto">
 <h1>Termos de Uso</h1>
-<p>As informações da Faculfora têm caráter informativo e orientativo e se baseiam em dados públicos de órgãos oficiais. Mensalidades, regras de visto e câmbio mudam com frequência: confirme sempre os valores diretamente com as instituições de ensino, consulados e seu banco antes de tomar decisões financeiras.</p>
-<p>A Faculfora não se responsabiliza por decisões tomadas com base nas informações publicadas nem pelo conteúdo de sites de terceiros indicados por links ou anúncios.</p>
-<p>Os dados brutos pertencem às respectivas fontes (U.S. Department of Education, INEP, Banco Central do Brasil, Banco Mundial, Comissão Europeia). Textos e organização do conteúdo são da Faculfora.</p>
+<p class="muted">Vigentes desde 24 de dezembro de 2026.</p>
+<h2>1. O que é a Faculfora</h2>
+<p>Um site gratuito de informação sobre ensino superior no Brasil e no exterior, construído com dados públicos de órgãos oficiais e mantido por publicidade. Não vendemos cursos, não intermediamos matrículas, bolsas ou vistos e não somos afiliados a instituições de ensino, agências ou órgãos públicos.</p>
+<h2>2. Caráter informativo</h2>
+<p>As informações têm caráter orientativo. Notas de corte, mensalidades, regras de programas (Sisu, ProUni, FIES), vistos e câmbio mudam com frequência e podem conter erros das próprias fontes. Antes de decidir, confirme sempre nos canais oficiais indicados em cada página. Simuladores e estimativas não são garantia de aprovação, de financiamento ou de valores.</p>
+<h2>3. Responsabilidade</h2>
+<p>Trabalhamos para manter os dados corretos e atualizados (veja a <a href="/politica-editorial/">Política editorial</a>), mas não nos responsabilizamos por decisões tomadas exclusivamente com base no site, nem pelo conteúdo de sites de terceiros acessados por links ou anúncios.</p>
+<h2>4. Anúncios</h2>
+<p>Os anúncios são fornecidos pelo Google e identificados como "Publicidade". Os anunciantes não influenciam rankings, textos ou dados.</p>
+<h2>5. Propriedade intelectual e dados abertos</h2>
+<p>Os dados brutos pertencem às respectivas fontes. Os arquivos de <a href="/dados-abertos/">Dados abertos</a> podem ser reutilizados, inclusive comercialmente, com citação da Faculfora e das fontes originais (licença Creative Commons Atribuição 4.0). Textos, organização e design do site não podem ser copiados em massa nem republicados como se fossem de terceiros. As imagens seguem as licenças indicadas nos <a href="/creditos-das-imagens/">créditos</a>.</p>
+<h2>6. Uso aceitável</h2>
+<p>Não é permitido sobrecarregar o servidor com coletas automatizadas abusivas, tentar burlar medidas de segurança ou usar o site para fins ilícitos. Para obter os dados em lote, use os arquivos de dados abertos.</p>
+<h2>7. Correções</h2>
+<p>Encontrou um erro? Escreva para <a href="mailto:{{ contato_email }}">{{ contato_email }}</a> informando a página. As correções relevantes ficam registradas em <a href="/novidades/">Novidades e correções</a>.</p>
+<h2>8. Privacidade</h2>
+<p>O tratamento de dados pessoais segue a <a href="/privacidade/">Política de Privacidade</a> e a <a href="/cookies/">Política de Cookies</a>.</p>
+<h2>9. Lei aplicável</h2>
+<p>Estes termos seguem a legislação brasileira. Quando você for consumidor, valem as regras do Código de Defesa do Consumidor sobre o foro do seu domicílio.</p>
 </article>
 {% endblock %}

@@ -208,8 +208,9 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
         for c in cidades:
             c["pares"] = [p for p in c["pares"] if p["url"] in ok_pares]
             outras = [x for x in cidades if x["uf"] == c["uf"] and x["slug"] != c["slug"]][:12]
+            fraca = not c["st"]["com_enade"] and c["st"]["tda"] is None
             s.page(c["url"], "faculdade_cidade.html", 0.5, c=c, nome=nome, slug=slug, outras=outras, fonte=fonte,
-                   ead_ok=slug in ead_ok)
+                   ead_ok=slug in ead_ok, noindex=fraca)
             n_cidades += 1
         s.page(f"/faculdades/{slug}/", "faculdade_curso.html", 0.6, nome=nome, slug=slug, cidades=cidades, fonte=fonte)
         idx.append({"t": f"Faculdade de {nome} por cidade", "u": f"/faculdades/{slug}/", "k": "Faculdades"})
@@ -219,8 +220,13 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
                    key=lambda x: -x["ing"])
     if lista:
         s.page("/faculdades/", "faculdades_index.html", 0.8, lista=lista, fonte=fonte, n_cidades=n_cidades)
+    def _comparaveis(a, b):
+        n = sum(1 for k in ("enade", "idd", "tda", "sisu", "cpc") if a.get(k) is not None and b.get(k) is not None)
+        if (a["mensalidade"] or a["rede"] == "Pública") and (b["mensalidade"] or b["rede"] == "Pública"):
+            n += 1
+        return n
     for p in comparacoes:
-        s.page(p["url"], "faculdade_comparar.html", 0.4, p=p, fonte=fonte)
+        s.page(p["url"], "faculdade_comparar.html", 0.4, p=p, fonte=fonte, noindex=_comparaveis(p["a"], p["b"]) < 3)
     log.info("Faculdades por cidade: %d páginas, %d cursos, %d comparações", n_cidades, len(lista), len(comparacoes))
 
     # ---------------------------------------------- 5. ranking EAD
@@ -256,7 +262,7 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
             cidades = [m for m in x.get("municipios", []) if m.get("uf") == uf][:15]
             outros = sorted(([u, x["ufs"][u]] for u in x["uf_paginas"]), key=lambda kv: -kv[1]["mediana"])
             s.page(f"/salarios/{x['slug']}/{uf.lower()}/", "salario_uf.html", 0.5, x=x, uf=uf, uf_nome=UF_NOME[uf],
-                   prep=PREP_UF[uf], v=v, cidades=cidades, outros=outros)
+                   prep=PREP_UF[uf], v=v, cidades=cidades, outros=outros, noindex=v["n"] < 100)
             n_sal += 1
             idx.append({"t": f"Salário de {x['profissao']} {PREP_UF[uf]} {UF_NOME[uf]}", "u": f"/salarios/{x['slug']}/{uf.lower()}/", "k": "Salário"})
     log.info("Salário por UF: %d páginas", n_sal)

@@ -64,6 +64,11 @@ class Site:
         self.urls: list[tuple[str, float]] = []
         self.fp: dict[str, str] = {}
         self.titles: dict[str, str] = {}
+        self.noindex: set[str] = set()
+        try:  # datas de revisão da build anterior (mesma impressão digital => mesma data)
+            self.prev = json.loads((out.parent / "lastmod.json").read_text())
+        except Exception:  # noqa: BLE001
+            self.prev = {}
         self.env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                                autoescape=select_autoescape(["html", "xml"]),
                                trim_blocks=True, lstrip_blocks=True)
@@ -91,12 +96,21 @@ class Site:
         self.env.globals.update(ctx)
         self.env.globals["isced_pt"] = ISCED_PT
 
-    def page(self, url: str, tpl: str, prio: float = 0.6, sitemap: bool = True, **kw):
-        html = self.env.get_template(tpl).render(url=url, **kw)
+    def page(self, url: str, tpl: str, prio: float = 0.6, sitemap: bool = True, noindex: bool = False, **kw):
+        """noindex=True: página útil para quem navega, mas com dados insuficientes para o índice dos
+        buscadores (fica fora do sitemap, com meta robots noindex,follow)."""
+        html = self.env.get_template(tpl).render(url=url, noindex=noindex, **kw)
         path = self.out / url.strip("/") / "index.html" if url.endswith("/") else self.out / url.lstrip("/")
         path.parent.mkdir(parents=True, exist_ok=True)
+        fp = fingerprint(html)
+        old = self.prev.get(url)
+        rev = old[1] if old and old[0] == fp else self.ctx["hoje"]
+        html = html.replace("@@REVISADO@@", fmt_data(rev))
         path.write_text(html, encoding="utf-8")
-        self.fp[url] = fingerprint(html)
+        self.fp[url] = fp
+        if noindex:
+            self.noindex.add(url)
+            sitemap = False
         mt = re.search(r"<title>(.*?)</title>", html, re.S)
         if mt:
             self.titles[url] = " ".join(mt.group(1).split()).replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", '"')
@@ -164,6 +178,8 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     s.page("/metodologia/", "metodologia.html", 0.4)
     s.page("/privacidade/", "privacidade.html", 0.2)
     s.page("/termos/", "termos.html", 0.2)
+    s.page("/cookies/", "cookies.html", 0.2)
+    s.page("/politica-editorial/", "politica_editorial.html", 0.3)
     s.page("/contato/", "contato.html", 0.2)
     s.page("/cotacao-dolar-euro-estudante/", "cotacao.html", 0.6)
     s.page("/404.html", "404.html", sitemap=False)
@@ -226,6 +242,16 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
            + [{"t": u["nome"], "u": f"/universidade/{u['slug']}/", "k": u["uf"]} for u in unis])
     (out / "busca.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
+    try:
+        from . import sentinela
+        n_fontes = len(sentinela.fontes()) + 12  # páginas curadas + bases estruturadas (INEP, MEC, MTE, BCB...)
+    except Exception:  # noqa: BLE001
+        n_fontes = 12
+    try:
+        itens = json.loads((ROOT / "data" / "novidades.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        itens = []
+    s.page("/novidades/", "novidades.html", 0.4, itens=itens, n_paginas=len(s.urls) + 1, n_fontes=n_fontes)
     write_sitemaps(out, site_url, s.urls, hoje, s.fp)
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\nDisallow: /status/\n\nSitemap: {site_url}/sitemap.xml\n"
                                     f"# Resumo para modelos de linguagem: {site_url}/llms.txt\n")

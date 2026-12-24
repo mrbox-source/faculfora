@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Política editorial: como a Faculfora escolhe, verifica e atualiza os dados{% endblock %}
+{% block desc %}Fontes usadas, frequência de atualização, regras de qualidade, independência em relação a anunciantes e instituições e como pedir correções.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sobre", "/sobre/"), ("Política editorial", None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>Política editorial</h1>
+<p class="lead">A Faculfora existe para que estudantes e famílias decidam onde e o que estudar com números verificáveis, não com propaganda. Estas são as regras que seguimos.</p>
+<h2>1. Só fontes oficiais e verificáveis</h2>
+<p>Todo número vem de um órgão público ou de uma base oficial: INEP (Censo da Educação Superior, Enade, IDD, CPC, IGC, indicadores de trajetória, ENEM), MEC (Sisu, ProUni, FIES), Ministério do Trabalho (Novo CAGED), Banco Central (PTAX), Departamento de Educação dos EUA (College Scorecard), DGEEC de Portugal, Statistics Canada, governo da Austrália (CRICOS), UNESCO, Banco Mundial e sites oficiais de governos e consulados. Cada página cita a fonte e o ano do dado, e a <a href="/metodologia/">metodologia</a> explica os cálculos.</p>
+<h2>2. Atualização</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Dado</th><th>Como atualizamos</th></tr></thead><tbody>
+<tr><td>Câmbio (PTAX)</td><td>Diariamente, automático</td></tr>
+<tr><td>Salários (Novo CAGED)</td><td>A cada nova competência mensal publicada</td></tr>
+<tr><td>Censo, Enade, CPC/IGC, trajetória, ENEM</td><td>A cada nova edição anual do INEP</td></tr>
+<tr><td>Sisu, ProUni, FIES</td><td>A cada edição; prazos confirmados no calendário oficial</td></tr>
+<tr><td>Valores de vistos, comprovação financeira, bolsas e regras</td><td>Conferidos toda semana nas páginas oficiais; divergências ficam visíveis em <a href="/status/fontes/">situação das fontes</a></td></tr>
+</tbody></table></div>
+<h2>3. Regras de qualidade</h2>
+<ul>
+<li>Não publicamos estatística com base pequena demais: há mínimos de participantes, contratações e instituições em cada tipo de página.</li>
+<li>Páginas com poucos indicadores continuam acessíveis para quem navega, mas não são enviadas aos buscadores até terem dados suficientes.</li>
+<li>Não estimamos o que a fonte não informa. Quando um dado falta, a página mostra "—" e explica por quê.</li>
+<li>Rankings usam critérios públicos (Enade, evasão, notas de corte), nunca pagamento ou parceria.</li>
+</ul>
+<h2>4. Como as páginas são produzidas</h2>
+<p>As páginas são geradas por software a partir das bases oficiais, com textos-modelo escritos e revisados pela equipe da Faculfora. Valores, prazos e regras que não vêm de uma base estruturada (vistos, bolsas, comprovação financeira, convênios) são pesquisados nas fontes oficiais, registrados com a data de revisão e conferidos semanalmente. Nenhum número é inventado ou estimado por inteligência artificial.</p>
+<h2>5. Independência</h2>
+<p>O site é mantido por publicidade do Google, identificada como "Publicidade". Não recebemos dinheiro de instituições de ensino, agências de intercâmbio ou bancos, e anunciantes não interferem no conteúdo. Não publicamos conteúdo patrocinado.</p>
+<h2>6. Correções</h2>
+<p>Erros apontados por leitores ou instituições são conferidos com a fonte oficial. Quando o erro é nosso, corrigimos e registramos em <a href="/novidades/">Novidades e correções</a>; quando o dado vem errado da fonte, indicamos isso na página. Escreva para <a href="mailto:{{ contato_email }}">{{ contato_email }}</a>.</p>
+<h2>7. Privacidade de quem aparece nos dados</h2>
+<p>Publicamos apenas estatísticas agregadas, nunca dados de pessoas identificadas. Detalhes na <a href="/privacidade/#dados-publicados">Política de Privacidade</a>.</p>
+</article>
+{% endblock %}

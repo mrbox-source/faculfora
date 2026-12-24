@@ -1,19 +1,74 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
 {% block title %}Política de Privacidade – Faculfora{% endblock %}
-{% block desc %}Como a Faculfora trata dados pessoais, cookies e publicidade, conforme a LGPD.{% endblock %}
+{% block desc %}Como a Faculfora trata dados pessoais de visitantes (LGPD e GDPR), cookies e publicidade, e como protege dados de pessoas e instituições publicados no site.{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Privacidade", None)]) }}{% endblock %}
 {% block body %}
-<article class="prose">
+<article class="texto">
 <h1>Política de Privacidade</h1>
-<p>Última atualização: {{ hoje|data }}.</p>
-<p>A Faculfora (faculfora.com.br) respeita a sua privacidade e segue a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD). Não pedimos cadastro e não coletamos diretamente dados pessoais como nome ou CPF.</p>
-<h2>Cookies e publicidade</h2>
-<p>Usamos cookies próprios e de terceiros para medir a audiência e exibir anúncios. Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base em visitas anteriores do usuário a este e a outros sites. O uso de cookies de publicidade pelo Google permite que ele e seus parceiros veiculem anúncios com base nas visitas a este site e/ou a outros sites na Internet.</p>
-<p>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Configurações de anúncios do Google</a> ou em <a href="https://www.aboutads.info/" target="_blank" rel="noopener">www.aboutads.info</a>. Saiba mais sobre <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">como o Google usa dados</a>.</p>
-<h2>Dados de navegação</h2>
-<p>Nossos servidores e ferramentas de estatística registram dados técnicos (endereço IP, navegador, páginas visitadas) para segurança e análise de audiência agregada. A Cloudflare atua como provedora de rede e segurança.</p>
-<h2>Seus direitos</h2>
-<p>Você pode solicitar informações, correção ou exclusão de dados pelo e-mail <a href="mailto:{{ contato_email }}">{{ contato_email }}</a>.</p>
+<p class="muted">Vigente desde 24 de dezembro de 2026.</p>
+<p>Esta política explica quais dados pessoais a Faculfora (faculfora.com.br) trata quando você visita o site, por que, com quem compartilha e como você exerce seus direitos. Ela segue a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD), o Marco Civil da Internet (Lei nº 12.965/2014) e, para visitantes do Espaço Econômico Europeu, Reino Unido e Suíça, o Regulamento Geral de Proteção de Dados (GDPR).</p>
+
+<h2>Em resumo</h2>
+<ul>
+<li>Não há cadastro, login nem formulário: não pedimos nome, CPF, telefone ou e-mail.</li>
+<li>Calculadoras e simuladores (Sisu, FIES, ProUni, câmbio) rodam no seu navegador. As notas e rendas que você digita não são enviadas a nós.</li>
+<li>Exibimos anúncios do Google. Anúncios personalizados e ferramentas de medição de audiência só funcionam se você aceitar.</li>
+<li>Os dados publicados sobre educação e emprego são estatísticas oficiais agregadas: nenhuma página identifica pessoas.</li>
+</ul>
+
+<h2>1. Responsável e canal de atendimento</h2>
+<p>O controlador dos dados é o responsável pelo site Faculfora. O canal de atendimento ao titular, que também responde pelas atribuições de encarregado (art. 41 da LGPD), é o e-mail <a href="mailto:{{ contato_email }}">{{ contato_email }}</a>.</p>
+
+<h2>2. Quais dados tratamos</h2>
+<div class="scroll"><table class="t leg"><thead><tr><th>Dado</th><th>Quando</th><th>Finalidade</th><th>Base legal</th></tr></thead><tbody>
+<tr><td>Registros de acesso: endereço IP, data e hora, página pedida, navegador</td><td>Em toda visita, pelo servidor e pela rede de distribuição (Cloudflare)</td><td>Segurança, prevenção de abusos e cumprimento do art. 15 do Marco Civil da Internet</td><td>Obrigação legal (LGPD art. 7º, II; GDPR art. 6(1)(c)) e legítimo interesse em manter o site seguro (art. 7º, IX; art. 6(1)(f))</td></tr>
+<tr><td>Identificadores de cookies e do dispositivo usados em publicidade</td><td>Quando um anúncio é exibido</td><td>Exibir anúncios, limitar a repetição, medir resultados e combater fraude</td><td>Anúncios não personalizados: legítimo interesse. Anúncios personalizados: consentimento (art. 7º, I; art. 6(1)(a))</td></tr>
+<tr><td>Dados de navegação para medição de audiência e desempenho (páginas vistas, origem da visita, tempo de carregamento)</td><td>Somente se você aceitar</td><td>Saber quais conteúdos são úteis e melhorar o site</td><td>Consentimento</td></tr>
+<tr><td>Sua escolha sobre cookies</td><td>Quando você escolhe no aviso</td><td>Lembrar a escolha para não perguntar de novo</td><td>Legítimo interesse / necessário ao funcionamento</td></tr>
+<tr><td>Nome, e-mail e conteúdo da mensagem</td><td>Somente se você nos escrever</td><td>Responder e corrigir dados apontados</td><td>Legítimo interesse e exercício de direitos</td></tr>
+</tbody></table></div>
+<p>Não tratamos dados sensíveis, não fazemos perfis próprios de visitantes e não vendemos dados.</p>
+
+<h2>3. Com quem compartilhamos</h2>
+<ul>
+<li><strong>Google</strong> (Google AdSense e a mensagem de consentimento do Google): exibição de anúncios e, para visitantes do EEE/Reino Unido/Suíça, coleta do consentimento no padrão IAB TCF. Veja <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" rel="nofollow noopener" target="_blank">como o Google usa dados dos sites parceiros</a>.</li>
+<li><strong>Cloudflare</strong>: rede de distribuição, proteção contra ataques e encaminhamento dos e-mails enviados ao nosso endereço.</li>
+<li><strong>Hostinger</strong>: hospedagem do servidor onde o site é gerado.</li>
+<li><strong>Ferramentas de medição de audiência e desempenho</strong> (scripts de go.mediaov.com e cdn.fastdataroute.com): carregadas somente após o seu consentimento.</li>
+<li>Autoridades públicas, quando houver ordem judicial ou obrigação legal.</li>
+</ul>
+<p>Esses fornecedores podem tratar dados fora do Brasil. A transferência internacional se apoia nas garantias contratuais oferecidas por eles, como as cláusulas-padrão (LGPD art. 33; GDPR cap. V).</p>
+
+<h2>4. Por quanto tempo guardamos</h2>
+<ul>
+<li>Registros de acesso: 6 meses, o prazo do Marco Civil da Internet, salvo ordem de guarda por mais tempo.</li>
+<li>Sua escolha sobre cookies: no seu navegador, até você mudá-la ou limpar os dados do navegador.</li>
+<li>Mensagens recebidas: até 2 anos após o atendimento.</li>
+<li>Cookies de terceiros: pelos prazos descritos na <a href="/cookies/">Política de Cookies</a>.</li>
+</ul>
+
+<h2>5. Seus direitos</h2>
+<p>Você pode, a qualquer momento e sem custo: confirmar se tratamos seus dados; acessá-los; corrigi-los; pedir anonimização, bloqueio ou eliminação; pedir a portabilidade; saber com quem foram compartilhados; revogar o consentimento; e se opor a tratamento feito com base em legítimo interesse (LGPD art. 18; GDPR arts. 15 a 22).</p>
+<p>Para revogar ou mudar o consentimento de cookies, use <a href="#" onclick="ffPreferencias();return false">Preferências de privacidade</a>. Para os demais pedidos, escreva para <a href="mailto:{{ contato_email }}">{{ contato_email }}</a>. Respondemos em até 15 dias. Como não temos cadastro, podemos pedir informações para localizar os registros (por exemplo, data, hora e endereço IP da visita).</p>
+<p>Se não ficar satisfeito, você pode reclamar à <a href="https://www.gov.br/anpd/pt-br" rel="nofollow noopener" target="_blank">Autoridade Nacional de Proteção de Dados (ANPD)</a> ou à autoridade de proteção de dados do seu país.</p>
+
+<h2>6. Crianças e adolescentes</h2>
+<p>O site é informativo e pode ser lido por estudantes com menos de 18 anos. Não coletamos dados de identificação de ninguém. Até que haja uma escolha no aviso de cookies, os anúncios são exibidos sem personalização; recomendamos que menores mantenham a opção "Somente essenciais" e usem o site com o conhecimento dos responsáveis.</p>
+
+<h2 id="dados-publicados">7. Dados de pessoas e instituições publicados no site</h2>
+<p>A Faculfora publica estatísticas sobre educação, emprego e custos a partir de dados abertos oficiais (INEP, MEC, Ministério do Trabalho, Banco Central, entre outros). Para não expor ninguém:</p>
+<ul>
+<li><strong>Nenhuma página traz dados de pessoa identificada</strong>: não publicamos nomes, inscrições, notas individuais nem microdados linha a linha.</li>
+<li><strong>Mínimos estatísticos</strong>: médias do ENEM só para municípios com pelo menos 30 participantes (e 10 por rede de ensino); salários do Novo CAGED só para cidades com pelo menos 20 contratações e estados com pelo menos 50; indicadores de cursos são os que o próprio INEP e o MEC divulgam por curso.</li>
+<li><strong>Instituições de ensino</strong> (pessoas jurídicas) aparecem com os dados que os órgãos oficiais tornaram públicos, como notas do Enade, IGC, vagas e mensalidades informadas ao FIES. Uma instituição que encontre um erro pode pedir a correção pelo e-mail de contato: conferimos com a fonte oficial e corrigimos ou explicamos a origem do dado.</li>
+<li><strong>Imagens</strong>: usamos fotos de bancos de licença livre, com autor e licença registrados nos <a href="/creditos-das-imagens/">créditos</a>. Se você aparece em uma foto e quer que ela seja retirada, escreva-nos.</li>
+</ul>
+
+<h2>8. Segurança</h2>
+<p>O site é estático e servido apenas por HTTPS. Não há banco de dados de usuários. O acesso à administração do servidor é restrito.</p>
+
+<h2>9. Mudanças nesta política</h2>
+<p>Quando esta política mudar, atualizamos a data acima e registramos a mudança em <a href="/novidades/">Novidades e correções</a>.</p>
 </article>
 {% endblock %}

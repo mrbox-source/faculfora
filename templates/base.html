@@ -17,14 +17,22 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{{ site_url }}/static/og.png">
-<meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}">
+<meta name="robots" content="{% block robots %}{% if noindex %}noindex, follow{% else %}index, follow, max-image-preview:large, max-snippet:-1{% endif %}{% endblock %}">
 {% if google_verif %}<meta name="google-site-verification" content="{{ google_verif }}">
 {% endif %}{% if bing_verif %}<meta name="msvalidate.01" content="{{ bing_verif }}">
 {% endif %}
 <link rel="alternate" hreflang="pt-BR" href="{{ site_url }}{{ url }}">
 <meta name="theme-color" content="#0f4c5c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/style.css?v=6">
+<link rel="stylesheet" href="/static/style.css?v=7">
+<script>
+/* Consentimento (LGPD/GDPR). Fora do EEE/Reino Unido/Suíça vale a escolha do banner próprio; dentro, a
+   mensagem certificada do Google (TCF). Antes de qualquer escolha: anúncios não personalizados e sem
+   ferramentas de medição de terceiros. */
+window.ffConsent=(function(){var k='ff_consent',v=null;try{v=localStorage.getItem(k)}catch(e){}
+if(v!=='all'){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}
+return{get:function(){return v},set:function(x){v=x;try{localStorage.setItem(k,x)}catch(e){}}}})();
+</script>
 {% if adsense_client %}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
 {% endif %}
@@ -36,8 +44,17 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ site_url }}/#org","name":"Faculfora","url":"{{ site_url }}/","logo":"{{ site_url }}/static/og.png","email":"{{ contato_email }}"},{"@type":"WebSite","@id":"{{ site_url }}/#site","name":"Faculfora","url":"{{ site_url }}/","inLanguage":"pt-BR","publisher":{"@id":"{{ site_url }}/#org"}}]}</script>
 {% endif %}
 {% block head %}{% endblock %}
-<script defer src="https://go.mediaov.com/s.js"></script>
-<script defer src="https://cdn.fastdataroute.com/v.js"></script>
+<script>
+/* Ferramentas de medição de audiência e desempenho: só carregam com consentimento. */
+(function(){var S=["https://go.mediaov.com/s.js","https://cdn.fastdataroute.com/v.js"],done=false,n=0;
+function load(){if(done)return;done=true;S.forEach(function(u){var s=document.createElement('script');s.defer=true;s.src=u;document.head.appendChild(s)})}
+window.ffMedir=load;
+function viaTcf(){if(typeof window.__tcfapi!=='function')return false;
+window.__tcfapi('addEventListener',2,function(d,ok){if(!ok||!d)return;window.ffGdpr=!!d.gdprApplies;
+if(!d.gdprApplies){if(window.ffConsent.get()==='all')load();if(window.ffBanner)window.ffBanner();return}
+if(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'){var p=(d.purpose&&d.purpose.consents)||{};if(p[1]&&(p[8]||p[9]))load()}});return true}
+(function w(){if(viaTcf())return;if(++n>25){window.ffGdpr=false;if(window.ffConsent.get()==='all')load();if(window.ffBanner)window.ffBanner();return}setTimeout(w,100)})();})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -57,6 +74,7 @@
 <main class="wrap">
 {% block crumbs %}{% endblock %}
 {% block body %}{% endblock %}
+{% if url != "/" %}<aside class="revisao muted small">Página revisada em @@REVISADO@@ a partir de dados oficiais · <a href="/metodologia/">Fontes e método</a> · <a href="/politica-editorial/">Política editorial</a> · <a href="mailto:{{ contato_email }}?subject={{ ('Correção: ' ~ url)|urlencode }}">Encontrou um erro? Avise-nos</a></aside>{% endif %}
 </main>
 <footer class="foot">
   <div class="wrap foot-grid">
@@ -70,16 +88,21 @@
     </div>
     <div>
       <p><strong>Faculfora</strong></p>
-      <a href="/sobre/">Sobre</a><a href="/metodologia/">Metodologia e fontes</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos de uso</a><a href="/contato/">Contato</a><a href="/creditos-das-imagens/">Créditos das imagens</a><a href="/dados-abertos/">Dados abertos</a><a href="/llms.txt">llms.txt</a>
+      <a href="/sobre/">Sobre</a><a href="/metodologia/">Metodologia e fontes</a><a href="/politica-editorial/">Política editorial</a><a href="/novidades/">Novidades e correções</a><a href="/privacidade/">Privacidade</a><a href="/cookies/">Cookies</a><a href="#" onclick="ffPreferencias();return false">Preferências de privacidade</a><a href="/termos/">Termos de uso</a><a href="/contato/">Contato</a><a href="/creditos-das-imagens/">Créditos das imagens</a><a href="/dados-abertos/">Dados abertos</a><a href="/llms.txt">llms.txt</a>
     </div>
   </div>
   <div class="wrap muted small">Fontes: U.S. Department of Education (College Scorecard), INEP (Censo da Educação Superior, Enade/CPC/IGC, ENEM), MEC (Sisu, ProUni, FIES), MTE (Novo CAGED), Banco Central do Brasil (PTAX), Banco Mundial (PPC), DGEEC/InfoCursos (Portugal), Statistics Canada, CRICOS (Austrália), UNESCO UIS, Eurydice e portais oficiais de estudo. Informação de caráter orientativo; confirme valores com as instituições.</div>
 </footer>
-<div id="cookie" class="cookie" hidden>
-  <p>Usamos cookies para medir audiência e exibir anúncios. Veja a <a href="/privacidade/">Política de Privacidade</a>.</p>
-  <button onclick="try{localStorage.setItem('ck','1')}catch(e){};this.parentNode.hidden=true">Entendi</button>
+<div id="cookie" class="cookie" hidden role="dialog" aria-label="Privacidade e cookies">
+  <p>Usamos cookies e tecnologias semelhantes para exibir anúncios e medir a audiência. Os essenciais funcionam sempre; anúncios personalizados e medição só com a sua permissão. Saiba mais na <a href="/privacidade/">Política de Privacidade</a> e na <a href="/cookies/">Política de Cookies</a>.</p>
+  <div class="cookie-bt"><button type="button" class="sec" onclick="ffEscolha('essenciais')">Somente essenciais</button><button type="button" onclick="ffEscolha('all')">Aceitar todos</button></div>
 </div>
-<script>try{if(!localStorage.getItem('ck'))document.getElementById('cookie').hidden=false}catch(e){}</script>
+<script>
+window.ffEscolha=function(x){var antes=window.ffConsent.get();window.ffConsent.set(x);document.getElementById('cookie').hidden=true;
+if(x==='all'){window.ffMedir&&window.ffMedir();if(antes!=='all')location.reload()}else if(antes==='all'){location.reload()}};
+window.ffBanner=function(){if(window.ffGdpr)return;if(!window.ffConsent.get())document.getElementById('cookie').hidden=false};
+window.ffPreferencias=function(){if(window.ffGdpr&&window.googlefc&&googlefc.callbackQueue){googlefc.callbackQueue.push(googlefc.showRevocationMessage);return}document.getElementById('cookie').hidden=false};
+</script>
 <script src="/static/sort.js?v=1" defer></script>
 {% block scripts %}{% endblock %}
 </body>

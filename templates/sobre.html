@@ -1,14 +1,26 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
-{% block title %}Sobre a Faculfora{% endblock %}
-{% block desc %}A Faculfora reúne dados públicos oficiais para ajudar estudantes e famílias brasileiras a decidir onde fazer a faculdade.{% endblock %}
+{% block title %}Sobre a Faculfora: dados oficiais para escolher a faculdade{% endblock %}
+{% block desc %}Quem faz a Faculfora, por que o site existe, de onde vêm os dados e como ele se mantém independente de faculdades e anunciantes.{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Sobre", None)]) }}{% endblock %}
 {% block body %}
-<article class="prose">
+<article class="texto">
 <h1>Sobre a Faculfora</h1>
-<p>A Faculfora nasceu para responder duas perguntas que toda família brasileira faz antes de investir numa graduação no exterior: <strong>quanto custa</strong> e <strong>quanto rende</strong>.</p>
-<p>Em vez de rankings de prestígio, usamos dados públicos e oficiais: mensalidades e salários dos formados de cada universidade americana (Departamento de Educação dos EUA), regras de mensalidade da Europa (Eurydice e agências nacionais) e a oferta de cursos no Brasil (Censo da Educação Superior do INEP). Tudo convertido em reais pela cotação PTAX do Banco Central e atualizado automaticamente.</p>
-<p>A Faculfora é independente, não vende cursos e não é afiliada a nenhuma universidade ou agência de intercâmbio. O site é mantido por publicidade.</p>
-<p>Veja a <a href="/metodologia/">metodologia e as fontes</a> ou fale com a gente pela página de <a href="/contato/">contato</a>.</p>
+<p class="lead">A Faculfora reúne, num só lugar e em português, os dados públicos que ajudam a decidir onde e o que estudar: no Brasil e no exterior.</p>
+<p>Escolher uma faculdade costuma ser feito com base em propaganda, rankings de prestígio ou indicação de conhecidos. Os dados que realmente ajudam (qualidade medida pelo Enade, quantos alunos desistem, a nota de corte do Sisu, a mensalidade, o salário de quem se forma, o custo de estudar fora) existem, mas estão espalhados em planilhas de órgãos diferentes. A Faculfora junta essas bases, cruza por curso, cidade e instituição e apresenta tudo de forma comparável e gratuita.</p>
+<h2>O que você encontra aqui</h2>
+<ul>
+<li><a href="/faculdades/">Faculdades por curso e cidade</a>, com Enade, evasão, Sisu e mensalidade lado a lado, e o <a href="/ead/">ranking EAD</a>;</li>
+<li><a href="/sisu/">notas de corte do Sisu</a> com histórico desde 2019 e a ferramenta <a href="/sisu/onde-passo/">onde eu passo</a>;</li>
+<li>simuladores de <a href="/simulador-fies/">FIES</a>, <a href="/tenho-direito-prouni-fies/">elegibilidade ao ProUni/FIES</a> e <a href="/retorno-do-investimento/">retorno do investimento</a>;</li>
+<li><a href="/salarios/">salários de admissão</a> por profissão, estado e cidade;</li>
+<li>custos, vistos e bolsas para <a href="/eua/">EUA</a>, <a href="/estudar-na-europa/">Europa</a>, <a href="/portugal/cursos/">Portugal</a>, Canadá e Austrália.</li>
+</ul>
+<h2>Como trabalhamos</h2>
+<p>Usamos somente fontes oficiais, citadas em cada página, e atualizamos automaticamente a cada nova edição. Regras de qualidade, frequência de atualização e o processo de correção estão na <a href="/politica-editorial/">política editorial</a>; os cálculos, na <a href="/metodologia/">metodologia</a>; o histórico de mudanças e correções, em <a href="/novidades/">novidades</a>. Os dados também podem ser baixados em <a href="/dados-abertos/">dados abertos</a>.</p>
+<h2>Independência</h2>
+<p>A Faculfora é independente: não vende cursos, não recebe de faculdades, agências ou bancos e não publica conteúdo patrocinado. O site é mantido por anúncios do Google, sempre identificados como publicidade.</p>
+<h2>Fale com a equipe</h2>
+<p>Sugestões, correções e pedidos de instituições: <a href="mailto:{{ contato_email }}">{{ contato_email }}</a> ou a página de <a href="/contato/">contato</a>.</p>
 </article>
 {% endblock %}
