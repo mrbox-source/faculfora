@@ -411,3 +411,38 @@ def load_sisu_hist(pasta) -> dict:
                  int(r.vagas or 0) if not pd.isna(r.vagas) else 0, int(r.inscritos or 0) if not pd.isna(r.inscritos) else 0))
     log.info("Sisu histórico: %d edições, %d ofertas", len(eds), len(out))
     return {"ofertas": dict(out), "edicoes": sorted(set(eds))}
+
+
+# ======================================================================= CAPES: pós-graduação
+GRAU_CAPES = {"MESTRADO": "Mestrado", "DOUTORADO": "Doutorado", "MESTRADO/DOUTORADO": "Mestrado e doutorado",
+              "MESTRADO PROFISSIONAL": "Mestrado profissional", "DOUTORADO PROFISSIONAL": "Doutorado profissional",
+              "MESTRADO PROFISSIONAL/DOUTORADO PROFISSIONAL": "Mestrado e doutorado profissionais"}
+
+
+def load_capes(path) -> dict:
+    """Programas de pós-graduação stricto sensu em funcionamento, com o conceito CAPES (3 a 7)."""
+    if not path:
+        return {}
+    d = pd.read_csv(path, sep=";", encoding="latin-1", dtype=str, on_bad_lines="skip")
+    d.columns = [c.strip().upper() for c in d.columns]
+    if "DS_SITUACAO_PROGRAMA" in d:
+        d = d[d["DS_SITUACAO_PROGRAMA"].str.upper().str.strip() == "EM FUNCIONAMENTO"]
+    ano = int(pd.to_numeric(d["AN_BASE"], errors="coerce").max()) if "AN_BASE" in d else None
+    progs = []
+    for r in d.to_dict("records"):
+        nota = pd.to_numeric(r.get("CD_CONCEITO_PROGRAMA"), errors="coerce")
+        if pd.isna(nota):
+            continue
+        area = titulo(str(r.get("NM_AREA_AVALIACAO") or "")).strip()
+        progs.append({"cod": r.get("CD_PROGRAMA_IES"), "nome": titulo(str(r.get("NM_PROGRAMA_IES") or "")),
+                      "area": area, "area_slug": slugify(area), "grande": titulo(str(r.get("NM_GRANDE_AREA_CONHECIMENTO") or "")),
+                      "emec": str(r.get("CD_ENTIDADE_EMEC") or "").split(".")[0], "sigla": r.get("SG_ENTIDADE_ENSINO") or "",
+                      "ies": titulo(str(r.get("NM_ENTIDADE_ENSINO") or "")),
+                      "rede": "Pública" if str(r.get("DS_DEPENDENCIA_ADMINISTRATIVA", "")).upper().startswith("P\u00daB") else "Privada",
+                      "uf": r.get("SG_UF_PROGRAMA") or "", "municipio": titulo(str(r.get("NM_MUNICIPIO_PROGRAMA_IES") or "")),
+                      "modalidade": "Profissional" if str(r.get("NM_MODALIDADE_PROGRAMA", "")).upper().startswith("PROF") else "Acadêmico",
+                      "grau": GRAU_CAPES.get(str(r.get("NM_GRAU_PROGRAMA", "")).upper().strip(), titulo(str(r.get("NM_GRAU_PROGRAMA") or ""))),
+                      "doutorado": "DOUTORADO" in str(r.get("NM_GRAU_PROGRAMA", "")).upper(),
+                      "nota": int(nota), "inicio": r.get("AN_INICIO_PROGRAMA")})
+    log.info("CAPES %s: %d programas", ano, len(progs))
+    return {"ano": ano, "programas": progs}

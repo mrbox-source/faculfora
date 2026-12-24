@@ -67,3 +67,4 @@ SALARIO_MINIMO = _D.get("salario_minimo") or {"valor": 1621, "ano": 2026, "norma
 REGRAS = _D.get("prouni_fies_regras") or {}
 ENEM_PORTUGAL = _D.get("enem_portugal") or {"lista": []}
 REVALIDA_NUM = _D.get("revalida_numeros") or {}
+SISU_EDICAO = _D.get("sisu_edicao") or {}

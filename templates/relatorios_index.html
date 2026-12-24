@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Relatórios: o que mudou em cada edição do Sisu, ENEM e Censo{% endblock %}
+{% block desc %}Relatórios gerados automaticamente a cada nova edição dos dados oficiais, com as maiores mudanças em notas de corte e indicadores.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Relatórios", None)]) }}{% endblock %}
+{% block body %}
+<h1>Relatórios</h1>
+<p class="lead">A cada nova edição de uma base oficial, publicamos o que mudou.</p>
+<div class="cards">{% for x in itens %}<a class="card" href="{{ x.u }}"><strong>{{ x.t }}</strong><span>{{ x.d }}</span></a>{% endfor %}</div>
+{% endblock %}

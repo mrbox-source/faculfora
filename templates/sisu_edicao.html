@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% set sev = (eventos|selectattr("slug", "equalto", "sisu")|list)[0] if eventos|selectattr("slug", "equalto", "sisu")|list else none %}
+{% block title %}Sisu {{ ano }}: datas, regras, vagas e notas de corte{% endblock %}
+{% block desc %}Tudo sobre o Sisu {{ ano }}: inscrições{% for e in eventos if e.slug == "sisu" %} de {{ e.inicio|data }} a {{ e.fim|data }}{% endfor %}, notas do ENEM aceitas, resultado, lista de espera e as notas de corte da última edição para planejar sua inscrição.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), ("Sisu " ~ ano, None)]) }}{% endblock %}
+{% block body %}
+<h1>Sisu {{ ano }}: o que você precisa saber</h1>
+<p class="lead">{% if ed.edital %}O {{ ed.edital }} definiu as regras e o calendário. {% endif %}Aqui estão as datas, as regras principais e os números da última edição{% if base %} (Sisu {{ base }}){% endif %} para você planejar a inscrição.</p>
+<h2>Calendário</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Etapa</th><th>Data</th><th>Onde</th></tr></thead><tbody>
+{% for e in eventos %}<tr><td>{{ e.nome }}</td><td>{{ e.inicio|data }}{% if e.fim != e.inicio %} a {{ e.fim|data }}{% endif %}{% if e.estimado %} <span class="muted small">(previsão)</span>{% endif %}</td><td><a href="{{ e.url }}" rel="nofollow noopener" target="_blank">{{ e.onde }}</a></td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/calendario.ics">Adicione todas as datas ao seu calendário (.ics) →</a></p>
+<h2>Regras principais</h2>
+<ul>
+{% if ed.enem_aceitos %}<li>Valem as notas do ENEM de {{ ed.enem_aceitos|join(", ") }}; o sistema usa automaticamente a sua melhor edição.</li>{% endif %}
+<li>Inscrição gratuita, pela internet, com conta gov.br, no Portal Único de Acesso ao Ensino Superior.</li>
+{% if ed.opcoes %}<li>Você escolhe até {{ ed.opcoes }} opções de curso e pode mudá-las durante todo o período de inscrição.</li>{% endif %}
+{% if ed.etapas == 1 %}<li>Há uma única etapa de inscrição e uma única chamada regular; depois, a lista de espera.</li>{% endif %}
+<li>Quem zerou a redação ou fez o ENEM como treineiro não pode participar.</li>
+</ul>
+{% if ed.fonte %}<p class="muted small">Fonte: <a href="{{ ed.fonte }}" rel="nofollow noopener" target="_blank">Ministério da Educação</a>. Confira sempre o edital.</p>{% endif %}
+{{ m.ad() }}
+<h2>Prepare a escolha</h2>
+<div class="cards">
+<a class="card" href="/sisu/onde-passo/"><strong>Onde eu passo?</strong><span>Suas notas contra {{ n_ofertas|num }} ofertas</span></a>
+<a class="card" href="/sisu/quanto-preciso/"><strong>Quanto preciso tirar?</strong><span>Com os pesos de cada curso</span></a>
+<a class="card" href="/sisu/"><strong>Notas de corte por curso</strong><span>Com histórico desde {{ edicoes[0] if edicoes else "2019" }}</span></a>
+<a class="card" href="/resultado-enem-{{ ano - 1 }}/"><strong>Resultado do ENEM {{ ano - 1 }}</strong><span>O que fazer com a nota</span></a>
+</div>
+{% if disputados %}<h2>Cursos com as maiores notas de corte (Sisu {{ base }})</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Nota de corte média (AC)</th><th>Ofertas</th></tr></thead><tbody>
+{% for c in disputados %}<tr><td><a href="/sisu/curso/{{ c.slug }}/">{{ c.nome }}</a></td><td>{{ c.media|nota }}</td><td>{{ c.n }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% if concorridos %}<h2>Ofertas com mais candidatos por vaga (Sisu {{ base }})</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Instituição</th><th>Candidatos por vaga</th><th>Nota de corte</th></tr></thead><tbody>
+{% for o in concorridos %}<tr><td><a href="/sisu/{{ o.ies_slug }}/{{ o.slug }}/">{{ o.curso }}</a> <span class="muted small">{{ o.turno }}</span></td><td>{{ o.sigla or o.ies }} · {{ o.municipio }}/{{ o.uf }}</td><td>{{ (o.inscritos / o.vagas)|num(1) }}</td><td>{{ o.nota_ac|nota }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{{ m.faq([
+ ("Quando são as inscrições do Sisu " ~ ano|string ~ "?", (("De " ~ (sev.inicio|data) ~ " a " ~ (sev.fim|data)) if sev else "Datas ainda não publicadas") ~ ", pelo Portal Único de Acesso ao Ensino Superior."),
+ ("Quais notas do ENEM valem no Sisu " ~ ano|string ~ "?", ("As do ENEM de " ~ ed.enem_aceitos|join(", ") ~ ".") if ed.enem_aceitos else "Confira no edital do MEC."),
+ ("A nota de corte deste ano vai ser igual à do ano passado?", "Não necessariamente. Ela depende de quem se inscreve. Use o histórico desde 2019 na página de cada curso para ver como ela varia."),
+]) }}
+{% endblock %}

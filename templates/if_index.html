@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Institutos Federais: {{ tot.n|num }} cursos superiores gratuitos por estado{% endblock %}
+{% block desc %}Cursos de graduação gratuitos nos Institutos Federais e CEFETs: {{ tot.n|num }} cursos e {{ tot.vagas|num }} vagas por ano. Escolha o estado e veja cursos, cidades e notas.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Institutos Federais", None)]) }}{% endblock %}
+{% block body %}
+<h1>Institutos Federais: cursos superiores gratuitos</h1>
+<p class="lead">Os <a href="/glossario/#instituto-federal">Institutos Federais</a> e os CEFETs oferecem {{ tot.n|num }} cursos de graduação gratuitos, com {{ tot.vagas|num }} vagas por ano, muitos em cidades do interior sem universidade federal. Boa parte entra pelo Sisu.</p>
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable"><thead><tr><th>Estado</th><th>Cursos</th><th>Cidades</th><th>Vagas</th><th>Tecnológicos</th><th>Licenciaturas</th><th>Bacharelados</th></tr></thead><tbody>
+{% for u in ufs %}<tr><td><a href="/institutos-federais/{{ u.uf|lower }}/">{{ u.nome }}</a></td><td data-v="{{ u.st.n }}">{{ u.st.n }}</td><td data-v="{{ u.st.cidades }}">{{ u.st.cidades }}</td><td data-v="{{ u.st.vagas }}">{{ u.st.vagas|num }}</td><td>{{ u.st.grau["Tecnológico"] }}</td><td>{{ u.st.grau["Licenciatura"] }}</td><td>{{ u.st.grau["Bacharelado"] }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP, Censo da Educação Superior {{ ano }} (organização acadêmica: Instituto Federal ou CEFET). Os cursos técnicos de nível médio não estão incluídos; consulte a <a href="https://www.gov.br/mec/pt-br/pnp" rel="nofollow noopener" target="_blank">Plataforma Nilo Peçanha</a>.</p>
+{% endblock %}

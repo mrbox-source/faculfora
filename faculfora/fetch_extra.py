@@ -344,6 +344,30 @@ def cricos(raw: Path) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ CAPES (pós-graduação stricto sensu)
+CAPES_PKG = "2021-a-2024-programas-da-pos-graduacao-stricto-sensu-no-brasil"
+
+
+def capes(raw: Path):
+    """CSV mais recente de programas de pós-graduação (dados abertos CAPES); usa a cópia local se falhar."""
+    pasta = raw / "capes"
+    pasta.mkdir(parents=True, exist_ok=True)
+    try:
+        meta = json.loads(http_get(f"https://dadosabertos.capes.gov.br/api/3/action/package_show?id={CAPES_PKG}", timeout=60))
+        res = [r for r in meta["result"]["resources"]
+               if (r.get("format") or "").lower() == "csv" and re.search(r"prog-(\d{4})", r.get("url", ""))]
+        res.sort(key=lambda r: re.search(r"prog-(\d{4})", r["url"]).group(1))
+        if res:
+            url = res[-1]["url"]
+            dest = pasta / url.rsplit("/", 1)[-1]
+            if not dest.exists():
+                download(url, dest, timeout=300)
+    except Exception as e:  # noqa: BLE001
+        log.warning("CAPES: %s", e)
+    arqs = sorted(pasta.glob("*prog-*.csv"))
+    return arqs[-1] if arqs else None
+
+
 # ------------------------------------------------------------------ UNESCO UIS
 def uis_brasileiros(raw: Path):
     url = ("https://api.uis.unesco.org/api/public/data/indicators?indicator=26508&start=2015"
@@ -372,6 +396,7 @@ def fetch_extra(raw: Path, cbo_keep: set[str]) -> dict:
         "infocursos": _try("InfoCursos", infocursos, raw) or (None, None),
         "statcan": _try("StatCan", statcan, raw),
         "cricos": _try("CRICOS", cricos, raw) or {},
+        "capes": _try("CAPES", capes, raw),
         "uis": _try("UIS", uis_brasileiros, raw) or [],
     }
 
@@ -393,6 +418,7 @@ def _offline(raw: Path) -> dict:
         "caged": raw / "caged" if (raw / "caged").exists() else None,
         "infocursos": (g("infocursos/*.xlsx"), 2026),
         "statcan": g("statcan/*.zip"),
+        "capes": g("capes/*prog-*.csv"),
         "cricos": {k: v for k, v in (("courses", g("cricos/courses*.csv")), ("institutions", g("cricos/institutions*.csv")),
                                      ("locations", g("cricos/locations*.csv"))) if v},
         "uis": json.loads(uis.read_text()).get("records", []) if uis.exists() else [],

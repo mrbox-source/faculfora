@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Meus favoritos – Faculfora{% endblock %}
+{% block desc %}Cursos, faculdades e páginas que você salvou neste navegador.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Meus favoritos", None)]) }}{% endblock %}
+{% block body %}
+<h1>Meus favoritos</h1>
+<p class="lead">As páginas que você marcou com ☆ ficam salvas só neste navegador: nada é enviado para a Faculfora.</p>
+<div id="favs"><p class="muted">Você ainda não salvou nenhuma página. Use o botão "☆ Salvar" no topo de cursos, faculdades e notas de corte.</p></div>
+<p><button type="button" class="btn-sec" onclick="try{localStorage.removeItem('ff_favs');location.reload()}catch(e){}">Apagar todos</button></p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){var f=[];try{f=JSON.parse(localStorage.getItem('ff_favs')||'[]')}catch(e){}if(!f.length)return;
+var g={};f.forEach(function(x){var k=x.u.split('/')[1]||'outros';(g[k]=g[k]||[]).push(x)});
+document.getElementById('favs').innerHTML=Object.keys(g).map(function(k){return '<h2>'+({sisu:'Sisu',faculdades:'Faculdades por cidade',brasil:'Brasil','comparar-cursos':'Comparações','pos-graduacao':'Pós-graduação'}[k]||k)+'</h2><ul>'+g[k].map(function(x){return '<li><a href="'+x.u.replace(/"/g,'')+'">'+x.t.replace(/</g,'&lt;')+'</a></li>'}).join('')+'</ul>'}).join('');})();
+</script>{% endblock %}

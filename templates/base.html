@@ -24,7 +24,7 @@
 <link rel="alternate" hreflang="pt-BR" href="{{ site_url }}{{ url }}">
 <meta name="theme-color" content="#0f4c5c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/style.css?v=7">
+<link rel="stylesheet" href="/static/style.css?v=8">
 <script>
 /* Consentimento (LGPD/GDPR). Fora do EEE/Reino Unido/Suíça vale a escolha do banner próprio; dentro, a
    mensagem certificada do Google (TCF). Antes de qualquer escolha: anúncios não personalizados e sem
@@ -72,6 +72,7 @@ if(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'){var p=(d.pu
   </div>
 </header>
 <main class="wrap">
+{% if url and url.split("/")[1] in ("sisu", "faculdades", "brasil", "comparar-cursos", "pos-graduacao", "institutos-federais", "ead", "salarios", "universidade", "evasao", "enade") %}<div class="fav-wrap"><button type="button" id="fav-bt" class="fav" hidden aria-pressed="false">☆ Salvar</button> <a class="small" href="/favoritos/">Meus favoritos</a></div>{% endif %}
 {% block crumbs %}{% endblock %}
 {% block body %}{% endblock %}
 {% if url != "/" %}<aside class="revisao muted small">Página revisada em @@REVISADO@@ a partir de dados oficiais · <a href="/metodologia/">Fontes e método</a> · <a href="/politica-editorial/">Política editorial</a> · <a href="mailto:{{ contato_email }}?subject={{ ('Correção: ' ~ url)|urlencode }}">Encontrou um erro? Avise-nos</a></aside>{% endif %}
@@ -84,7 +85,7 @@ if(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'){var p=(d.pu
     </div>
     <div>
       <p><strong>Explorar</strong></p>
-      <a href="/sisu/">Notas de corte do Sisu</a><a href="/sisu/onde-passo/">Sisu: onde eu passo</a><a href="/faculdades/">Faculdades por cidade</a><a href="/ead/">Ranking EAD</a><a href="/faculdade-reconhecida-pelo-mec/">Reconhecida pelo MEC?</a><a href="/tenho-direito-prouni-fies/">Tenho direito ao ProUni/FIES?</a><a href="/simulador-fies/">Simulador do FIES</a><a href="/medicina-no-exterior-revalida/">Medicina no exterior</a><a href="/portugal/enem/">ENEM em Portugal</a><a href="/evasao/">Evasão por curso</a><a href="/enade/">Ranking Enade</a><a href="/retorno-do-investimento/">Retorno do investimento</a><a href="/bolsas-de-estudo-no-exterior/">Bolsas no exterior</a><a href="/brasil/instituicoes/">Ranking IGC das faculdades</a><a href="/salarios/">Salários por profissão</a><a href="/mensalidades/">Mensalidades por curso</a><a href="/enem/">ENEM por cidade</a><a href="/eua/">Universidades nos EUA</a><a href="/cursos/">Salários por curso nos EUA</a><a href="/estudar-na-europa/">Estudar na Europa</a><a href="/portugal/cursos/">Cursos em Portugal</a><a href="/brasileiros-no-exterior/">Brasileiros no exterior</a>
+      <a href="/sisu/">Notas de corte do Sisu</a><a href="/sisu/onde-passo/">Sisu: onde eu passo</a><a href="/sisu/quanto-preciso/">Sisu: quanto preciso tirar</a><a href="/comparar-cursos/">Comparar cursos</a><a href="/pos-graduacao/">Mestrado e doutorado (CAPES)</a><a href="/institutos-federais/">Institutos Federais</a><a href="/relatorios/">Relatórios</a><a href="/glossario/">Glossário</a><a href="/faculdades/">Faculdades por cidade</a><a href="/ead/">Ranking EAD</a><a href="/faculdade-reconhecida-pelo-mec/">Reconhecida pelo MEC?</a><a href="/tenho-direito-prouni-fies/">Tenho direito ao ProUni/FIES?</a><a href="/simulador-fies/">Simulador do FIES</a><a href="/medicina-no-exterior-revalida/">Medicina no exterior</a><a href="/portugal/enem/">ENEM em Portugal</a><a href="/evasao/">Evasão por curso</a><a href="/enade/">Ranking Enade</a><a href="/retorno-do-investimento/">Retorno do investimento</a><a href="/bolsas-de-estudo-no-exterior/">Bolsas no exterior</a><a href="/brasil/instituicoes/">Ranking IGC das faculdades</a><a href="/salarios/">Salários por profissão</a><a href="/mensalidades/">Mensalidades por curso</a><a href="/enem/">ENEM por cidade</a><a href="/eua/">Universidades nos EUA</a><a href="/cursos/">Salários por curso nos EUA</a><a href="/estudar-na-europa/">Estudar na Europa</a><a href="/portugal/cursos/">Cursos em Portugal</a><a href="/brasileiros-no-exterior/">Brasileiros no exterior</a>
     </div>
     <div>
       <p><strong>Faculfora</strong></p>
@@ -104,6 +105,7 @@ window.ffBanner=function(){if(window.ffGdpr)return;if(!window.ffConsent.get())do
 window.ffPreferencias=function(){if(window.ffGdpr&&window.googlefc&&googlefc.callbackQueue){googlefc.callbackQueue.push(googlefc.showRevocationMessage);return}document.getElementById('cookie').hidden=false};
 </script>
 <script src="/static/sort.js?v=1" defer></script>
+<script src="/static/fav.js?v=1" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

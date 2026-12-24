@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ nome }} em {{ c.mun }} – Faculfora</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="{{ site_url }}{{ c.url }}">
+<style>body{font:14px/1.4 system-ui,sans-serif;margin:0;padding:10px;color:#1d2a30}table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid #e4dfd3;text-align:left}th{font-size:12px;color:#5b6770}.src{font-size:12px;color:#5b6770;margin-top:8px}a{color:#0f4c5c}</style></head>
+<body><strong>Faculdades de {{ nome }} em {{ c.mun }} ({{ c.uf }})</strong>
+<table><thead><tr><th>Instituição</th><th>Rede</th><th>Enade</th><th>Evasão</th><th>Mensalidade</th></tr></thead><tbody>
+{% for i in c.ies[:15] %}<tr><td>{{ i.sigla or i.ies }}</td><td>{{ i.rede }}</td><td>{{ i.enade or "—" }}</td><td>{{ i.tda|pct100(0) if i.tda is not none else "—" }}</td><td>{{ i.mensalidade|reais if i.mensalidade else "—" }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="src">Dados: INEP e MEC · <a href="{{ site_url }}{{ c.url }}" target="_blank" rel="noopener">Comparativo completo na Faculfora</a></div></body></html>

@@ -223,6 +223,16 @@ CURSO_COLS = {
     "NO_CINE_AREA_GERAL", "QT_VG_TOTAL", "QT_INSCRITO_TOTAL", "QT_ING", "QT_MAT", "QT_CONC",
     "IN_GRATUITO", "CO_MUNICIPIO",
 }
+# perfil dos ingressantes (somas por curso; só as colunas presentes no arquivo são usadas)
+PERFIL_COLS = [
+    "QT_ING_FEM", "QT_ING_MASC", "QT_ING_DIURNO", "QT_ING_NOTURNO",
+    "QT_ING_0_17", "QT_ING_18_24", "QT_ING_25_29", "QT_ING_30_34", "QT_ING_35_39", "QT_ING_40_49", "QT_ING_50_59", "QT_ING_60_MAIS",
+    "QT_ING_BRANCA", "QT_ING_PRETA", "QT_ING_PARDA", "QT_ING_AMARELA", "QT_ING_INDIGENA", "QT_ING_CORND",
+    "QT_ING_DEFICIENTE", "QT_ING_NACESTRANG", "QT_ING_FINANC", "QT_ING_FIES", "QT_ING_PROUNII", "QT_ING_PROUNIP",
+    "QT_ING_RESERVA_VAGA", "QT_ING_PROCESCPUBLICA", "QT_ING_PROCESCPRIVADA", "QT_ING_ENEM", "QT_ING_VESTIBULAR",
+    "QT_ING_APOIO_SOCIAL", "QT_ING_ATIV_EXTRACURRICULAR",
+]
+CURSO_COLS |= set(PERFIL_COLS)
 IES_COLS = {"CO_IES", "NO_IES", "SG_IES", "SG_UF_IES", "NO_MUNICIPIO_IES", "TP_CATEGORIA_ADMINISTRATIVA", "TP_ORGANIZACAO_ACADEMICA"}
 GRAU = {1: "Bacharelado", 2: "Licenciatura", 3: "Tecnológico", 4: "Bacharelado e Licenciatura"}
 
@@ -326,6 +336,20 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
             "cursos_top": [{"slug": rot_slug.get(str(k).lower()), "nome": str(k), "mat": int(v)}
                            for k, v in g.groupby("NO_CINE_ROTULO")["QT_MAT"].sum().sort_values(ascending=False).head(30).items()],
         }
+    # perfil dos ingressantes por curso (Cine rótulo)
+    pcols = [c for c in PERFIL_COLS if c in cur.columns]
+    perfil = {}
+    if pcols:
+        tmp = cur[["NO_CINE_ROTULO", "QT_ING", "TP_REDE"] + pcols].copy()
+        for c in pcols:
+            tmp[c] = pd.to_numeric(tmp[c], errors="coerce").fillna(0)
+        for rot, g in tmp.groupby("NO_CINE_ROTULO"):
+            sl = rot_slug.get(str(rot).strip().lower())
+            ing = float(g["QT_ING"].sum())
+            if not sl or ing < 100:
+                continue
+            perfil[sl] = {"ing": int(ing), **{c[7:].lower(): int(g[c].sum()) for c in pcols},
+                          "ing_pub": int(g.loc[g["TP_REDE"] == 1, "QT_ING"].sum())}
     # cada curso ofertado (código e-MEC), para páginas por cidade, comparações e EAD
     inst = []
     if "CO_CURSO" in cur.columns:
@@ -343,8 +367,9 @@ def load_br(zpath: Path | None, ano: int | None) -> dict:
                 "municipio": str(r["NO_MUNICIPIO"]) if pd.notna(r.get("NO_MUNICIPIO")) else "",
                 "co_mun": str(int(float(r["CO_MUNICIPIO"]))) if pd.notna(r.get("CO_MUNICIPIO")) else "",
                 "rede": "Pública" if r.get("TP_REDE") == 1 else "Privada", "ead": r.get("TP_MODALIDADE_ENSINO") == 2,
+                "org": int(r["TP_ORGANIZACAO_ACADEMICA"]) if pd.notna(r.get("TP_ORGANIZACAO_ACADEMICA")) else None,
                 "gratuito": r.get("IN_GRATUITO") in (1, "1", 1.0),
                 "grau": GRAU.get(int(r["TP_GRAU_ACADEMICO"])) if pd.notna(r.get("TP_GRAU_ACADEMICO")) else "",
                 **{k: int(r[c]) if pd.notna(r.get(c)) else 0 for k, c in (("vagas", "QT_VG_TOTAL"), ("inscritos", "QT_INSCRITO_TOTAL"),
                                                              ("ing", "QT_ING"), ("mat", "QT_MAT"), ("conc", "QT_CONC"))}})
-    return {"cursos": cursos, "ano": ano, "curso_map": curso_map, "ies": ies_info, "instancias": inst}
+    return {"cursos": cursos, "ano": ano, "curso_map": curso_map, "ies": ies_info, "instancias": inst, "perfil": perfil}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Glossário: Enade, IDD, CPC, IGC, nota de corte, CAPES e mais{% endblock %}
+{% block desc %}O que significam as siglas e indicadores do ensino superior brasileiro: Enade, IDD, CPC, IGC, conceito CAPES, evasão, nota de corte, pesos do Sisu, ProUni, FIES e outros.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Glossário", None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>Glossário</h1>
+<p class="lead">Os termos que aparecem nas tabelas da Faculfora, explicados de forma simples.</p>
+<p class="small">{% for t, sl, d in termos %}<a href="#{{ sl }}">{{ t }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<dl class="glossario">{% for t, sl, d in termos %}<dt id="{{ sl }}">{{ t }}</dt><dd>{{ d }}</dd>{% endfor %}</dl>
+</article>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTermSet","name":"Glossário do ensino superior – Faculfora","hasDefinedTerm":[{% for t, sl, d in termos %}{"@type":"DefinedTerm","name":{{ t|tojson }},"description":{{ d|tojson }},"url":"{{ site_url }}/glossario/#{{ sl }}"}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+{% endblock %}

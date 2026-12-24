@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Institutos Federais em {{ uf_nome }}: {{ st.n }} cursos superiores gratuitos{% endblock %}
+{% block desc %}{{ st.n }} cursos de graduação gratuitos em Institutos Federais e CEFETs de {{ uf_nome }}, em {{ st.cidades }} cidades, com vagas, concorrência, nota do Sisu, Enade e evasão.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Institutos Federais", "/institutos-federais/"), (uf_nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>Institutos Federais em {{ uf_nome }}</h1>
+<div class="grid4">{{ m.stat("Cursos gratuitos", st.n) }}{{ m.stat("Cidades", st.cidades) }}{{ m.stat("Vagas por ano", st.vagas|num) }}{{ m.stat("Tecnológicos", st.grau["Tecnológico"], "2 a 3 anos") }}</div>
+<input class="filtro" type="search" placeholder="Filtrar curso ou cidade…" oninput="for(const r of document.querySelectorAll('#ifu tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable" id="ifu"><thead><tr><th>Curso</th><th>Instituição</th><th>Cidade</th><th>Grau</th><th>Vagas</th><th>Candidatos/vaga</th><th>Nota Sisu</th><th>Enade</th><th>Evasão</th></tr></thead><tbody>
+{% for r in lst %}<tr><td>{{ r.curso }}{% if r.ead %} <span class="tag">EAD</span>{% endif %}</td><td>{% if r.url %}<a href="{{ r.url }}">{{ r.sigla or r.ies }}</a>{% else %}{{ r.sigla or r.ies }}{% endif %}</td><td>{{ r.municipio }}</td><td>{{ r.grau }}</td><td data-v="{{ r.vagas }}">{{ r.vagas|num }}</td><td data-v="{{ (r.inscritos / r.vagas) if r.vagas else 0 }}">{{ ((r.inscritos / r.vagas)|num(1)) if r.vagas else "—" }}</td><td data-v="{{ r.sisu or 0 }}">{% if r.sisu_url %}<a href="{{ r.sisu_url }}">{{ r.sisu|nota }}</a>{% else %}—{% endif %}</td><td>{{ r.enade or "—" }}</td><td data-v="{{ r.tda if r.tda is not none else 999 }}">{{ r.tda|pct100(0) if r.tda is not none else "—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: INEP – Censo {{ ano }}, Enade e Indicadores de Trajetória; MEC – Sisu. Cursos técnicos de nível médio não incluídos.</p>
+{% endblock %}

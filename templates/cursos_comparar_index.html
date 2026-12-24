@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Comparar cursos: salário, evasão, concorrência e nota do Sisu{% endblock %}
+{% block desc %}Escolha dois cursos de graduação e compare salário de admissão, desistência, candidatos por vaga, nota de corte do Sisu, mensalidade e perfil dos calouros, com dados oficiais.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Ferramentas", "/ferramentas/"), ("Comparar cursos", None)]) }}{% endblock %}
+{% block body %}
+<h1>Comparar cursos</h1>
+<p class="lead">Em dúvida entre dois cursos? Escolha e veja os números oficiais lado a lado.</p>
+<form class="sim" onsubmit="return false"><label>Curso A <select id="ca">{% for f in lista %}<option value="{{ f.slug }}"{% if f.slug == "direito" %} selected{% endif %}>{{ f.nome }}</option>{% endfor %}</select></label>
+<label>Curso B <select id="cb">{% for f in lista %}<option value="{{ f.slug }}"{% if f.slug == "administracao" %} selected{% endif %}>{{ f.nome }}</option>{% endfor %}</select></label></form>
+<div id="cmp"></div>
+{{ m.ad() }}
+<h2>Comparações mais procuradas</h2>
+<div class="cards">{% for a, b in pares %}<a class="card" href="/comparar-cursos/{{ a }}-ou-{{ b }}/"><strong>{{ nomes[a] }} ou {{ nomes[b] }}</strong></a>{% endfor %}</div>
+<p class="muted small">Fontes: INEP, MEC e MTE. Detalhes na <a href="/metodologia/">metodologia</a>.</p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){var D=null,a=document.getElementById('ca'),b=document.getElementById('cb'),o=document.getElementById('cmp');
+var R=function(v){return v==null?'—':'R$ '+Math.round(v).toLocaleString('pt-BR')},P=function(v){return v==null?'—':Math.round(v)+'%'},N=function(v,d){return v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:d||0})};
+function row(t,x,y,f){return '<tr><td>'+t+'</td><td>'+f(x)+'</td><td>'+f(y)+'</td></tr>'}
+function run(){if(!D)return;var x=D[a.value],y=D[b.value];if(!x||!y)return;
+o.innerHTML='<div class="scroll"><table class="t"><thead><tr><th></th><th>'+x.nome+'</th><th>'+y.nome+'</th></tr></thead><tbody>'+row('Salário mediano de admissão',x.salario,y.salario,R)+row('Desistência',x.tda,y.tda,P)+row('Concluíram',x.tca,y.tca,P)+row('Candidatos por vaga',x.conc,y.conc,function(v){return N(v,1)})+row('Nota de corte mediana no Sisu',x.sisu,y.sisu,function(v){return N(v,2)})+row('Mensalidade mediana (FIES)',x.mensalidade,y.mensalidade,R)+row('Vagas por ano',x.vagas,y.vagas,N)+row('Calouros por ano',x.ingressantes,y.ingressantes,N)+'</tbody></table></div>';}
+fetch('/dados/cursos-comparar.json').then(function(r){return r.json()}).then(function(d){D=d;run()});a.onchange=b.onchange=run;})();
+</script>{% endblock %}

@@ -92,3 +92,13 @@ table.t.leg td,table.t.leg th{vertical-align:top}
 .timeline{list-style:none;padding:0}.timeline li{border-left:3px solid #e4dfd3;padding:6px 0 10px 14px;margin:0}
 .timeline time{font-weight:700}.timeline .tag{display:inline-block;font-size:.75rem;background:#eef4f5;border-radius:6px;padding:1px 8px;margin-left:6px}
 .timeline p{margin:4px 0 0}
+.fav-wrap{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:10px 0 -6px}
+.fav{background:#fff;border:1px solid #cfc9bd;border-radius:999px;padding:4px 12px;cursor:pointer;font-weight:600}
+.fav[aria-pressed=true]{background:#fff7e6;border-color:var(--gold)}
+.tag{display:inline-block;font-size:.72rem;background:#eef4f5;border-radius:6px;padding:1px 6px}
+dl.glossario dt{font-weight:700;margin-top:16px;font-size:1.05rem}dl.glossario dd{margin:4px 0 0}
+.lista-op{list-style:none;padding:0}.lista-op li{padding:6px 0;border-bottom:1px solid #eee}
+.embed-code{width:100%;font-family:monospace;font-size:.8rem;padding:8px;box-sizing:border-box}
+.btn-sec{background:#fff;border:1px solid #cfc9bd;border-radius:8px;padding:6px 12px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.barra{display:inline-block;height:8px;background:var(--gold);border-radius:4px;vertical-align:middle;max-width:60%}

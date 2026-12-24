@@ -22,14 +22,14 @@ for i in range(80):
 with zipfile.ZipFile(root/"scorecard"/"Most-Recent-Cohorts-Field-of-Study_10152026.zip","w") as z:
     z.writestr("Most-Recent-Cohorts-Field-of-Study.csv", "\n".join(fr))
 # INEP
-cc = ["NU_ANO_CENSO","NO_REGIAO","SG_UF","NO_MUNICIPIO","TP_REDE","CO_IES","NO_CURSO","CO_CURSO","TP_NIVEL_ACADEMICO","TP_GRAU_ACADEMICO","TP_MODALIDADE_ENSINO","CO_CINE_ROTULO","NO_CINE_ROTULO","CO_CINE_AREA_DETALHADA","NO_CINE_AREA_DETALHADA","NO_CINE_AREA_GERAL","QT_VG_TOTAL","QT_INSCRITO_TOTAL","QT_ING","QT_MAT","QT_CONC","CO_MUNICIPIO"]
+cc = ["NU_ANO_CENSO","NO_REGIAO","SG_UF","NO_MUNICIPIO","TP_REDE","CO_IES","NO_CURSO","CO_CURSO","TP_NIVEL_ACADEMICO","TP_GRAU_ACADEMICO","TP_MODALIDADE_ENSINO","CO_CINE_ROTULO","NO_CINE_ROTULO","CO_CINE_AREA_DETALHADA","NO_CINE_AREA_DETALHADA","NO_CINE_AREA_GERAL","QT_VG_TOTAL","QT_INSCRITO_TOTAL","QT_ING","QT_MAT","QT_CONC","CO_MUNICIPIO","QT_ING_FEM","QT_ING_MASC","QT_ING_18_24","QT_ING_25_29","QT_ING_30_34","QT_ING_NOTURNO","QT_ING_PROCESCPUBLICA","QT_ING_RESERVA_VAGA","QT_ING_FIES","QT_ING_PROUNII","QT_ING_PRETA","QT_ING_PARDA","QT_ING_BRANCA"]
 cr = [";".join(cc)]
 rot = [("0614C01","Ciência da computação","0614","Ciência da computação"),("0421D01","Direito","0421","Direito"),("0912M01","Medicina","0912","Medicina"),("0413A01","Administração","0413","Gestão e administração")]
 for k in range(600):
     r = random.choice(rot); uf = random.choice(["SP","RJ","MG","BA","RS"])
-    cr.append(";".join(str(x) for x in [2025,"Sudeste",uf,{"SP":"São Paulo","RJ":"Rio de Janeiro","MG":"Belo Horizonte","BA":"Salvador","RS":"Porto Alegre"}[uf],random.choice([1,2]),random.randint(1,40),r[1].upper(),k,1,1,random.choice([1,2]),r[0],r[1],r[3] and r[2],r[3],"Área geral",random.randint(20,300),random.randint(20,3000),random.randint(10,200),random.randint(50,900),random.randint(5,150),{"SP":3550308,"RJ":3304557,"MG":3106200,"BA":2927408,"RS":4314902}[uf]]))
-ic = ["CO_IES","NO_IES","SG_IES"]
-ir = [";".join(ic)] + [f"{i};Universidade Federal Teste {i};UFT{i}" for i in range(1,41)]
+    cr.append(";".join(str(x) for x in [2025,"Sudeste",uf,{"SP":"São Paulo","RJ":"Rio de Janeiro","MG":"Belo Horizonte","BA":"Salvador","RS":"Porto Alegre"}[uf],random.choice([1,2]),random.randint(1,40),r[1].upper(),k,1,1,random.choice([1,2]),r[0],r[1],r[3] and r[2],r[3],"Área geral",random.randint(20,300),random.randint(20,3000),random.randint(10,200),random.randint(50,900),random.randint(5,150),{"SP":3550308,"RJ":3304557,"MG":3106200,"BA":2927408,"RS":4314902}[uf]]+[random.randint(0,60) for _ in range(13)]))
+ic = ["CO_IES","NO_IES","SG_IES","TP_ORGANIZACAO_ACADEMICA"]
+ir = [";".join(ic)] + [f"{i};Universidade Federal Teste {i};UFT{i};{4 if i % 7 == 0 else 1}" for i in range(1,41)]
 with zipfile.ZipFile(root/"inep"/"microdados_censo_educacao_superior_2025.zip","w") as z:
     z.writestr("microdados_censo_educacao_superior_2025/dados/MICRODADOS_CADASTRO_CURSOS_2025.CSV", "\n".join(cr).encode("latin-1"))
     z.writestr("microdados_censo_educacao_superior_2025/dados/MICRODADOS_ED_SUP_IES_2025.CSV", "\n".join(ir).encode("latin-1"))

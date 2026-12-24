@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Mestrado e doutorado em {{ area }}: {{ st.n }} programas e notas CAPES{% endblock %}
+{% block desc %}{{ st.n }} programas de pós-graduação em {{ area }}, {{ st.top }} com nota 6 ou 7 na CAPES e {{ st.doutorado }} com doutorado. Veja a nota de cada programa, a instituição e a cidade.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Pós-graduação", "/pos-graduacao/"), (area, None)]) }}{% endblock %}
+{% block body %}
+<h1>Mestrado e doutorado em {{ area }}</h1>
+<div class="grid4">{{ m.stat("Programas", st.n) }}{{ m.stat("Nota 6 ou 7", st.top, "padrão internacional") }}{{ m.stat("Com doutorado", st.doutorado) }}{{ m.stat("Em instituições públicas", st.publica) }}</div>
+<input class="filtro" type="search" placeholder="Filtrar por instituição, cidade ou estado…" oninput="for(const r of document.querySelectorAll('#pa tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
+{{ m.ad() }}
+<div class="scroll"><table class="t sortable" id="pa"><thead><tr><th>Programa</th><th>Instituição</th><th>Cidade</th><th>Nível</th><th>Nota CAPES</th></tr></thead><tbody>
+{% for p in progs %}<tr><td>{{ p.nome }}{% if p.modalidade == "Profissional" %} <span class="tag">profissional</span>{% endif %}</td><td>{% if p.url %}<a href="{{ p.url }}">{{ p.sigla or p.ies }}</a>{% else %}{{ p.sigla or p.ies }}{% endif %}<div class="muted small">{{ p.rede }}</div></td><td>{{ p.municipio }}/{{ p.uf }}</td><td>{{ p.grau }}</td><td data-v="{{ p.nota }}"><strong>{{ p.nota }}</strong></td></tr>{% endfor %}
+</tbody></table></div>
+{{ m.faq([
+ ("Qual o melhor mestrado ou doutorado em " ~ area ~ "?", ("Pela avaliação da CAPES, " ~ st.top|string ~ " programas têm nota 6 ou 7, o padrão internacional. O mais bem avaliado da lista é " ~ progs[0].nome ~ " (" ~ (progs[0].sigla or progs[0].ies) ~ "), com nota " ~ progs[0].nota|string ~ ".") if progs else ""),
+ ("O que significa a nota CAPES?", "A CAPES avalia os programas de 3 a 7. Nota 3 é o mínimo para funcionar; 5 é a nota máxima para programas só de mestrado; 6 e 7 indicam desempenho de nível internacional."),
+]) }}
+<p class="muted small">Fonte: CAPES, dados abertos — programas em funcionamento, ano-base {{ ano }}.</p>
+{% endblock %}

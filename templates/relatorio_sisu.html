@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ r.titulo }}{% endblock %}
+{% block desc %}Relatório automático com dados oficiais do MEC: {{ r.resumo }} Veja as maiores altas e quedas de nota de corte por curso e universidade.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Relatórios", "/relatorios/"), ("Sisu " ~ r.ano, None)]) }}{% endblock %}
+{% block body %}
+<article>
+<h1>{{ r.titulo }}</h1>
+<p class="lead">Comparamos a nota de corte da ampla concorrência de {{ r.n|num }} ofertas que estiveram no Sisu {{ r.ano }} e no Sisu {{ r.ant }}. Em {{ r.pct_subiu|num(0) }}% delas a nota subiu; a variação mediana foi de {{ "%+.1f"|format(r.mediana)|replace(".", ",") }} pontos.</p>
+<div class="grid3">{{ m.stat("Ofertas comparadas", r.n|num) }}{{ m.stat("Nota de corte subiu", r.pct_subiu|num(0) ~ "%") }}{{ m.stat("Variação mediana", "%+.1f"|format(r.mediana)|replace(".", ","), "pontos") }}</div>
+{{ m.ad() }}
+{% if r.cursos_altas %}<h2>Cursos em que a nota de corte mais subiu</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Variação mediana</th><th>Ofertas</th></tr></thead><tbody>
+{% for c in r.cursos_altas %}<tr><td><a href="/brasil/curso/{{ c.slug }}/">{{ c.nome }}</a></td><td>{{ "%+.1f"|format(c.dif)|replace(".", ",") }}</td><td>{{ c.n }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Cursos em que a nota de corte mais caiu</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Variação mediana</th><th>Ofertas</th></tr></thead><tbody>
+{% for c in r.cursos_quedas %}<tr><td><a href="/brasil/curso/{{ c.slug }}/">{{ c.nome }}</a></td><td>{{ "%+.1f"|format(c.dif)|replace(".", ",") }}</td><td>{{ c.n }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+<h2>As 20 maiores altas</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Instituição</th><th>{{ r.ant }}</th><th>{{ r.ano }}</th><th>Variação</th></tr></thead><tbody>
+{% for o in r.altas %}<tr><td><a href="/sisu/{{ o.ies_slug }}/{{ o.slug }}/">{{ o.curso }}</a> <span class="muted small">{{ o.turno }}</span></td><td>{{ o.sigla or o.ies }} · {{ o.municipio }}/{{ o.uf }}</td><td>{{ o.antes|nota }}</td><td>{{ o.nota_ac|nota }}</td><td>{{ "%+.1f"|format(o.dif)|replace(".", ",") }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>As 20 maiores quedas</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Curso</th><th>Instituição</th><th>{{ r.ant }}</th><th>{{ r.ano }}</th><th>Variação</th></tr></thead><tbody>
+{% for o in r.quedas %}<tr><td><a href="/sisu/{{ o.ies_slug }}/{{ o.slug }}/">{{ o.curso }}</a> <span class="muted small">{{ o.turno }}</span></td><td>{{ o.sigla or o.ies }} · {{ o.municipio }}/{{ o.uf }}</td><td>{{ o.antes|nota }}</td><td>{{ o.nota_ac|nota }}</td><td>{{ "%+.1f"|format(o.dif)|replace(".", ",") }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Método</h2>
+<p>Usamos as planilhas oficiais de inscrições e notas de corte do MEC. Comparamos apenas ofertas com o mesmo código de curso e turno nas duas edições, pela nota de corte da ampla concorrência (quando a edição anterior teve dois semestres, vale a maior nota). Variações grandes podem refletir mudança de pesos, de vagas ou de modalidade de oferta.</p>
+</article>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":{{ r.titulo|tojson }},"description":{{ r.resumo|tojson }},"inLanguage":"pt-BR","author":{"@type":"Organization","name":"Faculfora","url":"{{ site_url }}/"},"publisher":{"@type":"Organization","name":"Faculfora"},"isBasedOn":"https://www.gov.br/mec/pt-br/sisu/documentos"}</script>
+{% endblock %}

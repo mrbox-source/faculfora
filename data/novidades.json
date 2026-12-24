@@ -1,6 +1,11 @@
 [
  {
   "data": "2026-12-24",
+  "tipo": "Novo",
+  "texto": "Sisu 2027 e resultado do ENEM 2026 (datas oficiais do edital do MEC), \"quanto preciso tirar\" com os pesos de cada curso, comparador de cursos, perfil dos calouros em cada curso, mestrado e doutorado com notas CAPES, Institutos Federais por estado, relatório automático das notas de corte do Sisu, glossário, favoritos salvos no navegador e tabelas que escolas e jornalistas podem incorporar."
+ },
+ {
+  "data": "2026-12-24",
   "tipo": "Privacidade",
   "texto": "Nova Política de Privacidade e Política de Cookies (LGPD e GDPR). Aviso de cookies com opção \"Somente essenciais\": sem escolha, anúncios sem personalização e sem ferramentas de medição. Página de política editorial e registro público de correções."
  },

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Sisu: quanto preciso tirar em cada prova para passar?{% endblock %}
+{% block desc %}Escolha o curso e veja a média que você precisa nas provas que ainda faltam (ou em todas) para alcançar a nota de corte do Sisu, já com os pesos de cada prova.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), ("Quanto preciso tirar", None)]) }}{% endblock %}
+{% block body %}
+<h1>Quanto preciso tirar em cada prova?</h1>
+<p class="lead">Busque o curso, preencha as notas que já sabe (ou que espera tirar) e deixe em branco as outras: calculamos quanto você precisa nas provas restantes para chegar à última nota de corte do Sisu{% if ano %} {{ ano }}{% endif %}, com os pesos do curso.</p>
+<form class="sim" id="qp" onsubmit="return false">
+<label>Curso, instituição ou cidade <input type="search" id="qp-q" placeholder="Ex.: medicina ufmg" autocomplete="off"></label>
+<label>Modalidade <select id="qp-mod"><option value="AC">Ampla concorrência</option><option value="LI_EP">Escola pública (qualquer renda)</option><option value="LB_EP">Escola pública, baixa renda</option><option value="LI_PPI">Escola pública + PPI</option><option value="LB_PPI">Escola pública + PPI + baixa renda</option><option value="LI_PCD">Escola pública + PcD</option><option value="LB_PCD">Escola pública + PcD + baixa renda</option></select></label>
+</form>
+<div id="qp-lista"></div>
+<form class="sim" id="qp-n" hidden onsubmit="return false">
+<p id="qp-curso"><strong></strong></p>
+<label>Redação <input type="number" data-i="4" min="0" max="1000" step="0.1"></label>
+<label>Linguagens <input type="number" data-i="2" min="0" max="1000" step="0.1"></label>
+<label>Humanas <input type="number" data-i="1" min="0" max="1000" step="0.1"></label>
+<label>Natureza <input type="number" data-i="0" min="0" max="1000" step="0.1"></label>
+<label>Matemática <input type="number" data-i="3" min="0" max="1000" step="0.1"></label>
+</form>
+<div id="qp-out" class="callout" hidden></div>
+{{ m.ad() }}
+<h2>Como o cálculo funciona</h2>
+<p>A nota do Sisu é a <a href="/glossario/#media-ponderada">média ponderada</a> das cinco provas do ENEM com os <a href="/glossario/#peso">pesos</a> definidos pelo curso. Com as notas que você informou, calculamos a média que falta nas demais provas para igualar a nota de corte da última edição. Notas de corte mudam a cada ano: veja o <a href="/sisu/">histórico</a> e a chance estimada na página de cada curso.</p>
+<p><a href="/sisu/onde-passo/">Já tem as cinco notas? Veja onde você passaria →</a></p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){var D=null,sel=null,q=document.getElementById('qp-q'),lista=document.getElementById('qp-lista'),mod=document.getElementById('qp-mod'),fn=document.getElementById('qp-n'),out=document.getElementById('qp-out');
+var NM=['Natureza','Humanas','Linguagens','Matemática','Redação'];var norm=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};var f2=function(v){return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+function load(cb){if(D)return cb();fetch('/sisu/onde-passo.json').then(function(r){return r.json()}).then(function(d){D=d;cb()})}
+function busca(){var t=norm(q.value.trim());if(t.length<3){lista.innerHTML='';return}load(function(){var ws=t.split(/\s+/),r=[];for(var i=0;i<D.length&&r.length<30;i++){var k=norm(D[i].t+' '+D[i].l);if(ws.every(function(w){return k.indexOf(w)>=0}))r.push(i)}
+lista.innerHTML=r.length?'<ul class="lista-op">'+r.map(function(i){return '<li><a href="#" data-i="'+i+'">'+D[i].t+'</a> <span class="muted small">'+D[i].l+'</span></li>'}).join('')+'</ul>':'<p class="muted">Nada encontrado.</p>';
+lista.querySelectorAll('a[data-i]').forEach(function(a){a.onclick=function(e){e.preventDefault();sel=D[+a.dataset.i];lista.innerHTML='';fn.hidden=false;fn.querySelector('#qp-curso strong').textContent=sel.t+' · '+sel.l;calc()}})})}
+function calc(){if(!sel)return;var md=mod.value,c=sel.c[md]||sel.c[{LB_PPI:'LB_PP',LI_PPI:'LI_PP'}[md]]||sel.c.AC,usou=sel.c[md]?md:'AC';var conh=0,wk=0,wu=0,falt=[];
+fn.querySelectorAll('input').forEach(function(i){var j=+i.dataset.i,v=parseFloat(i.value);if(isNaN(v)){wu+=sel.p[j];falt.push(j)}else{conh+=v*sel.p[j];wk+=sel.p[j]}});
+var W=wk+wu,txt='Nota de corte ('+(usou==='AC'?'ampla concorrência':usou)+'): <strong>'+f2(c)+'</strong>. ';
+if(!wu){var mm=conh/W;txt+='Sua média ponderada: <strong>'+f2(mm)+'</strong> — '+(mm>=c?'acima da nota de corte ('+f2(mm-c)+' pontos de folga).':'faltam <strong>'+f2(c-mm)+'</strong> pontos.')}
+else{var need=(c*W-conh)/wu;txt+=(wk?'Com as notas informadas, você precisa de média ':'Você precisa de média ')+'<strong>'+f2(Math.max(0,need))+'</strong> em '+falt.map(function(j){return NM[j]}).join(', ')+'.'+(need>1000?' Acima de 1.000: não é possível só com essas provas.':'')}
+var mins=[];for(var j=0;j<5;j++)if(sel.m[j])mins.push(NM[j]+' ≥ '+sel.m[j]);if(mins.length)txt+='<br>O curso exige nota mínima: '+mins.join(', ')+'.';if(sel.mm)txt+='<br>Média mínima exigida: '+sel.mm+'.';
+txt+='<br><a href="'+sel.u+'">Ver histórico e chance deste curso →</a>';out.innerHTML=txt;out.hidden=false}
+q.addEventListener('input',function(){clearTimeout(q._t);q._t=setTimeout(busca,200)});mod.onchange=calc;fn.querySelectorAll('input').forEach(function(i){i.addEventListener('input',calc)});})();
+</script>{% endblock %}

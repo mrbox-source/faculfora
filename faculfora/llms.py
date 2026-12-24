@@ -8,6 +8,9 @@ from pathlib import Path
 
 # (prefixo regex da URL de detalhe, título da seção, descrição do tipo de página)
 TIPOS = [
+    (r"^/comparar-cursos/[^/]+-ou-[^/]+/$", "Comparações entre cursos", "dois cursos de graduação lado a lado com dados oficiais"),
+    (r"^/pos-graduacao/[^/]+/$", "Pós-graduação por área", "programas de mestrado e doutorado da área com nota CAPES"),
+    (r"^/institutos-federais/[a-z]{2}/$", "Institutos Federais por estado", "cursos superiores gratuitos com vagas, Sisu, Enade e evasão"),
     (r"^/faculdades/[^/]+/[^/]+/[^/]+-ou-[^/]+/$", "Comparações entre faculdades brasileiras", "duas instituições do mesmo curso e cidade lado a lado: Enade, IDD, evasão, Sisu e mensalidade"),
     (r"^/faculdades/[^/]+/[^/]+/$", "Faculdades por curso e cidade", "todas as instituições de um curso presencial numa cidade, com Enade, evasão, nota do Sisu e mensalidade"),
     (r"^/faculdades/[^/]+/$", "Faculdades por curso", "cidades com 3 ou mais instituições oferecendo o curso"),
@@ -34,6 +37,12 @@ TIPOS = [
 ]
 
 HUBS = [
+    ("/comparar-cursos/", "Comparar cursos", "salário de admissão, evasão, concorrência, Sisu e perfil dos calouros de dois cursos"),
+    ("/sisu/quanto-preciso/", "Sisu: quanto preciso tirar", "nota necessária nas provas restantes com os pesos de cada curso"),
+    ("/pos-graduacao/", "Mestrado e doutorado", "todos os programas stricto sensu com nota CAPES"),
+    ("/institutos-federais/", "Institutos Federais", "cursos superiores gratuitos por estado"),
+    ("/relatorios/", "Relatórios", "o que mudou em cada nova edição dos dados (ex.: notas de corte do Sisu)"),
+    ("/glossario/", "Glossário", "Enade, IDD, CPC, IGC, conceito CAPES, nota de corte e outros termos"),
     ("/faculdades/", "Faculdades por curso e cidade", "comparativos com Enade, evasão, Sisu e mensalidade"),
     ("/ead/", "Ranking de faculdades EAD", "melhores cursos a distância por Enade e evasão"),
     ("/faculdade-reconhecida-pelo-mec/", "Faculdade reconhecida pelo MEC?", "busca nas instituições do Censo do INEP com IGC"),

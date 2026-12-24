@@ -46,6 +46,11 @@ def _ed_key(e: str):
 # ======================================================================= enriquecimento
 def enrich_mais(us: dict, br: dict, ex: dict):
     """Roda antes da renderização: histórico do Sisu nas ofertas e páginas de UF nos salários."""
+    try:
+        from .render_quarta import enrich_quarta
+        enrich_quarta(br)
+    except Exception:  # noqa: BLE001
+        log.exception("enrich_quarta falhou")
     sisu = ex.get("sisu") or {}
     hist = (ex.get("sisu_hist") or {}).get("ofertas", {})
     ano = sisu.get("ano")
@@ -128,6 +133,7 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
     idx = []
     hoje = dt.date.today()
     linhas = _linhas(br, ex)
+    br["_linhas_mais"] = linhas
     nome_curso = {c["slug"]: c["nome"] for c in br.get("cursos", [])}
     ano_censo = br.get("ano")
     ano_enade = max((r["enade_ano"] for r in linhas if r["enade_ano"]), default=None)
@@ -211,6 +217,7 @@ def build_mais(s, us: dict, br: dict, ex: dict) -> list:
             fraca = not c["st"]["com_enade"] and c["st"]["tda"] is None
             s.page(c["url"], "faculdade_cidade.html", 0.5, c=c, nome=nome, slug=slug, outras=outras, fonte=fonte,
                    ead_ok=slug in ead_ok, noindex=fraca)
+            s.page(f"/embed{c['url']}", "embed_cidade.html", 0, sitemap=False, c=c, nome=nome)
             n_cidades += 1
         s.page(f"/faculdades/{slug}/", "faculdade_curso.html", 0.6, nome=nome, slug=slug, cidades=cidades, fonte=fonte)
         idx.append({"t": f"Faculdade de {nome} por cidade", "u": f"/faculdades/{slug}/", "k": "Faculdades"})

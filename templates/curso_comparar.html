@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ a.nome }} ou {{ b.nome }}? Salário, evasão, vagas e Sisu comparados{% endblock %}
+{% block desc %}{{ a.nome }} x {{ b.nome }} com dados oficiais: {% if a.salario and b.salario %}salário de admissão {{ a.salario|reais }} x {{ b.salario|reais }}, {% endif %}desistência {{ a.tda|pct100(0) }} x {{ b.tda|pct100(0) }}, concorrência e nota de corte no Sisu.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Comparar cursos", "/comparar-cursos/"), (a.nome ~ " ou " ~ b.nome, None)]) }}{% endblock %}
+{% block body %}
+<h1>{{ a.nome }} ou {{ b.nome }}?</h1>
+<p class="lead">Os dois cursos lado a lado, com números oficiais do INEP, do MEC e do Ministério do Trabalho. ✔ marca o melhor resultado em cada linha quando há dado para os dois.</p>
+{% macro ck(x, y, maior=true) %}{% if x is not none and y is not none and x != y and ((x > y) == maior) %} ✔{% endif %}{% endmacro %}
+<div class="scroll"><table class="t"><thead><tr><th></th><th>{{ a.nome }}</th><th>{{ b.nome }}</th></tr></thead><tbody>
+<tr><td>Salário mediano de admissão</td><td>{{ a.salario|reais if a.salario else "—" }}{{ ck(a.salario, b.salario) }}</td><td>{{ b.salario|reais if b.salario else "—" }}{{ ck(b.salario, a.salario) }}</td></tr>
+<tr><td>Contratações com carteira (período do CAGED)</td><td>{{ a.contratacoes|num if a.contratacoes else "—" }}{{ ck(a.contratacoes, b.contratacoes) }}</td><td>{{ b.contratacoes|num if b.contratacoes else "—" }}{{ ck(b.contratacoes, a.contratacoes) }}</td></tr>
+<tr><td>Desistência dos ingressantes</td><td>{{ a.tda|pct100(0) }}{{ ck(a.tda, b.tda, false) }}</td><td>{{ b.tda|pct100(0) }}{{ ck(b.tda, a.tda, false) }}</td></tr>
+<tr><td>Concluíram o curso</td><td>{{ a.tca|pct100(0) }}{{ ck(a.tca, b.tca) }}</td><td>{{ b.tca|pct100(0) }}{{ ck(b.tca, a.tca) }}</td></tr>
+<tr><td>Candidatos por vaga</td><td>{{ a.conc|num(1) if a.conc else "—" }}</td><td>{{ b.conc|num(1) if b.conc else "—" }}</td></tr>
+<tr><td>Nota de corte mediana no Sisu (AC)</td><td>{{ a.sisu|nota }}</td><td>{{ b.sisu|nota }}</td></tr>
+<tr><td>Mensalidade mediana (FIES)</td><td>{{ a.mensalidade|reais if a.mensalidade else "—" }}{{ ck(a.mensalidade, b.mensalidade, false) }}</td><td>{{ b.mensalidade|reais if b.mensalidade else "—" }}{{ ck(b.mensalidade, a.mensalidade, false) }}</td></tr>
+<tr><td>Vagas por ano</td><td>{{ a.vagas|num }}</td><td>{{ b.vagas|num }}</td></tr>
+<tr><td>Calouros por ano</td><td>{{ a.ingressantes|num }}</td><td>{{ b.ingressantes|num }}</td></tr>
+<tr><td>Cursos em instituições públicas</td><td>{{ a.pct_publica|num(0) }}%</td><td>{{ b.pct_publica|num(0) }}%</td></tr>
+<tr><td>Cursos a distância (EAD)</td><td>{{ a.pct_ead|num(0) }}%</td><td>{{ b.pct_ead|num(0) }}%</td></tr>
+{% if a.perfil and b.perfil %}<tr><td>Mulheres entre os calouros</td><td>{{ a.perfil.fem|pct100(0) }}</td><td>{{ b.perfil.fem|pct100(0) }}</td></tr>
+<tr><td>Calouros no turno da noite</td><td>{{ a.perfil.noturno|pct100(0) }}</td><td>{{ b.perfil.noturno|pct100(0) }}</td></tr>
+<tr><td>Vindos de escola pública</td><td>{{ a.perfil.escola_publica|pct100(0) }}</td><td>{{ b.perfil.escola_publica|pct100(0) }}</td></tr>{% endif %}
+</tbody></table></div>
+{{ m.ad() }}
+<h2>Como ler</h2>
+<p>O salário é o valor de contratação com carteira assinada (Novo CAGED) da profissão ligada ao curso, não a média de toda a carreira. A desistência é a dos ingressantes acompanhados pelo INEP. Um curso com mais vagas e mais contratações costuma ter mercado mais amplo; um curso com desistência alta exige atenção extra à escolha da instituição.</p>
+<p><a href="/brasil/curso/{{ a.slug }}/">Tudo sobre {{ a.nome }} →</a><br><a href="/brasil/curso/{{ b.slug }}/">Tudo sobre {{ b.nome }} →</a><br><a href="/faculdades/{{ a.slug }}/">Faculdades de {{ a.nome }} por cidade →</a></p>
+{% if outros %}<h2>Outras comparações</h2><div class="cards">{% for x, y in outros %}<a class="card" href="/comparar-cursos/{{ x }}-ou-{{ y }}/"><strong>{{ nomes[x] }} ou {{ nomes[y] }}</strong></a>{% endfor %}</div>{% endif %}
+{{ m.faq([
+ (a.nome ~ " ou " ~ b.nome ~ ": qual paga mais?", ((a.nome ~ " leva a um salário mediano de admissão de " ~ (a.salario|reais) ~ " e " ~ b.nome ~ " a " ~ (b.salario|reais) ~ ", segundo o Novo CAGED.") if a.salario and b.salario else "Não há salário de admissão comparável para as duas profissões no Novo CAGED.")),
+ ("Qual tem mais desistência?", a.nome ~ ": " ~ (a.tda|pct100(0)) ~ " dos ingressantes desistiram; " ~ b.nome ~ ": " ~ (b.tda|pct100(0)) ~ " (INEP, Indicadores de Trajetória)."),
+ ("Qual é mais concorrido?", a.nome ~ " teve " ~ (a.conc|num(1) if a.conc else "—") ~ " candidatos por vaga e " ~ b.nome ~ " " ~ (b.conc|num(1) if b.conc else "—") ~ " no Censo " ~ ano|string ~ "."),
+]) }}
+<p class="muted small">Fontes: INEP – Censo da Educação Superior {{ ano }} e Indicadores de Trajetória; MEC – Sisu e FIES; MTE – Novo CAGED.</p>
+{% endblock %}

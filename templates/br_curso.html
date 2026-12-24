@@ -56,6 +56,14 @@
 <div class="cards">{% for x in us_rel %}<a class="card" href="/curso/{{ x.slug }}-eua/"><strong>{{ x.nome }} nos EUA</strong><span>Salário 4 anos: {{ x.e4_mediana|usd }} ({{ x.e4_mediana|brl }})</span></a>{% endfor %}</div>
 {% endif %}
 <p><a href="/estudar-na-europa/">Compare também com universidades europeias →</a></p>
+{% if c.perfil %}{% set pf = c.perfil %}
+<h2>Quem entra em {{ c.nome }}</h2>
+<p>Perfil dos {{ pf.ing|num }} calouros de {{ ano_inep }} (Censo da Educação Superior).</p>
+<div class="grid4">{{ m.stat("Mulheres", pf.fem|pct100(0)) }}{{ m.stat("Vieram de escola pública", pf.escola_publica|pct100(0)) }}{{ m.stat("Estudam à noite", pf.noturno|pct100(0)) }}{{ m.stat("Entraram por cotas", pf.cotas|pct100(0)) }}</div>
+<div class="grid2"><div><h3>Idade ao entrar</h3><table class="t"><tbody>{% for k, v in pf.idade %}<tr><td>{{ k }}</td><td><span class="barra" style="width:{{ v|round(0) }}%"></span> {{ v|pct100(0) }}</td></tr>{% endfor %}</tbody></table></div>
+<div><h3>Cor ou raça declarada</h3><table class="t"><tbody>{% for k, v in pf.cor %}<tr><td>{{ k }}</td><td><span class="barra" style="width:{{ v|round(0) }}%"></span> {{ v|pct100(0) }}</td></tr>{% endfor %}</tbody></table></div></div>
+<p class="small">{% if pf.prouni is not none %}Com bolsa do ProUni: {{ pf.prouni|pct100(1) }} · {% endif %}{% if pf.fies is not none %}Com FIES: {{ pf.fies|pct100(1) }} · {% endif %}Em instituições públicas: {{ pf.publica|pct100(0) }}. Compare com outros cursos no <a href="/comparar-cursos/">comparador de cursos</a>.</p>
+{% endif %}
 {{ m.faq([
   ("Quantas vagas de " ~ c.nome ~ " existem no Brasil?", "O Censo da Educação Superior " ~ ano_inep|string ~ " registrou " ~ c.vagas|num ~ " vagas em " ~ c.cursos|num ~ " ofertas de " ~ c.nome ~ "."),
   ("Qual a concorrência em " ~ c.nome ~ "?", "Em média foram " ~ c.conc|num(1) ~ " inscritos por vaga, somando instituições públicas e privadas."),

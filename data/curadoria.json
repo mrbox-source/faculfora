@@ -1,17 +1,25 @@
 {
  "_leia": "Valores curados de fontes oficiais. O servidor baixa este arquivo do GitHub a cada atualização diária: editar aqui e fazer commit basta para o site mudar, sem novo deploy. Datas no formato AAAA-MM-DD.",
- "revisado": "dezembro de 2026",
+ "revisado": "2026-12-24",
  "agenda_confirmados": {
   "sisu": {
    "2026": [
     "2026-01-19",
     "2026-01-23"
+   ],
+   "2027": [
+    "2027-01-19",
+    "2027-01-23"
    ]
   },
   "sisu-resultado": {
    "2026": [
     "2026-01-29",
     "2026-01-29"
+   ],
+   "2027": [
+    "2027-01-29",
+    "2027-01-29"
    ]
   },
   "prouni-1": {
@@ -40,6 +48,18 @@
    "2027": [
     "2027-01-13",
     "2027-01-13"
+   ]
+  },
+  "sisu-espera": {
+   "2027": [
+    "2027-01-29",
+    "2027-02-02"
+   ]
+  },
+  "enem-resultado": {
+   "2027": [
+    "2027-01-18",
+    "2027-01-18"
    ]
   }
  },
@@ -529,5 +549,17 @@
   ],
   "fonte_2023": "Inep, apresentação na Câmara dos Deputados em 12/09/2023 (Revalida 2023/1, 1ª etapa)",
   "fonte_2023_url": "https://www2.camara.leg.br/atividade-legislativa/comissoes/comissoes-permanentes/cffc"
+ },
+ "sisu_edicao": {
+  "ano": 2027,
+  "edital": "Edital SESu/MEC nº 98, de 15 de dezembro de 2026 (DOU de 18/12/2026)",
+  "fonte": "https://www.gov.br/mec/pt-br/assuntos/noticias/2026/dezembro/sisu-2027-inscricoes-serao-abertas-de-19-a-23-de-janeiro",
+  "enem_aceitos": [
+   2024,
+   2025,
+   2026
+  ],
+  "etapas": 1,
+  "opcoes": 2
  }
 }

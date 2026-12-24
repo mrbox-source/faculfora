@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Resultado do ENEM {{ ano }}{% if ev %}: sai em {{ ev.inicio|data }}{% endif %}. O que fazer com a nota{% endblock %}
+{% block desc %}Quando sai e onde ver o resultado do ENEM {{ ano }}, e como usar a nota no Sisu, ProUni, FIES e em universidades de Portugal, com ferramentas para saber onde você passa.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("ENEM", "/enem/"), ("Resultado do ENEM " ~ ano, None)]) }}{% endblock %}
+{% block body %}
+<h1>Resultado do ENEM {{ ano }}</h1>
+{% if ev %}<p class="lead">As notas saem em <strong>{{ ev.inicio|data }}</strong>{% if ev.estimado %} (previsão){% endif %}, na <a href="https://enem.inep.gov.br/participante" rel="nofollow noopener" target="_blank">Página do Participante do INEP</a>, com login gov.br.</p>{% endif %}
+<h2>Depois da nota: próximos prazos</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Etapa</th><th>Data</th></tr></thead><tbody>
+{% for e in eventos %}<tr><td>{{ e.nome }}</td><td>{{ e.inicio|data }}{% if e.fim != e.inicio %} a {{ e.fim|data }}{% endif %}{% if e.estimado %} <span class="muted small">(previsão)</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{{ m.ad() }}
+<h2>O que fazer com a sua nota</h2>
+<div class="cards">
+<a class="card" href="/sisu/onde-passo/"><strong>Sisu: onde eu passo?</strong><span>Universidades públicas e gratuitas</span></a>
+<a class="card" href="/sisu/quanto-preciso/"><strong>Quanto falta para o curso que quero?</strong><span>Com os pesos de cada prova</span></a>
+<a class="card" href="/tenho-direito-prouni-fies/"><strong>ProUni e FIES</strong><span>Bolsa ou financiamento em faculdade privada</span></a>
+<a class="card" href="/portugal/enem/"><strong>Estudar em Portugal com o ENEM</strong><span>Lista oficial de convênios</span></a>
+<a class="card" href="/enem/"><strong>Médias do ENEM por cidade</strong><span>Compare com a sua escola e sua cidade</span></a>
+<a class="card" href="/sisu-{{ ano_sisu }}/"><strong>Sisu {{ ano_sisu }}</strong><span>Datas e regras</span></a>
+</div>
+<h2>Notas mínimas dos programas</h2>
+<ul><li>ProUni e FIES: média de pelo menos {{ rg.enem_media_min }} pontos e redação acima de zero.</li><li>Sisu: redação acima de zero; cada curso pode exigir notas mínimas por prova.</li></ul>
+{{ m.faq([
+ ("Quando sai o resultado do ENEM " ~ ano|string ~ "?", ((ev.inicio|data) ~ ", na Página do Participante do INEP.") if ev else "O INEP ainda não divulgou a data."),
+ ("Qual nota do ENEM é boa?", "Depende do curso: compare com as notas de corte do Sisu e use a ferramenta 'onde eu passo' para ver as opções com a sua nota."),
+]) }}
+{% endblock %}

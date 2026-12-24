@@ -16,7 +16,9 @@ CONFIRMADOS = {k: dict(v) for k, v in curadoria.CONFIRMADOS.items()}
 EVENTOS = [
     # Brasil
     {"slug": "sisu", "nome": "Sisu: inscrições", "grupo": "Brasil", "url": "https://acessounico.mec.gov.br/sisu", "onde": "Portal Acesso Único"},
+    {"slug": "enem-resultado", "nome": "ENEM: divulgação das notas", "grupo": "Brasil", "tipico": ("01-16", "01-16"), "url": "https://enem.inep.gov.br/participante", "onde": "Página do Participante (INEP)"},
     {"slug": "sisu-resultado", "nome": "Sisu: resultado da chamada regular", "grupo": "Brasil", "url": "https://acessounico.mec.gov.br/sisu", "onde": "Portal Acesso Único"},
+    {"slug": "sisu-espera", "nome": "Sisu: manifestação na lista de espera", "grupo": "Brasil", "tipico": ("01-29", "02-02"), "url": "https://acessounico.mec.gov.br/sisu", "onde": "Portal Acesso Único"},
     {"slug": "prouni-1", "nome": "ProUni 1º semestre: inscrições", "grupo": "Brasil", "url": "https://acessounico.mec.gov.br/prouni", "onde": "Portal Acesso Único"},
     {"slug": "fies-1", "nome": "FIES 1º semestre: inscrições", "grupo": "Brasil", "url": "https://acessounico.mec.gov.br/fies", "onde": "Portal Acesso Único"},
     {"slug": "prouni-2", "nome": "ProUni 2º semestre: inscrições", "grupo": "Brasil", "tipico": ("07-07", "07-10"), "url": "https://acessounico.mec.gov.br/prouni", "onde": "Portal Acesso Único"},

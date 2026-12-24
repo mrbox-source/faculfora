@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Mestrado e doutorado: notas CAPES de {{ n|num }} programas{% endblock %}
+{% block desc %}Busque entre {{ n|num }} programas de mestrado e doutorado em funcionamento no Brasil e veja a nota da CAPES (3 a 7), área, instituição e cidade. Dados abertos da CAPES {{ ano }}.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Pós-graduação", None)]) }}{% endblock %}
+{% block body %}
+<h1>Mestrado e doutorado: notas da CAPES</h1>
+<p class="lead">São {{ n|num }} programas de pós-graduação stricto sensu em funcionamento. Apenas {{ (dist[6] + dist[7])|num }} têm nota 6 ou 7, o padrão internacional da <a href="/glossario/#conceito-capes">avaliação CAPES</a>.</p>
+<div class="grid4">{% for k in (7, 6, 5, 4) %}{{ m.stat("Nota " ~ k, dist[k]|num, "programas") }}{% endfor %}</div>
+<label class="busca-grande">Buscar programa, instituição ou cidade <input type="search" id="pq" placeholder="Ex.: economia usp, direito, enfermagem bahia" autocomplete="off"></label>
+<div id="pr"></div>
+{{ m.ad() }}
+<h2>Por área de avaliação</h2>
+<div class="scroll"><table class="t sortable"><thead><tr><th>Área</th><th>Programas</th><th>Com doutorado</th><th>Nota 6 ou 7</th></tr></thead><tbody>
+{% for a in areas %}<tr><td><a href="/pos-graduacao/{{ a.slug }}/">{{ a.nome }}</a></td><td data-v="{{ a.st.n }}">{{ a.st.n }}</td><td data-v="{{ a.st.doutorado }}">{{ a.st.doutorado }}</td><td data-v="{{ a.st.top }}">{{ a.st.top }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Fonte: CAPES, dados abertos — programas da pós-graduação stricto sensu, ano-base {{ ano }}.</p>
+{% endblock %}
+{% block scripts %}<script>
+(function(){var D=null,q=document.getElementById('pq'),o=document.getElementById('pr');var norm=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};var G={M:'Mestrado',D:'Doutorado',MP:'Mestrado prof.',DP:'Doutorado prof.'};
+function run(){var t=norm(q.value.trim());if(t.length<3){o.innerHTML='';return}if(!D){fetch('/dados/pos-graduacao.json').then(function(r){return r.json()}).then(function(d){D=d.map(function(x){return [x,norm(x.join(' '))]});run()});return}
+var ws=t.split(/\s+/),r=D.filter(function(x){return ws.every(function(w){return x[1].indexOf(w)>=0})}).sort(function(a,b){return b[0][5]-a[0][5]}).slice(0,60);
+o.innerHTML=r.length?'<div class="scroll"><table class="t"><thead><tr><th>Programa</th><th>Instituição</th><th>Cidade</th><th>Nota</th></tr></thead><tbody>'+r.map(function(x){x=x[0];return '<tr><td><a href="/pos-graduacao/'+x[6]+'/">'+x[0]+'</a></td><td>'+x[1]+'</td><td>'+x[3]+'/'+x[2]+'</td><td><strong>'+x[5]+'</strong></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">Nenhum programa encontrado.</p>'}
+q.addEventListener('input',function(){clearTimeout(q._t);q._t=setTimeout(run,200)});})();
+</script>{% endblock %}
