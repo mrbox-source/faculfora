@@ -275,9 +275,24 @@ def _perfil_ingressantes(zpath: Path, rot_slug: dict) -> dict:
     return out
 
 
+def _tem_cadastro(z: Path) -> bool:
+    try:
+        with zipfile.ZipFile(z) as zz:
+            return any(re.search(r"CADASTRO_CURSOS", n, re.I) and n.lower().endswith(".csv") for n in zz.namelist())
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def load_br(zpath: Path | None, ano: int | None) -> dict:
     if not zpath:
         return {"cursos": [], "ano": None, "curso_map": {}, "ies": {}}
+    # A partir do Censo 2025 o INEP mudou o formato (tabelas "ces2025_microdados_tabela_*", sem os totais por curso).
+    # Enquanto o novo formato não é suportado, usa a edição mais recente no formato antigo.
+    if not _tem_cadastro(zpath):
+        antigos = sorted([z for z in Path(zpath).parent.glob("*.zip") if z != zpath and _tem_cadastro(z)])
+        if antigos:
+            log.warning("INEP: %s está no formato novo; usando %s", Path(zpath).name, antigos[-1].name)
+            zpath, ano = antigos[-1], None
     try:
         cur = _read_zip_csv(zpath, r"CADASTRO_CURSOS", CURSO_COLS, sep=";", encoding="latin-1",
                             dtype={"CO_CINE_ROTULO": str, "CO_CINE_AREA_DETALHADA": str, "CO_IES": str})
