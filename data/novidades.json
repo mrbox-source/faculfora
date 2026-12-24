@@ -1,12 +1,57 @@
 [
- {"data": "2026-12-24", "tipo": "Privacidade", "texto": "Nova Política de Privacidade e Política de Cookies (LGPD e GDPR). Aviso de cookies com opção \"Somente essenciais\": sem escolha, anúncios sem personalização e sem ferramentas de medição. Página de política editorial e registro público de correções."},
- {"data": "2026-12-24", "tipo": "Qualidade", "texto": "Páginas com dados insuficientes (comparações sem indicadores em comum, cidades sem Enade nem evasão, municípios com poucos participantes do ENEM) deixam de ser enviadas aos buscadores. Cada página passa a mostrar a data da última revisão e um canal para apontar erros."},
- {"data": "2026-12-12", "tipo": "Dados", "texto": "Histórico oficial das notas de corte do Sisu de 2019/1 a 2025, com estimativa de chance em cada curso."},
- {"data": "2026-12-12", "tipo": "Correção", "texto": "Salários: excluídas admissões abaixo do piso legal (3 salários mínimos para médicos e dentistas, 1 para as demais profissões), que distorciam medianas de algumas cidades, como a de médicos em Ribeirão Preto. Cidades passam a exigir 20 contratações."},
- {"data": "2026-12-12", "tipo": "Novo", "texto": "Faculdades por curso e cidade, comparações entre duas instituições, ranking EAD, salário por estado, consulta \"reconhecida pelo MEC?\", simulador do FIES, teste \"tenho direito ao ProUni/FIES?\", medicina no exterior e Revalida, lista oficial do ENEM em Portugal."},
- {"data": "2026-12-12", "tipo": "Correção", "texto": "Cursos EAD: polos do mesmo curso agrupados (antes apareciam como cursos separados)."},
- {"data": "2026-12-07", "tipo": "Manutenção", "texto": "Agenda automática de inscrições (Sisu, ProUni, FIES, UCAS) com calendário assinável e verificação semanal das fontes oficiais de valores e prazos."},
- {"data": "2026-12-06", "tipo": "Correção", "texto": "Retorno do investimento: considera apenas cursos ligados diretamente à profissão (licenciaturas não usam mais salários de outras carreiras)."},
- {"data": "2026-12-06", "tipo": "Novo", "texto": "Sisu \"onde eu passo\", retorno do investimento, onde há emprego, evasão por curso, ranking Enade, revalidação de diplomas, visto de estudante nos EUA, comprovação financeira, remessa ao exterior, bolsas e dados abertos."},
- {"data": "2026-12-01", "tipo": "Novo", "texto": "Lançamento: universidades dos EUA (College Scorecard), Europa, Brasil (Censo, Enade, CPC/IGC), Sisu, ProUni, FIES, salários do Novo CAGED, ENEM por cidade, Portugal, Canadá e Austrália."}
+ {
+  "data": "2026-12-24",
+  "tipo": "Privacidade",
+  "texto": "Nova Política de Privacidade e Política de Cookies (LGPD e GDPR). Aviso de cookies com opção \"Somente essenciais\": sem escolha, anúncios sem personalização e sem ferramentas de medição. Página de política editorial e registro público de correções."
+ },
+ {
+  "data": "2026-12-24",
+  "tipo": "Qualidade",
+  "texto": "Páginas com dados insuficientes (comparações sem indicadores em comum, cidades sem Enade nem evasão, municípios com poucos participantes do ENEM) deixam de ser enviadas aos buscadores. Cada página passa a mostrar a data da última revisão e um canal para apontar erros."
+ },
+ {
+  "data": "2026-12-24",
+  "tipo": "Correção",
+  "texto": "Austrália: o portal de dados do governo australiano (data.gov.au) está fora do ar até 4 de janeiro de 2027; a seção passa a usar a última cópia oficial baixada em vez de sair do ar."
+ },
+ {
+  "data": "2026-12-12",
+  "tipo": "Dados",
+  "texto": "Histórico oficial das notas de corte do Sisu de 2019/1 a 2025, com estimativa de chance em cada curso."
+ },
+ {
+  "data": "2026-12-12",
+  "tipo": "Correção",
+  "texto": "Salários: excluídas admissões abaixo do piso legal (3 salários mínimos para médicos e dentistas, 1 para as demais profissões), que distorciam medianas de algumas cidades, como a de médicos em Ribeirão Preto. Cidades passam a exigir 20 contratações."
+ },
+ {
+  "data": "2026-12-12",
+  "tipo": "Novo",
+  "texto": "Faculdades por curso e cidade, comparações entre duas instituições, ranking EAD, salário por estado, consulta \"reconhecida pelo MEC?\", simulador do FIES, teste \"tenho direito ao ProUni/FIES?\", medicina no exterior e Revalida, lista oficial do ENEM em Portugal."
+ },
+ {
+  "data": "2026-12-12",
+  "tipo": "Correção",
+  "texto": "Cursos EAD: polos do mesmo curso agrupados (antes apareciam como cursos separados)."
+ },
+ {
+  "data": "2026-12-07",
+  "tipo": "Manutenção",
+  "texto": "Agenda automática de inscrições (Sisu, ProUni, FIES, UCAS) com calendário assinável e verificação semanal das fontes oficiais de valores e prazos."
+ },
+ {
+  "data": "2026-12-06",
+  "tipo": "Correção",
+  "texto": "Retorno do investimento: considera apenas cursos ligados diretamente à profissão (licenciaturas não usam mais salários de outras carreiras)."
+ },
+ {
+  "data": "2026-12-06",
+  "tipo": "Novo",
+  "texto": "Sisu \"onde eu passo\", retorno do investimento, onde há emprego, evasão por curso, ranking Enade, revalidação de diplomas, visto de estudante nos EUA, comprovação financeira, remessa ao exterior, bolsas e dados abertos."
+ },
+ {
+  "data": "2026-12-01",
+  "tipo": "Novo",
+  "texto": "Lançamento: universidades dos EUA (College Scorecard), Europa, Brasil (Censo, Enade, CPC/IGC), Sisu, ProUni, FIES, salários do Novo CAGED, ENEM por cidade, Portugal, Canadá e Austrália."
+ }
 ]

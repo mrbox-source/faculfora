@@ -317,15 +317,30 @@ def statcan(raw: Path):
 
 # ------------------------------------------------------------------ Austrália: CRICOS
 def cricos(raw: Path) -> dict:
-    meta = json.loads(http_get("https://data.gov.au/data/api/3/action/package_show?id=cricos"))
     out = {}
     tag = dt.date.today().strftime("%Y%m")
-    for res in meta["result"]["resources"]:
-        name = res.get("name", "")
-        for kind, label in (("courses", "CRICOS Courses.csv"), ("institutions", "CRICOS Institutions.csv"),
-                            ("locations", "CRICOS Course Locations.csv")):
-            if name.strip() == label:
-                out[kind] = download(res["url"], raw / "cricos" / f"{kind}_{tag}.csv")
+    kinds = (("courses", r"courses"), ("institutions", r"institutions"), ("locations", r"course locations"))
+    try:
+        meta = json.loads(http_get("https://data.gov.au/data/api/3/action/package_show?id=cricos"))
+        for res in meta["result"]["resources"]:
+            name = res.get("name", "").strip().lower()
+            fmt = (res.get("format") or "").lower()
+            if "csv" not in name and fmt != "csv":
+                continue
+            for kind, pat in kinds:
+                if kind not in out and re.fullmatch(r"cricos " + pat + r"(\.csv)?", name):
+                    try:
+                        out[kind] = download(res["url"], raw / "cricos" / f"{kind}_{tag}.csv")
+                    except Exception as e:  # noqa: BLE001
+                        log.warning("CRICOS %s: %s", kind, e)
+    except Exception as e:  # noqa: BLE001
+        log.warning("CRICOS: %s", e)
+    for kind, _ in kinds:  # sem download novo: usa a cópia mais recente já baixada
+        if kind not in out:
+            old = sorted((raw / "cricos").glob(f"{kind}_*.csv"))
+            if old:
+                out[kind] = old[-1]
+                log.info("CRICOS %s: usando cópia local %s", kind, old[-1].name)
     return out
 
 
