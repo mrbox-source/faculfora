@@ -6,6 +6,11 @@
  },
  {
   "data": "2026-12-24",
+  "tipo": "Manutenção",
+  "texto": "O INEP publicou os microdados do Censo da Educação Superior 2025 num formato novo, sem os totais por curso. Até a adaptação, as páginas de cursos e faculdades continuam com o Censo 2024. O site também passou a não publicar uma atualização se o número de páginas cair de repente por falha de uma fonte."
+ },
+ {
+  "data": "2026-12-24",
   "tipo": "Privacidade",
   "texto": "Nova Política de Privacidade e Política de Cookies (LGPD e GDPR). Aviso de cookies com opção \"Somente essenciais\": sem escolha, anúncios sem personalização e sem ferramentas de medição. Página de política editorial e registro público de correções."
  },
