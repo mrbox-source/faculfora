@@ -105,7 +105,19 @@ def main() -> int:
     fx = {k: src[k] for k in ("usd", "eur", "ppp", "cad", "aud", "gbp")}
     n = build_site(build_dir, us, br, fx, extra=ex)
 
+    # trava de segurança: uma fonte fora do ar não pode derrubar metade do site
+    ult = data / "ultimo_total.txt"
+    try:
+        antes = int(ult.read_text().strip())
+    except Exception:  # noqa: BLE001
+        antes = 0
     www = data / "www"
+    if antes and n < 0.8 * antes and (www.exists() or www.is_symlink()) and not os.environ.get("FORCE_PUBLISH"):
+        log.error("Build com %d páginas contra %d da anterior: mantida a versão publicada", n, antes)
+        shutil.rmtree(build_dir, ignore_errors=True)
+        return 1
+    ult.write_text(str(n))
+
     tmp = data / "www.tmp"
     if tmp.is_symlink() or tmp.exists():
         tmp.unlink()
