@@ -1,6 +1,6 @@
 {
  "_leia": "Valores curados de fontes oficiais. O servidor baixa este arquivo do GitHub a cada atualização diária: editar aqui e fazer commit basta para o site mudar, sem novo deploy. Datas no formato AAAA-MM-DD.",
- "revisado": "2026-12-24",
+ "revisado": "2026-12-28",
  "agenda_confirmados": {
   "sisu": {
    "2026": [
@@ -337,10 +337,10 @@
   "revalida": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/revalida"
  },
  "salario_minimo": {
-  "valor": 1621,
-  "ano": 2026,
-  "norma": "Decreto nº 12.797/2025",
-  "fonte": "https://www.gov.br/planalto/pt-br"
+  "valor": 1743,
+  "ano": 2027,
+  "norma": "Decreto nº 13.219/2026",
+  "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm"
  },
  "prouni_fies_regras": {
   "fonte_prouni": "https://acessounico.mec.gov.br/prouni",
