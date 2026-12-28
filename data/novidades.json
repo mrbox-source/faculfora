@@ -1,6 +1,11 @@
 [
  {
   "data": "2026-12-28",
+  "tipo": "Qualidade",
+  "texto": "Verificação automática a cada publicação: todas as páginas da sitemap são consultadas e as que não respondem corretamente são corrigidas ou retiradas da sitemap. Links para páginas que deixaram de existir são removidos e endereços antigos redirecionam para a página mais próxima."
+ },
+ {
+  "data": "2026-12-28",
   "tipo": "Novo",
   "texto": "Guias escritos a partir dos dados oficiais: como escolher uma faculdade, Sisu passo a passo, ProUni ou FIES e faculdade EAD. Comparações geradas em série (pares de universidades e de faculdades, salários por estado, municípios com menos de 1.000 participantes do ENEM) continuam acessíveis, mas deixam de ser enviadas aos buscadores."
  },

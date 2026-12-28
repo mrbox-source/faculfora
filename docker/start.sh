@@ -11,6 +11,8 @@ fi
     echo "[faculfora] build iniciado $(date)"
     if python -m faculfora.build; then
       echo "[faculfora] build concluído $(date)"
+      # consulta todas as URLs da sitemap publicada e corrige as que não respondem bem
+      python -m faculfora.verificar || echo "[faculfora] verificação falhou $(date)"
       sleep "${REBUILD_SECONDS:-21600}"
     else
       echo "[faculfora] build FALHOU $(date) - mantendo versão anterior, nova tentativa em 30 min"
