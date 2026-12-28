@@ -286,7 +286,8 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
         if (ROOT / "static" / fav).exists():
             shutil.copy(ROOT / "static" / fav, out / fav)
     log.info("Site gerado: %d páginas", len(s.urls))
-    return len(s.urls)
+    log.info("Páginas indexáveis: %d de %d", len(s.urls), len(s.fp))
+    return len(s.fp)  # total gerado (inclui noindex): base da trava de segurança da publicação
 
 
 def states_lookup(states, uf):
