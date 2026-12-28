@@ -278,7 +278,7 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     itens = novidades
     s.page("/novidades/", "novidades.html", 0.4, itens=itens, n_paginas=len(s.urls) + 1, n_fontes=n_fontes)
     write_sitemaps(out, site_url, s.urls, hoje, s.fp)
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\nDisallow: /status/\n\nSitemap: {site_url}/sitemap.xml\n"
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site_url}/sitemap.xml\n"
                                     f"# Resumo para modelos de linguagem: {site_url}/llms.txt\n")
     try:
         from . import llms

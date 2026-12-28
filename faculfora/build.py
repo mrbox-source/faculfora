@@ -5,6 +5,7 @@ Uso:  python -m faculfora.build            (DATA_DIR padrão /data)
 from __future__ import annotations
 
 import logging
+import json
 import os
 import shutil
 import sys
@@ -105,6 +106,16 @@ def main() -> int:
     build_dir = data / f"build-{int(time.time())}"
     fx = {k: src[k] for k in ("usd", "eur", "ppp", "cad", "aud", "gbp")}
     n = build_site(build_dir, us, br, fx, extra=ex)
+
+    try:
+        from . import auditoria
+        n_red = auditoria.redirecionar_antigas(build_dir, data)
+        aud = auditoria.auditar(build_dir)
+        aud["redirecionadas"] = n_red
+        (build_dir / "status").mkdir(exist_ok=True)
+        (build_dir / "status" / "auditoria.json").write_text(json.dumps(aud, ensure_ascii=False, indent=1))
+    except Exception:  # noqa: BLE001
+        log.exception("auditoria falhou")
 
     # trava de segurança: uma fonte fora do ar não pode derrubar metade do site
     ult = data / "ultimo_total.txt"

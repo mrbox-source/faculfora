@@ -60,6 +60,23 @@ def enrich_mais(us: dict, br: dict, ex: dict):
             h.append({"ed": str(ano), "nota": o["nota_ac"], "vagas": o["vagas"], "insc": o["inscritos"], "atual": True})
         h.sort(key=lambda x: _ed_key(x["ed"]))
         o["hist"] = h if len(h) >= 2 else None
+    # títulos únicos: ofertas do mesmo curso/instituição/turno em campi ou graus diferentes
+    grupos = defaultdict(list)
+    for o in sisu.get("ofertas", []):
+        grupos[(o["curso"], o.get("sigla") or o["ies"], o["turno"])].append(o)
+    for g in grupos.values():
+        for o in g:
+            o["tit_extra"] = ""
+        if len(g) < 2:
+            continue
+        for campo in ("municipio", "grau", "campus"):
+            for o in g:
+                o["tit_extra"] = ", ".join(x for x in (o["tit_extra"], str(o.get(campo) or "")) if x)
+            if len({o["tit_extra"] for o in g}) == len(g):
+                break
+        if len({o["tit_extra"] for o in g}) < len(g):
+            for o in g:
+                o["tit_extra"] += f", cód. {o['co']}"
     for c in sisu.get("cursos", []):
         by = defaultdict(list)
         for o in c["ofertas"]:

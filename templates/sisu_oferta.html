@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
-{% block title %}Nota de corte {{ o.curso }} {{ o.sigla or o.ies }} ({{ o.turno }}) – Sisu {{ ano }}{% endblock %}
+{% block title %}Nota de corte {{ o.curso }} {{ o.sigla or o.ies }} ({{ o.turno }}{% if o.tit_extra %}, {{ o.tit_extra }}{% endif %}) – Sisu {{ ano }}{% endblock %}
 {% block desc %}Nota de corte do Sisu {{ ano }} para {{ o.curso }} na {{ o.sigla or o.ies }} ({{ o.municipio }}/{{ o.uf }}, {{ o.turno|lower }}): {{ o.nota_ac|nota }} na ampla concorrência, {{ o.vagas }} vagas e {{ o.inscritos|num }} inscritos. Pesos do ENEM e calculadora.{% endblock %}
 {% block crumbs %}{{ m.crumbs([("Sisu", "/sisu/"), (o.sigla or o.ies, "/sisu/" ~ o.ies_slug ~ "/"), (o.curso ~ " – " ~ o.turno, None)]) }}{% endblock %}
 {% block body %}
 <article>
-<h1>Nota de corte de {{ o.curso }} na {{ o.sigla or o.ies }} – Sisu {{ ano }}</h1>
+<h1>Nota de corte de {{ o.curso }} na {{ o.sigla or o.ies }}{% if o.tit_extra %} ({{ o.tit_extra }}){% endif %} – Sisu {{ ano }}</h1>
 <p class="lead">{{ o.grau }} em {{ o.curso }}, turno {{ o.turno|lower }}, {{ o.campus }} – {{ o.municipio }}/{{ o.uf }} ({{ o.ies }}, {{ o.categoria|lower }}).</p>
 <div class="grid4">
   {{ m.stat("Nota de corte – ampla concorrência", o.nota_ac|nota) }}
