@@ -59,3 +59,8 @@ for _i in range(120):
     _a = _r.choice(["DIREITO", "MEDICINA I", "CIÊNCIA DA COMPUTAÇÃO", "ADMINISTRAÇÃO PÚBLICA E DE EMPRESAS, CIÊNCIAS CONTÁBEIS E TURISMO"])
     _rows.append(f"2024;CIÊNCIAS;{_a};{_r.randint(1,40)};UFT{_i%40};UNIVERSIDADE FEDERAL TESTE {_i%40};{_r.choice(['PÚBLICA','PRIVADA'])};{_r.choice(['SP','RJ','MG'])};CIDADE;{_r.choice(['ACADÊMICO','PROFISSIONAL'])};{1000+_i}P1;PROGRAMA {_i};{_r.choice(['MESTRADO','MESTRADO/DOUTORADO','DOUTORADO'])};{_r.randint(3,7)};2010;EM FUNCIONAMENTO")
 (root / "capes" / "br-capes-colsucup-prog-2024-2025-12-01.csv").write_text("\n".join(_rows), encoding="latin-1")
+
+# segunda competência do CAGED (boletim mensal)
+_d2 = d.copy()
+_d2["salario"] = _d2["salario"] * 1.03
+_d2.to_csv(root / "caged" / "adm2_202510.csv.gz", index=False)

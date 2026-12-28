@@ -1,18 +1,22 @@
 {% extends "base.html" %}
 {% import "_m.html" as m with context %}
-{% block title %}Faculfora: quanto custa e quanto rende estudar fora (EUA, Europa e Brasil){% endblock %}
-{% block desc %}Compare mensalidades, salários pós-formatura e retorno do investimento de {{ n_unis|num }} universidades americanas, {{ paises|length }} países europeus e {{ n_br|num }} cursos no Brasil, tudo convertido em reais.{% endblock %}
+{% block title %}Faculfora: escolha curso e faculdade com dados oficiais, no Brasil e no exterior{% endblock %}
+{% block desc %}Notas de corte do Sisu com histórico, faculdades comparadas por cidade, Enade, evasão, salários, ProUni, FIES e custo de estudar fora. Dados oficiais do INEP, MEC e Ministério do Trabalho.{% endblock %}
 {% block body %}
 <section class="hero">
-  <h1>Quanto custa e quanto rende <span class="hl">estudar fora</span>?</h1>
-  <p class="lead">Dados oficiais de {{ n_unis|num }} universidades dos EUA, {{ paises|length }} países da Europa e {{ n_br|num }} cursos de graduação no Brasil, com valores em reais pela cotação PTAX do Banco Central.</p>
+  <h1>Escolha curso e faculdade <span class="hl">com dados, não com propaganda</span></h1>
+  <p class="lead">Notas de corte do Sisu desde 2019, faculdades comparadas por cidade, desistência, Enade, salário de admissão, ProUni e FIES — e quanto custa estudar em {{ n_unis|num }} universidades dos EUA e {{ paises|length }} países da Europa. Tudo de fontes oficiais, atualizado automaticamente.</p>
   <div class="search">
     <input id="q" type="search" placeholder="Busque uma universidade, curso ou país (ex.: Harvard, Medicina, Portugal)" autocomplete="off" aria-label="Buscar">
     <ul id="res" class="res"></ul>
   </div>
   <div class="pills">
-    <a class="pill" href="/sisu/">🎯 Notas de corte do Sisu</a>
-    <a class="pill" href="/calculadora-sisu/">🧮 Calculadora Sisu</a>
+    <a class="pill" href="/sisu-2027/">📅 Sisu 2027</a>
+    <a class="pill" href="/sisu/onde-passo/">🎯 Sisu: onde eu passo?</a>
+    <a class="pill" href="/sisu/quanto-preciso/">🧮 Quanto preciso tirar</a>
+    <a class="pill" href="/faculdades/">🏫 Faculdades na sua cidade</a>
+    <a class="pill" href="/comparar-cursos/">⚖️ Comparar cursos</a>
+    <a class="pill" href="/tenho-direito-prouni-fies/">🎓 ProUni e FIES</a>
     <a class="pill" href="/brasil/instituicoes/">🏛️ Ranking IGC do MEC</a>
     <a class="pill" href="/salarios/">💼 Salário por profissão</a>
     <a class="pill" href="/enem/">📝 ENEM por cidade</a>
@@ -30,6 +34,21 @@
   {{ m.stat("Dólar PTAX", "R$ " ~ usd.valor|num(2), usd.data|data) }}
   {{ m.stat("Euro PTAX", "R$ " ~ eur.valor|num(2), eur.data|data) }}
   {{ m.stat("Paridade de poder de compra", "R$ " ~ ppp.valor|num(2) ~ " por US$", "Banco Mundial " ~ (ppp.ano or "")) }}
+</section>
+
+{% if novidades_recentes %}<section>
+  <h2>Atualizado recentemente</h2>
+  <ul class="timeline">{% for x in novidades_recentes[:5] %}<li><time datetime="{{ x.data }}">{{ x.data|data }}</time> <span class="tag">{{ x.tipo }}</span><p>{{ x.texto }}{% if x.url %} <a href="{{ x.url }}">Ver →</a>{% endif %}</p></li>{% endfor %}</ul>
+  <p><a href="/novidades/">Todas as novidades e correções →</a></p>
+</section>{% endif %}
+
+<section>
+  <h2>Guias</h2>
+  <div class="cards">{% for g in guias_recentes[:3] %}<a class="card" href="/guias/{{ g.slug }}/"><strong>{{ g.titulo }}</strong><span>{{ g.data|data }}</span></a>{% endfor %}
+  <a class="card" href="/guias/como-escolher-faculdade/"><strong>Como escolher uma faculdade</strong><span>7 critérios com dados oficiais</span></a>
+  <a class="card" href="/guias/sisu-passo-a-passo/"><strong>Sisu passo a passo</strong><span>Como escolher as duas opções</span></a>
+  <a class="card" href="/guias/prouni-ou-fies/"><strong>ProUni ou FIES?</strong><span>Diferenças e quem tem direito</span></a></div>
+  <p><a href="/guias/">Todos os guias →</a></p>
 </section>
 
 <section>

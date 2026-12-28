@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}{{ g.titulo }}{% endblock %}
+{% block desc %}{{ g.descricao }}{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/guias/"), (g.titulo, None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>{{ g.titulo }}</h1>
+<p class="muted small">Por Equipe Faculfora · Publicado em {{ g.data|data }}{% if g.atualizado != g.data %} · Atualizado em {{ g.atualizado|data }}{% endif %}</p>
+{% if g.descricao %}<p class="lead">{{ g.descricao }}</p>{% endif %}
+{{ g.html|safe }}
+{% if g.fontes %}<h2>Fontes</h2><ul class="small">{% for n, u in g.fontes %}<li><a href="{{ u }}" rel="nofollow noopener" target="_blank">{{ n }}</a></li>{% endfor %}</ul>{% endif %}
+<p><a href="/guias/">Todos os guias →</a></p>
+</article>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":{{ g.titulo|tojson }},"description":{{ g.descricao|tojson }},"datePublished":"{{ g.data }}","dateModified":"{{ g.atualizado }}","inLanguage":"pt-BR","mainEntityOfPage":"{{ site_url }}{{ url }}","author":{"@type":"Organization","name":"Equipe Faculfora","url":"{{ site_url }}/sobre/"},"publisher":{"@type":"Organization","name":"Faculfora","url":"{{ site_url }}/"}}</script>
+{% endblock %}

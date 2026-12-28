@@ -8,7 +8,7 @@
 <p class="lead">Tudo o que mudou no site, inclusive os erros que corrigimos. Os dados de cada fonte são atualizados automaticamente quando o órgão oficial publica uma nova edição; aqui registramos as mudanças de conteúdo e de método.</p>
 <div class="grid3">{{ m.stat("Páginas publicadas", n_paginas|num) }}{{ m.stat("Fontes oficiais monitoradas", n_fontes|num, "verificação semanal") }}{{ m.stat("Última reconstrução", hoje|data, "dados conferidos diariamente") }}</div>
 <ul class="timeline">
-{% for x in itens %}<li><time datetime="{{ x.data }}">{{ x.data|data }}</time> <span class="tag">{{ x.tipo }}</span><p>{{ x.texto }}</p></li>{% endfor %}
+{% for x in itens %}<li><time datetime="{{ x.data }}">{{ x.data|data }}</time> <span class="tag">{{ x.tipo }}</span><p>{{ x.texto }}{% if x.url %} <a href="{{ x.url }}">Ver →</a>{% endif %}</p></li>{% endfor %}
 </ul>
 <p>Viu algo errado? Escreva para <a href="mailto:{{ contato_email }}?subject=Corre%C3%A7%C3%A3o">{{ contato_email }}</a>. Veja também a <a href="/status/fontes/">situação das fontes verificadas</a>.</p>
 {% endblock %}

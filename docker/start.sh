@@ -11,7 +11,7 @@ fi
     echo "[faculfora] build iniciado $(date)"
     if python -m faculfora.build; then
       echo "[faculfora] build concluído $(date)"
-      sleep "${REBUILD_SECONDS:-86400}"
+      sleep "${REBUILD_SECONDS:-21600}"
     else
       echo "[faculfora] build FALHOU $(date) - mantendo versão anterior, nova tentativa em 30 min"
       sleep 1800

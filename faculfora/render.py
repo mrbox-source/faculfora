@@ -135,7 +135,20 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
     hoje = dt.date.today().isoformat()
     site_url = os.environ.get("SITE_URL", "https://faculfora.com.br").rstrip("/")
     from . import agenda
+    try:
+        from .novidades_auto import todas
+        novidades = todas(out.parent, br, extra or {}, ROOT)
+    except Exception:  # noqa: BLE001
+        log.exception("novidades automáticas falharam")
+        novidades = []
+    try:
+        from .guias_md import carregar as _guias
+        guias_md = _guias()
+    except Exception:  # noqa: BLE001
+        log.exception("guias em Markdown falharam")
+        guias_md = []
     ctx = {
+        "novidades_recentes": novidades[:6], "guias_recentes": guias_md[:6],
         "agenda": agenda.proximos(),
         "site_url": site_url, "site_nome": "Faculfora", "hoje": hoje,
         "usd": fx["usd"], "eur": fx["eur"], "ppp": fx["ppp"], "fx": fx,
@@ -262,10 +275,7 @@ def build_site(out: Path, us: dict, br: dict, fx: dict, extra: dict | None = Non
         n_fontes = len(sentinela.fontes()) + 12  # páginas curadas + bases estruturadas (INEP, MEC, MTE, BCB...)
     except Exception:  # noqa: BLE001
         n_fontes = 12
-    try:
-        itens = json.loads((ROOT / "data" / "novidades.json").read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
-        itens = []
+    itens = novidades
     s.page("/novidades/", "novidades.html", 0.4, itens=itens, n_paginas=len(s.urls) + 1, n_fontes=n_fontes)
     write_sitemaps(out, site_url, s.urls, hoje, s.fp)
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /busca.json\nDisallow: /status/\n\nSitemap: {site_url}/sitemap.xml\n"

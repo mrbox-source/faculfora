@@ -134,12 +134,45 @@ def build_quarta(s, us: dict, br: dict, ex: dict) -> list:
             {"t": f"Resultado do ENEM {ano_sisu - 1}: o que fazer com a nota", "u": f"/resultado-enem-{ano_sisu - 1}/", "k": "ENEM"}]
 
     # ------------------------------------------------ 7. relatório automático da edição
+    rels = []
     rel = _relatorio_sisu(sisu, ex.get("sisu_hist") or {}, curso_map, cursos)
     if rel:
         url = f"/relatorios/sisu-{rel['ano']}-notas-de-corte/"
         s.page(url, "relatorio_sisu.html", 0.7, r=rel)
-        s.page("/relatorios/", "relatorios_index.html", 0.6, itens=[{"u": url, "t": rel["titulo"], "d": rel["resumo"]}])
-        idx.append({"t": rel["titulo"], "u": url, "k": "Relatório"})
+        rels.append({"u": url, "t": rel["titulo"], "d": rel["resumo"], "o": f"{rel['ano']}-01"})
+    meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    cm = ex.get("caged_mensal") or {}
+    comps = sorted(cm)
+    for i in range(1, len(comps)):
+        c, p_ = comps[i], comps[i - 1]
+        a, b = cm[c], cm[p_]
+        linhas_r = []
+        for k, x in a.items():
+            if k == "total" or k not in b:
+                continue
+            y = b[k]
+            linhas_r.append({"slug": k, "profissao": x["profissao"], "mediana": x["mediana"], "n": x["n"], "antes": y["mediana"],
+                             "n_antes": y["n"], "dif": 100 * (x["mediana"] / y["mediana"] - 1) if y["mediana"] else 0})
+        if len(linhas_r) < 5:
+            continue
+        linhas_r.sort(key=lambda r: -r["mediana"])
+        nome_mes = f"{meses[int(c[4:]) - 1]} de {c[:4]}"
+        nome_ant = f"{meses[int(p_[4:]) - 1]} de {p_[:4]}"
+        subiu = sum(1 for r in linhas_r if r["dif"] > 0)
+        r = {"comp": c, "mes": nome_mes, "ant": nome_ant, "linhas": linhas_r, "subiu": subiu, "total": a.get("total"),
+             "total_ant": b.get("total"), "maior": max(linhas_r, key=lambda r: r["dif"]), "menor": min(linhas_r, key=lambda r: r["dif"]),
+             "topo": linhas_r[0]}
+        url = f"/relatorios/salarios-de-admissao-{c[:4]}-{c[4:]}/"
+        titulo = f"Salários de admissão em {nome_mes}: {subiu} de {len(linhas_r)} profissões pagaram mais que no mês anterior"
+        s.page(url, "relatorio_caged.html", 0.6, r=r, titulo=titulo, prox=f"/relatorios/salarios-de-admissao-{comps[i+1][:4]}-{comps[i+1][4:]}/" if i + 1 < len(comps) else None,
+               prev=f"/relatorios/salarios-de-admissao-{p_[:4]}-{p_[4:]}/" if i > 1 else None)
+        rels.append({"u": url, "t": titulo, "d": f"Mediana de contratação de {len(linhas_r)} profissões de nível superior, Novo CAGED.", "o": f"{c[:4]}-{c[4:]}"})
+        idx.append({"t": titulo, "u": url, "k": "Relatório"})
+    if rels:
+        rels.sort(key=lambda x: x["o"], reverse=True)
+        s.page("/relatorios/", "relatorios_index.html", 0.6, itens=rels)
+        if rel:
+            idx.append({"t": rel["titulo"], "u": f"/relatorios/sisu-{rel['ano']}-notas-de-corte/", "k": "Relatório"})
 
     # ------------------------------------------------ 4. pós-graduação (CAPES)
     cp = ex.get("capes") or {}
@@ -344,6 +377,18 @@ def build_guias(s, br: dict, ex: dict) -> list:
     for sl, titulo, tpl in guias:
         s.page(f"/guias/{sl}/", tpl, 0.8, st=st, sm=sm, rg=rg, titulo=titulo, ed=curadoria.SISU_EDICAO or {})
         idx.append({"t": titulo, "u": f"/guias/{sl}/", "k": "Guia"})
-    s.page("/guias/", "guias_index.html", 0.8, guias=guias)
+    try:
+        from .guias_md import carregar
+        md = [g for g in carregar() if g["slug"] not in {x[0] for x in guias}]
+    except Exception:  # noqa: BLE001
+        log.exception("guias md")
+        md = []
+    for gd in md:
+        if gd["palavras"] < 300:
+            log.warning("Guia %s curto demais (%d palavras): não publicado", gd["slug"], gd["palavras"])
+            continue
+        s.page(f"/guias/{gd['slug']}/", "guia_md.html", 0.8, g=gd)
+        idx.append({"t": gd["titulo"], "u": f"/guias/{gd['slug']}/", "k": "Guia"})
+    s.page("/guias/", "guias_index.html", 0.8, guias=guias, md=[g for g in md if g["palavras"] >= 300])
     idx.append({"t": "Guias para escolher curso e faculdade", "u": "/guias/", "k": "Guia"})
     return idx

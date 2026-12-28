@@ -6,5 +6,6 @@
 {% block body %}
 <h1>Guias</h1>
 <p class="lead">Explicações passo a passo, com os números oficiais por trás de cada conselho.</p>
+{% if md %}<h2>Mais recentes</h2><div class="cards">{% for g in md %}<a class="card" href="/guias/{{ g.slug }}/"><strong>{{ g.titulo }}</strong><span>{{ g.data|data }}</span></a>{% endfor %}</div><h2>Guias essenciais</h2>{% endif %}
 <div class="cards">{% for sl, t, _ in guias %}<a class="card" href="/guias/{{ sl }}/"><strong>{{ t }}</strong></a>{% endfor %}</div>
 {% endblock %}

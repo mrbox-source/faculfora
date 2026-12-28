@@ -446,3 +446,28 @@ def load_capes(path) -> dict:
                       "nota": int(nota), "inicio": r.get("AN_INICIO_PROGRAMA")})
     log.info("CAPES %s: %d programas", ano, len(progs))
     return {"ano": ano, "programas": progs}
+
+
+# ======================================================================= CAGED: série mensal (boletim automático)
+def load_caged_mensal(folder) -> dict:
+    """Mediana de admissão por profissão em cada competência baixada: base dos boletins mensais."""
+    if not folder:
+        return {}
+    files = sorted(Path(folder).glob("adm2_*.csv.gz"))
+    from . import curadoria  # noqa: PLC0415
+    sm = float(curadoria.SALARIO_MINIMO.get("valor") or 1621)
+    out = {}
+    for f in files:
+        comp = re.search(r"(\d{6})", f.name).group(1)
+        d = pd.read_csv(f, dtype={"cbo4": str}, usecols=lambda c: c in ("cbo4", "salario"))
+        mes = {"total": int(len(d))}
+        vistos = set()
+        for k, (prof, cbos) in CARREIRAS.items():
+            if prof in vistos:
+                continue
+            vistos.add(prof)
+            g = d[d["cbo4"].isin(cbos) & (d["salario"] >= PISO_SM.get(k, 1) * sm)]["salario"]
+            if len(g) >= 30:
+                mes[k] = {"profissao": prof, "mediana": float(g.median()), "n": int(len(g))}
+        out[comp] = mes
+    return out

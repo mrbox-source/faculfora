@@ -47,6 +47,7 @@ def load_extra(data: Path, br: dict) -> dict:
         "uis": _safe("UIS", intl.load_uis, {}, f["uis"]),
         "novos": _novos(raw, br, f),
         "capes": _safe("CAPES", br_extra.load_capes, {}, f.get("capes")),
+        "caged_mensal": _safe("CAGED mensal", br_extra.load_caged_mensal, {}, f["caged"]),
         "sisu_hist": _safe("Sisu histórico", br_extra.load_sisu_hist, {"ofertas": {}, "edicoes": []}, (f.get("sisu") or {}).get("historico_dir")),
     }
 
