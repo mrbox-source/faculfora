@@ -110,8 +110,10 @@ def main() -> int:
     try:
         from . import auditoria
         n_red = auditoria.redirecionar_antigas(build_dir, data)
+        n_fix = auditoria.corrigir_links(build_dir)
         aud = auditoria.auditar(build_dir)
         aud["redirecionadas"] = n_red
+        aud["links_removidos"] = n_fix
         (build_dir / "status").mkdir(exist_ok=True)
         (build_dir / "status" / "auditoria.json").write_text(json.dumps(aud, ensure_ascii=False, indent=1))
     except Exception:  # noqa: BLE001

@@ -31,6 +31,40 @@ def _paginas(www: Path):
         yield ("/" if rel == "." else f"/{rel}/"), f
 
 
+RE_A = re.compile(r'<a\s[^>]*?href="(/[^"#?]*)([^"]*)"([^>]*)>(.*?)</a>', re.S)
+
+
+def corrigir_links(www: Path) -> int:
+    """Remove o link (mantém o texto) quando aponta para uma página interna que não foi gerada nesta
+    build (ex.: curso abaixo do mínimo de dados). Evita 404 para o Google e para o leitor."""
+    total = 0
+    cache: dict[str, bool] = {}
+
+    def ok(p):
+        if p not in cache:
+            cache[p] = _existe(www, p) or "." in p.rsplit("/", 1)[-1] and (www / p.lstrip("/")).exists()
+        return cache[p]
+
+    for _, f in _paginas(www):
+        h = f.read_text(encoding="utf-8", errors="replace")
+        partes = re.split(r"(<script.*?</script>)", h, flags=re.S)
+        mudou = 0
+
+        def troca(m):
+            nonlocal mudou
+            if ok(m.group(1)):
+                return m.group(0)
+            mudou += 1
+            return f"<span>{m.group(4)}</span>"
+        for i in range(0, len(partes), 2):
+            partes[i] = RE_A.sub(troca, partes[i])
+        if mudou:
+            f.write_text("".join(partes), encoding="utf-8")
+            total += mudou
+    log.info("Links para páginas inexistentes removidos: %d", total)
+    return total
+
+
 def auditar(www: Path, max_ex: int = 20) -> dict:
     quebrados, sem_barra, sem_canon, titulos = defaultdict(set), defaultdict(set), [], defaultdict(list)
     noindex, n = set(), 0
