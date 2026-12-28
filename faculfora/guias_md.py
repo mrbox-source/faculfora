@@ -92,6 +92,8 @@ def carregar(pasta: Path | None = None) -> list:
     pasta = pasta or ROOT / "data" / "guias"
     guias = []
     for f in sorted(pasta.glob("*.md")):
+        if f.name.startswith("_"):
+            continue
         try:
             txt = f.read_text(encoding="utf-8")
             m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", txt, re.S)

@@ -6,7 +6,7 @@
 {% block body %}
 <article>
 <h1>{{ titulo }}</h1>
-<p class="lead">Em {{ r.mes }}, a maior mediana de contratação foi a de {{ r.topo.profissao|lower }} ({{ r.topo.mediana|reais }}). A maior alta em relação a {{ r.ant }} foi em {{ r.maior.profissao|lower }} ({{ "%+.1f"|format(r.maior.dif)|replace(".", ",") }}%) e a maior queda, em {{ r.menor.profissao|lower }} ({{ "%+.1f"|format(r.menor.dif)|replace(".", ",") }}%).</p>
+<p class="lead">Em {{ r.mes }}, a maior mediana de contratação foi a de {{ r.topo.profissao|lower }} ({{ r.topo.mediana|reais }}). A maior alta em relação a {{ r.ant }} foi em {{ r.maior.profissao|lower }} ({{ "%+.1f"|format(r.maior.dif)|replace(".", ",") }}%) e {{ "a maior queda" if r.menor.dif < 0 else "a menor alta" }}, em {{ r.menor.profissao|lower }} ({{ "%+.1f"|format(r.menor.dif)|replace(".", ",") }}%).</p>
 <div class="grid3">{{ m.stat("Profissões com alta", r.subiu ~ " de " ~ r.linhas|length) }}{{ m.stat("Maior mediana", r.topo.mediana|reais, r.topo.profissao) }}{{ m.stat("Admissões analisadas no mês", r.total|num) }}</div>
 {{ m.ad() }}
 <div class="scroll"><table class="t sortable"><thead><tr><th>Profissão</th><th>{{ r.mes|capitalize }}</th><th>{{ r.ant|capitalize }}</th><th>Variação</th><th>Contratações</th></tr></thead><tbody>
