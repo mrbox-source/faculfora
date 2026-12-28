@@ -12,6 +12,10 @@ O INEP mantém acordos com instituições portuguesas para que elas consultem di
 
 Atenção: muitas páginas ainda citam dezenas de instituições com base em convênios antigos. Sempre confira se o acordo está vigente.
 
+## Universidade ou politécnico?
+
+O ensino superior português tem dois subsistemas. As **universidades** têm perfil mais acadêmico e de pesquisa e oferecem licenciaturas (equivalentes à graduação, normalmente de três anos), mestrados e doutoramentos. Os **institutos politécnicos** têm foco mais profissional e aplicado e também conferem licenciatura e mestrado. Os dois aparecem na lista de convênios do INEP. Para quem pensa em voltar ao Brasil, vale lembrar que uma licenciatura de três anos pode ter carga horária menor que a graduação brasileira equivalente, o que pesa na revalidação.
+
 ## Como é a candidatura
 
 1. **Escolha curso e instituição.** Não existe um sistema único como o Sisu: cada instituição abre o seu concurso para estudantes internacionais, define as vagas, as notas mínimas e o peso de cada prova do ENEM.
@@ -24,6 +28,15 @@ Para comparar empregabilidade e procura dos cursos portugueses, use as nossas p�
 ## Quanto custa
 
 Mesmo nas instituições públicas, todos os estudantes pagam **propinas** (anuidades) em Portugal, e o valor para estudantes internacionais costuma ser bem maior que o dos estudantes portugueses. Some ainda moradia, alimentação, transporte e seguro de saúde. Veja os custos estimados e a [comprovação financeira exigida para o visto](/comprovacao-financeira-visto-estudante/) e simule o total em [custo de estudar fora](/simulador/custo-graduacao-exterior/).
+
+## Documentos que costumam ser pedidos
+
+- Boletim de desempenho do ENEM (consultado pela instituição conveniada) e histórico e certificado de conclusão do ensino médio.
+- Documento de identificação válido (passaporte).
+- Em alguns cursos, carta de motivação ou prova de aptidão específica (por exemplo, em artes e arquitetura).
+- Comprovante de pagamento da taxa de candidatura, quando houver.
+
+Cada instituição publica a lista exata no regulamento do concurso para estudantes internacionais.
 
 ## Visto de estudante
 

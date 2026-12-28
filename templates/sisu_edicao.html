@@ -14,7 +14,7 @@
 <p><a href="/calendario.ics">Adicione todas as datas ao seu calendário (.ics) →</a></p>
 <h2>Regras principais</h2>
 <ul>
-{% if ed.enem_aceitos %}<li>Valem as notas do ENEM de {{ ed.enem_aceitos|join(", ") }}; o sistema usa automaticamente a sua melhor edição.</li>{% endif %}
+{% if ed.enem_aceitos %}<li>Valem as notas do ENEM de {{ ed.enem_aceitos|join(", ") }}; o edital explica como a edição considerada é definida.</li>{% endif %}
 <li>Inscrição gratuita, pela internet, com conta gov.br, no Portal Único de Acesso ao Ensino Superior.</li>
 {% if ed.opcoes %}<li>Você escolhe até {{ ed.opcoes }} opções de curso e pode mudá-las durante todo o período de inscrição.</li>{% endif %}
 {% if ed.etapas == 1 %}<li>Há uma única etapa de inscrição e uma única chamada regular; depois, a lista de espera.</li>{% endif %}

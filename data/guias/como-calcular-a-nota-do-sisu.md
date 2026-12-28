@@ -34,6 +34,14 @@ Além dos pesos, um curso pode exigir uma nota mínima em alguma prova (por exem
 
 Algumas instituições concedem bônus (um acréscimo percentual na nota) para candidatos de determinada região ou que estudaram em escolas da região. O bônus é aplicado pelo próprio sistema e aparece no edital da instituição.
 
+## Qual ENEM entra na conta
+
+O edital de cada edição define quais anos do ENEM podem ser usados e como a edição considerada é escolhida. Por isso, ao calcular a nota, confira no edital se vale a sua nota mais recente ou outra edição, e use as notas dessa mesma edição em todas as provas: não é possível misturar provas de anos diferentes.
+
+## Como usar a conta a seu favor
+
+Depois de calcular a média ponderada em vários cursos, compare cada uma com o histórico de notas de corte, e não só com a última edição. Um curso em que a sua nota fica 10 pontos acima do corte do ano passado pode ser arriscado se o corte oscilou 30 pontos nos anos anteriores. Já um curso com corte estável e a sua nota um pouco acima tende a ser uma boa segunda opção.
+
 ## Na prática: use as ferramentas
 
 - Em cada curso das [notas de corte do Sisu](/sisu/), a calculadora já aplica os pesos e mostra em quantas edições desde 2019 você teria passado.

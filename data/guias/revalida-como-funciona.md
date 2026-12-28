@@ -19,6 +19,17 @@ Os números divulgados mostram um filtro forte. Na edição 2025/1, cerca de 28%
 
 O dado mais revelador é a diferença entre faculdades: na apresentação do INEP sobre a edição 2023/1, a aprovação na primeira etapa variou de menos de 5% a mais de 50% conforme a universidade de origem, mesmo dentro de um mesmo país.
 
+## Revalidação sem o Revalida
+
+Também existe a revalidação pela tramitação ordinária, pedida diretamente a uma universidade pública pela Plataforma Carolina Bori, do MEC. Nesse caminho, a universidade compara o currículo cursado no exterior com o de um curso brasileiro e pode exigir provas, disciplinas complementares ou estágio. Para medicina, a maioria das universidades adota o Revalida como referência, por isso a tramitação ordinária costuma ser menos usada e mais demorada. Para outras profissões, ela é o caminho principal.
+
+## Como se preparar
+
+- **Conheça a matriz de referência** publicada pelo INEP: ela lista os conteúdos e as competências avaliados em cada área.
+- **Resolva provas anteriores**, que o INEP disponibiliza com os gabaritos, para conhecer o estilo das questões.
+- **Treine o atendimento** para a segunda etapa: comunicação com o paciente, anamnese, exame físico e conduta são avaliados em cada estação.
+- **Acompanhe o calendário:** inscrições, taxas e locais de prova são definidos em edital a cada edição e podem mudar.
+
 ## Antes de cursar medicina fora
 
 - **Pesquise a instituição pelos resultados no Revalida**, não só pela mensalidade ou pela facilidade de entrada.
