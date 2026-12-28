@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% import "_guia.html" as g with context %}
+{% set resumo = "A graduação a distância é mais barata e flexível, mas tem mais desistência. Veja o que os indicadores do INEP mostram e como escolher um bom curso EAD." %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block desc %}{{ resumo }}{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/guias/"), ("Faculdade EAD vale a pena?", None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>{{ titulo }}</h1>
+{{ g.cabeca(titulo, resumo) }}
+<h2>O que os números mostram</h2>
+<p>Nos dados de trajetória do INEP, a desistência mediana dos cursos a distância é de {{ st.tda_ead|pct100(0) }}, contra {{ st.tda_pres|pct100(0) }} nos presenciais. Isso não significa que todo curso EAD seja ruim: significa que estudar sozinho exige mais disciplina, e que a qualidade varia muito entre instituições.</p>
+<h2>Quando vale a pena</h2>
+<ul><li>Quando você trabalha e não consegue ir às aulas presenciais.</li><li>Quando não há o curso na sua cidade, ou só há opções caras.</li><li>Quando a instituição tem bom conceito Enade no curso EAD (não só no presencial).</li></ul>
+<h2>Como escolher um curso EAD</h2>
+<ol><li>Veja o <a href="/ead/">ranking EAD por curso</a>, que ordena as instituições pelo Enade do curso a distância e mostra a desistência.</li>
+<li>Confira o <a href="/glossario/#polo">polo</a> da sua cidade no e-MEC e se o curso é reconhecido (<a href="/faculdade-reconhecida-pelo-mec/">consulta</a>).</li>
+<li>Compare a mensalidade com o custo total do presencial e com as chances no <a href="/sisu/onde-passo/">Sisu</a>.</li>
+<li>Evite cursos que exigem muita prática (laboratório, estágio supervisionado) sem estrutura no polo.</li></ol>
+<h2>O diploma vale o mesmo?</h2>
+<p>Sim. O diploma de graduação a distância de um curso reconhecido tem a mesma validade do presencial e não informa a modalidade.</p>
+</article>
+{{ g.ld(titulo, resumo, url) }}
+{% endblock %}

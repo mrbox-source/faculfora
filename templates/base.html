@@ -34,6 +34,7 @@ if(v!=='all'){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalized
 return{get:function(){return v},set:function(x){v=x;try{localStorage.setItem(k,x)}catch(e){}}}})();
 </script>
 {% if adsense_client %}
+<meta name="google-adsense-account" content="{{ adsense_client }}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
 {% endif %}
 {% if ga_id %}
@@ -62,11 +63,11 @@ if(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'){var p=(d.pu
     <a class="logo" href="/"><span class="logo-mark">f</span>faculfora</a>
     <nav>
       <a href="/sisu/">Sisu</a>
-      <a href="/brasil/cursos/">Brasil</a>
+      <a href="/faculdades/">Faculdades</a>
+      <a href="/comparar-cursos/">Cursos</a>
+      <a href="/guias/">Guias</a>
       <a href="/eua/">EUA</a>
       <a href="/estudar-na-europa/">Europa</a>
-      <a href="/estudar-no-canada/">Canadá</a>
-      <a href="/estudar-na-australia/">Austrália</a>
       <a href="/ferramentas/" class="cta">Ferramentas</a>
     </nav>
   </div>
@@ -85,7 +86,7 @@ if(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'){var p=(d.pu
     </div>
     <div>
       <p><strong>Explorar</strong></p>
-      <a href="/sisu/">Notas de corte do Sisu</a><a href="/sisu/onde-passo/">Sisu: onde eu passo</a><a href="/sisu/quanto-preciso/">Sisu: quanto preciso tirar</a><a href="/comparar-cursos/">Comparar cursos</a><a href="/pos-graduacao/">Mestrado e doutorado (CAPES)</a><a href="/institutos-federais/">Institutos Federais</a><a href="/relatorios/">Relatórios</a><a href="/glossario/">Glossário</a><a href="/faculdades/">Faculdades por cidade</a><a href="/ead/">Ranking EAD</a><a href="/faculdade-reconhecida-pelo-mec/">Reconhecida pelo MEC?</a><a href="/tenho-direito-prouni-fies/">Tenho direito ao ProUni/FIES?</a><a href="/simulador-fies/">Simulador do FIES</a><a href="/medicina-no-exterior-revalida/">Medicina no exterior</a><a href="/portugal/enem/">ENEM em Portugal</a><a href="/evasao/">Evasão por curso</a><a href="/enade/">Ranking Enade</a><a href="/retorno-do-investimento/">Retorno do investimento</a><a href="/bolsas-de-estudo-no-exterior/">Bolsas no exterior</a><a href="/brasil/instituicoes/">Ranking IGC das faculdades</a><a href="/salarios/">Salários por profissão</a><a href="/mensalidades/">Mensalidades por curso</a><a href="/enem/">ENEM por cidade</a><a href="/eua/">Universidades nos EUA</a><a href="/cursos/">Salários por curso nos EUA</a><a href="/estudar-na-europa/">Estudar na Europa</a><a href="/portugal/cursos/">Cursos em Portugal</a><a href="/brasileiros-no-exterior/">Brasileiros no exterior</a>
+      <a href="/sisu/">Notas de corte do Sisu</a><a href="/guias/">Guias</a><a href="/estudar-no-canada/">Estudar no Canadá</a><a href="/estudar-na-australia/">Estudar na Austrália</a><a href="/sisu/onde-passo/">Sisu: onde eu passo</a><a href="/sisu/quanto-preciso/">Sisu: quanto preciso tirar</a><a href="/comparar-cursos/">Comparar cursos</a><a href="/pos-graduacao/">Mestrado e doutorado (CAPES)</a><a href="/institutos-federais/">Institutos Federais</a><a href="/relatorios/">Relatórios</a><a href="/glossario/">Glossário</a><a href="/faculdades/">Faculdades por cidade</a><a href="/ead/">Ranking EAD</a><a href="/faculdade-reconhecida-pelo-mec/">Reconhecida pelo MEC?</a><a href="/tenho-direito-prouni-fies/">Tenho direito ao ProUni/FIES?</a><a href="/simulador-fies/">Simulador do FIES</a><a href="/medicina-no-exterior-revalida/">Medicina no exterior</a><a href="/portugal/enem/">ENEM em Portugal</a><a href="/evasao/">Evasão por curso</a><a href="/enade/">Ranking Enade</a><a href="/retorno-do-investimento/">Retorno do investimento</a><a href="/bolsas-de-estudo-no-exterior/">Bolsas no exterior</a><a href="/brasil/instituicoes/">Ranking IGC das faculdades</a><a href="/salarios/">Salários por profissão</a><a href="/mensalidades/">Mensalidades por curso</a><a href="/enem/">ENEM por cidade</a><a href="/eua/">Universidades nos EUA</a><a href="/cursos/">Salários por curso nos EUA</a><a href="/estudar-na-europa/">Estudar na Europa</a><a href="/portugal/cursos/">Cursos em Portugal</a><a href="/brasileiros-no-exterior/">Brasileiros no exterior</a>
     </div>
     <div>
       <p><strong>Faculfora</strong></p>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% import "_guia.html" as g with context %}
+{% set resumo = "Como funciona o Sisu, como escolher as duas opções, como usar as cotas e a lista de espera, e por que a nota de corte do ano anterior é só um ponto de partida." %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block desc %}{{ resumo }}{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/guias/"), ("Sisu passo a passo", None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>{{ titulo }}</h1>
+{{ g.cabeca(titulo, resumo) }}
+<p>O Sistema de Seleção Unificada reúne as vagas de universidades públicas que usam a nota do ENEM. Na edição {{ st.sisu_ano }}, foram {{ st.sisu_ofertas|num }} ofertas de cursos e turnos e {{ st.sisu_vagas|num }} vagas. {% if ed.ano %}Para o Sisu {{ ed.ano }}, as datas e regras estão em <a href="/sisu-{{ ed.ano }}/">Sisu {{ ed.ano }}</a>.{% endif %}</p>
+
+<h2>1. Entenda a sua nota no Sisu</h2>
+<p>O Sisu não usa a média simples do ENEM. Cada curso define um <a href="/glossario/#peso">peso</a> para cada prova, e a nota que conta é a <a href="/glossario/#media-ponderada">média ponderada</a>. Uma mesma pessoa pode ter 680 pontos num curso de humanas e 720 num de exatas. A calculadora de cada curso e a ferramenta <a href="/sisu/quanto-preciso/">quanto preciso tirar</a> fazem a conta com os pesos certos.</p>
+
+<h2>2. Use a nota de corte com cuidado</h2>
+<p>A nota de corte é a menor nota aprovada na edição anterior e muda todo ano. {% if st.rel %}Entre o Sisu {{ st.rel.ant }} e o Sisu {{ st.rel.ano }}, a nota subiu em {{ st.rel.pct_subiu|num(0) }}% das {{ st.rel.n|num }} ofertas comparadas, e a variação mediana foi de {{ "%+.1f"|format(st.rel.mediana)|replace(".", ",") }} pontos, mas algumas mudaram mais de 50 pontos (veja o <a href="/relatorios/">relatório</a>).{% endif %} Por isso cada página de curso mostra o histórico desde 2019 e em quantas edições a sua nota teria sido suficiente.</p>
+
+<h2>3. Monte as duas opções com estratégias diferentes</h2>
+<ul><li><strong>Primeira opção:</strong> o curso que você mais quer, mesmo que a chance seja média.</li>
+<li><strong>Segunda opção:</strong> uma alternativa em que a sua nota passou na maioria das edições anteriores. Use <a href="/sisu/onde-passo/">onde eu passo</a> para encontrar opções com as suas notas.</li>
+<li>Você pode mudar as opções durante todo o período de inscrição: acompanhe a nota parcial divulgada a cada dia e ajuste.</li></ul>
+
+<h2>4. Verifique se você pode concorrer por cotas</h2>
+<p>Pela <a href="/glossario/#cotas">Lei de Cotas</a>, metade das vagas das federais é reservada a quem fez todo o ensino médio em escola pública, com subdivisões por renda, cor ou raça, deficiência e quilombolas. As notas de corte das cotas costumam ser menores: cada página de curso mostra a nota de cada modalidade.</p>
+
+<h2>5. Não perca a lista de espera</h2>
+<p>Quem não é aprovado na chamada regular precisa manifestar interesse na lista de espera, no prazo indicado no calendário. Muitas vagas são preenchidas nessa fase.</p>
+
+<h2>6. Leia as exigências do curso</h2>
+<p>Alguns cursos exigem nota mínima em provas específicas ou média mínima. Elas aparecem na página de cada oferta.</p>
+
+<h2>Checklist</h2>
+<ol><li>Consulte o resultado do ENEM e calcule suas médias ponderadas.</li><li>Liste opções em que você passou na maioria das edições.</li><li>Confira cotas, turnos e exigências.</li><li>Inscreva-se e acompanhe a nota parcial diariamente.</li><li>Manifeste interesse na lista de espera, se precisar.</li></ol>
+</article>
+{{ g.ld(titulo, resumo, url) }}
+{% endblock %}

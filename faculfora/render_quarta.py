@@ -201,6 +201,11 @@ def build_quarta(s, us: dict, br: dict, ex: dict) -> list:
     s.page("/glossario/", "glossario.html", 0.6, termos=sorted(GLOSSARIO, key=lambda t: t[0].lower()))
     idx.append({"t": "Glossário: Enade, IDD, CPC, IGC, nota de corte e mais", "u": "/glossario/", "k": "Guia"})
 
+    try:
+        idx += build_guias(s, br, ex)
+    except Exception:  # noqa: BLE001
+        log.exception("Guias falharam")
+
     # ------------------------------------------------ 9. favoritos (só no navegador)
     s.page("/favoritos/", "favoritos.html", 0.1, noindex=True)
     return idx
@@ -290,3 +295,55 @@ def _relatorio_sisu(sisu: dict, hist: dict, curso_map: dict, cursos: dict) -> di
             "cursos_altas": cursos_dif[:10], "cursos_quedas": list(reversed(cursos_dif[-10:])),
             "titulo": f"Sisu {ano}: notas de corte {'subiram' if med > 0 else 'caíram'} em {100 * (subiu if med > 0 else len(mud) - subiu) / len(mud):.0f}% dos cursos",
             "resumo": f"Comparação de {len(mud):,} ofertas presentes no Sisu {ano} e no Sisu {' e '.join(ant_anual)}.".replace(",", ".")}
+
+
+# ======================================================================= guias editoriais (com números calculados)
+def build_guias(s, br: dict, ex: dict) -> list:
+    cursos = br.get("cursos", [])
+    if not cursos:
+        return []
+    nv = ex.get("novos") or {}
+    en = (nv.get("enade") or {}).get("cursos", {})
+    traj = (nv.get("trajetoria") or {}).get("resumo", {})
+    linhas = br.get("_linhas_mais") or []
+    sisu = ex.get("sisu") or {}
+    pu = ex.get("prouni") or {}
+    fies = ex.get("fies") or {}
+    sm = curadoria.SALARIO_MINIMO
+    rg = curadoria.REGRAS
+    faixas = [v.get("faixa") for v in en.values() if v.get("faixa")]
+    tda_pres = _med([r["tda"] for r in linhas if not r["ead"] and r.get("tda") is not None])
+    tda_ead = _med([r["tda"] for r in linhas if r["ead"] and r.get("tda") is not None])
+    pub = [r for r in linhas if not r["ead"] and r["rede"] == "Pública" and r.get("tda") is not None]
+    pri = [r for r in linhas if not r["ead"] and r["rede"] == "Privada" and r.get("tda") is not None]
+    ofertas = sisu.get("ofertas", [])
+    rel = _relatorio_sisu(sisu, ex.get("sisu_hist") or {}, br.get("curso_map", {}), {c["slug"]: c for c in cursos})
+    st = {
+        "ano": br.get("ano"), "vagas": sum(c["vagas"] for c in cursos), "ing": sum(c["ingressantes"] for c in cursos),
+        "enade_n": len(faixas), "enade_45": 100 * sum(1 for f in faixas if f >= 4) / len(faixas) if faixas else None,
+        "enade_12": 100 * sum(1 for f in faixas if f <= 2) / len(faixas) if faixas else None,
+        "tda_pres": tda_pres, "tda_ead": tda_ead, "tda_pub": _med([r["tda"] for r in pub]), "tda_pri": _med([r["tda"] for r in pri]),
+        "tda_cursos": sorted([(v["tda"], k) for k, v in traj.items() if v.get("tda") is not None
+                              and any(c["slug"] == k and c["ingressantes"] >= 2000 for c in cursos)]),
+        "sisu_ano": sisu.get("ano"), "sisu_ofertas": len(ofertas), "sisu_vagas": sum(o["vagas"] for o in ofertas),
+        "sisu_med": _med([o["nota_ac"] for o in ofertas if o.get("nota_ac")]), "rel": rel,
+        "prouni_bolsas": sum(v["bolsas"] for v in (pu.get("por_curso") or {}).values()),
+        "prouni_integrais": sum(v["integrais"] for v in (pu.get("por_curso") or {}).values()), "prouni_ano": pu.get("ano"),
+        "fies_med": _med([v.get("mediana") for v in (fies.get("por_slug") or {}).values()]), "fies_ano": fies.get("ano"),
+    }
+    nomes = {c["slug"]: c["nome"] for c in cursos}
+    st["tda_altos"] = [(nomes.get(k, k), t) for t, k in reversed(st["tda_cursos"][-5:]) if k in nomes]
+    st["tda_baixos"] = [(nomes.get(k, k), t) for t, k in st["tda_cursos"][:5] if k in nomes]
+    guias = [
+        ("como-escolher-faculdade", "Como escolher uma faculdade: 7 critérios com dados oficiais", "guia_escolher.html"),
+        ("sisu-passo-a-passo", "Sisu passo a passo: como escolher os cursos e aumentar suas chances", "guia_sisu.html"),
+        ("prouni-ou-fies", "ProUni ou FIES: diferenças, quem tem direito e qual escolher", "guia_prouni_fies.html"),
+        ("faculdade-ead-vale-a-pena", "Faculdade EAD vale a pena? O que os dados de evasão e Enade mostram", "guia_ead.html"),
+    ]
+    idx = []
+    for sl, titulo, tpl in guias:
+        s.page(f"/guias/{sl}/", tpl, 0.8, st=st, sm=sm, rg=rg, titulo=titulo, ed=curadoria.SISU_EDICAO or {})
+        idx.append({"t": titulo, "u": f"/guias/{sl}/", "k": "Guia"})
+    s.page("/guias/", "guias_index.html", 0.8, guias=guias)
+    idx.append({"t": "Guias para escolher curso e faculdade", "u": "/guias/", "k": "Guia"})
+    return idx

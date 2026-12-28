@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% block title %}Guias: como escolher curso, faculdade, Sisu, ProUni e FIES{% endblock %}
+{% block desc %}Guias práticos escritos a partir de dados oficiais do INEP e do MEC para escolher curso e faculdade, usar o Sisu e decidir entre ProUni e FIES.{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", None)]) }}{% endblock %}
+{% block body %}
+<h1>Guias</h1>
+<p class="lead">Explicações passo a passo, com os números oficiais por trás de cada conselho.</p>
+<div class="cards">{% for sl, t, _ in guias %}<a class="card" href="/guias/{{ sl }}/"><strong>{{ t }}</strong></a>{% endfor %}</div>
+{% endblock %}

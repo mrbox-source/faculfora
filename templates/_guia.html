@@ -1,0 +1,7 @@
+{% macro cabeca(titulo, resumo) %}
+<p class="muted small">Por Equipe Faculfora · Guia baseado em dados oficiais · Revisado em @@REVISADO@@</p>
+<p class="lead">{{ resumo }}</p>
+{% endmacro %}
+{% macro ld(titulo, resumo, url) %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":{{ titulo|tojson }},"description":{{ resumo|tojson }},"inLanguage":"pt-BR","mainEntityOfPage":"{{ site_url }}{{ url }}","author":{"@type":"Organization","name":"Equipe Faculfora","url":"{{ site_url }}/sobre/"},"publisher":{"@type":"Organization","name":"Faculfora","url":"{{ site_url }}/"}}</script>
+{% endmacro %}

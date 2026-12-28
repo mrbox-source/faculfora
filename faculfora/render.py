@@ -96,7 +96,17 @@ class Site:
         self.env.globals.update(ctx)
         self.env.globals["isced_pt"] = ISCED_PT
 
+    # Índice enxuto: variações geradas em série (pares de comparação, recortes por estado) continuam
+    # acessíveis pela navegação, mas não vão para o índice dos buscadores.
+    ENXUTO = [re.compile(p) for p in (
+        r"^/comparar/[^/]+-vs-[^/]+/$",
+        r"^/faculdades/[^/]+/[^/]+/[^/]+-ou-[^/]+/$",
+        r"^/salarios/[^/]+/[a-z]{2}/$",
+    )]
+
     def page(self, url: str, tpl: str, prio: float = 0.6, sitemap: bool = True, noindex: bool = False, **kw):
+        if not noindex and any(p.match(url) for p in self.ENXUTO):
+            noindex = True
         """noindex=True: página útil para quem navega, mas com dados insuficientes para o índice dos
         buscadores (fica fora do sitemap, com meta robots noindex,follow)."""
         html = self.env.get_template(tpl).render(url=url, noindex=noindex, **kw)

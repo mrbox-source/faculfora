@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% import "_guia.html" as g with context %}
+{% set resumo = "ProUni é bolsa e não se devolve; FIES é financiamento e se paga depois. Veja os limites de renda, as notas mínimas e quando vale combinar os dois." %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block desc %}{{ resumo }}{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/guias/"), ("ProUni ou FIES", None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>{{ titulo }}</h1>
+{{ g.cabeca(titulo, resumo) }}
+<p>Os dois programas usam a nota do ENEM e servem para estudar em faculdades privadas, mas funcionam de forma oposta: o ProUni dá uma bolsa que você não devolve; o FIES empresta o dinheiro da mensalidade, que você paga depois de formado.</p>
+<div class="scroll"><table class="t"><thead><tr><th></th><th>ProUni</th><th>FIES</th></tr></thead><tbody>
+<tr><td>O que é</td><td>Bolsa integral (100%) ou parcial (50%)</td><td>Financiamento da mensalidade</td></tr>
+<tr><td>Precisa devolver?</td><td>Não</td><td>Sim, após a formatura, corrigido pela inflação</td></tr>
+<tr><td>Renda por pessoa da família</td><td>Integral: até {{ (sm.valor * rg.prouni_integral_sm)|reais }}; parcial: até {{ (sm.valor * rg.prouni_parcial_sm)|reais }}</td><td>Até {{ (sm.valor * rg.fies_sm)|reais }}; Fies Social: até {{ (sm.valor * rg.fies_social_sm)|reais }} com CadÚnico</td></tr>
+<tr><td>ENEM</td><td>Média ≥ {{ rg.enem_media_min }} e redação &gt; 0</td><td>Média ≥ {{ rg.enem_media_min }} e redação &gt; 0, ENEM desde {{ rg.fies_enem_desde }}</td></tr>
+</tbody></table></div>
+<p class="muted small">Valores calculados com o salário mínimo de {{ sm.valor|reais }} ({{ sm.ano }}).</p>
+
+<h2>Quanto cada programa movimenta</h2>
+<p>{% if st.prouni_bolsas %}Na edição {{ st.prouni_ano }}, o ProUni concedeu {{ st.prouni_bolsas|num }} bolsas, {{ (100 * st.prouni_integrais / st.prouni_bolsas)|num(0) }}% integrais. {% endif %}{% if st.fies_med %}A mensalidade mediana dos cursos informados ao FIES é de {{ st.fies_med|reais }}.{% endif %}</p>
+
+<h2>Qual escolher</h2>
+<ul>
+<li><strong>Se você tem renda dentro do limite do ProUni</strong>, ele vem primeiro: uma bolsa integral elimina a dívida. As bolsas por curso e faculdade estão em <a href="/prouni/">ProUni</a>.</li>
+<li><strong>Bolsa parcial (50%)</strong>: o FIES pode financiar a parte restante.</li>
+<li><strong>Sem ProUni</strong>: o FIES vale a pena se o salário esperado da carreira permitir pagar as parcelas. Compare com as <a href="/salarios/">medianas de admissão</a> e use o <a href="/simulador-fies/">simulador</a>.</li>
+<li><strong>Antes de tudo</strong>, confira se não passa no Sisu: a universidade pública é gratuita.</li>
+</ul>
+<p><a href="/tenho-direito-prouni-fies/">Faça o teste "Tenho direito ao ProUni ou FIES?" →</a></p>
+</article>
+{{ g.ld(titulo, resumo, url) }}
+{% endblock %}

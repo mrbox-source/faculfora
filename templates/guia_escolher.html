@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_m.html" as m with context %}
+{% import "_guia.html" as g with context %}
+{% set resumo = "Propaganda e fama não dizem se um curso é bom. Estes sete critérios usam dados públicos do INEP, do MEC e do Ministério do Trabalho para comparar faculdades de verdade." %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block desc %}{{ resumo }}{% endblock %}
+{% block crumbs %}{{ m.crumbs([("Guias", "/guias/"), ("Como escolher uma faculdade", None)]) }}{% endblock %}
+{% block body %}
+<article class="texto">
+<h1>{{ titulo }}</h1>
+{{ g.cabeca(titulo, resumo) }}
+<p>Todos os anos, o Brasil oferece cerca de {{ (st.vagas / 1000000)|num(1) }} milhões de vagas de graduação e recebe {{ (st.ing / 1000000)|num(1) }} milhões de calouros (Censo da Educação Superior {{ st.ano }}). Com tanta oferta, a escolha costuma ser feita pelo nome da instituição ou pela mensalidade. Os critérios abaixo ajudam a olhar para o que realmente importa.</p>
+
+<h2>1. Comece pelo curso, não pela faculdade</h2>
+<p>A diferença entre cursos é maior que a diferença entre faculdades. A desistência mediana vai de {{ st.tda_baixos[0][1]|pct100(0) if st.tda_baixos else "—" }} em {{ st.tda_baixos[0][0] if st.tda_baixos else "—" }} a {{ st.tda_altos[0][1]|pct100(0) if st.tda_altos else "—" }} em {{ st.tda_altos[0][0] if st.tda_altos else "—" }}. Antes de comparar instituições, compare carreiras: salário de entrada, número de contratações e perfil de quem estuda. Use o <a href="/comparar-cursos/">comparador de cursos</a>.</p>
+
+<h2>2. Veja o conceito Enade do curso, não só a nota da instituição</h2>
+<p>O <a href="/glossario/#enade">Enade</a> mede o desempenho dos formandos de cada curso. Dos {{ st.enade_n|num }} cursos avaliados no ciclo mais recente, {{ st.enade_45|num(0) }}% tiveram conceito 4 ou 5 e {{ st.enade_12|num(0) }}% ficaram com 1 ou 2. Uma universidade conhecida pode ter cursos fracos, e uma faculdade pequena pode ter um curso excelente. O <a href="/glossario/#idd">IDD</a> complementa: mostra se o curso fez os alunos avançarem em relação ao que sabiam ao entrar.</p>
+
+<h2>3. Olhe a taxa de desistência</h2>
+<p>Quantos alunos abandonam diz muito sobre custo, dificuldade e apoio. Nos cursos presenciais, a desistência mediana é de {{ st.tda_pres|pct100(0) }}; nas instituições públicas, {{ st.tda_pub|pct100(0) }}, e nas privadas, {{ st.tda_pri|pct100(0) }}. Se o curso que você quer tem desistência muito acima da média da cidade, procure entender o motivo antes da matrícula. Veja a <a href="/evasao/">evasão por curso e por faculdade</a>.</p>
+
+<h2>4. Compare as opções da sua cidade lado a lado</h2>
+<p>Para cada curso e cidade com pelo menos três instituições, reunimos Enade, evasão, nota de corte do Sisu e mensalidade numa só tabela em <a href="/faculdades/">faculdades por cidade</a>. É o jeito mais rápido de eliminar opções ruins.</p>
+
+<h2>5. Calcule o custo total, não só a mensalidade</h2>
+<p>A mensalidade mediana informada ao FIES é de {{ st.fies_med|reais }}, mas o custo real inclui transporte, material e o tempo até a formatura. Universidades públicas são gratuitas e o acesso é pelo <a href="/sisu/">Sisu</a>; nas privadas, veja se você tem direito ao <a href="/tenho-direito-prouni-fies/">ProUni ou ao FIES</a> e simule as parcelas no <a href="/simulador-fies/">simulador do FIES</a>.</p>
+
+<h2>6. Confira se a faculdade e o curso são reconhecidos</h2>
+<p>Um diploma só vale se o curso for reconhecido pelo MEC. Use a <a href="/faculdade-reconhecida-pelo-mec/">consulta de instituições</a> e confirme a situação do curso no e-MEC, inclusive o polo, se for EAD.</p>
+
+<h2>7. Pense no mercado de trabalho da sua região</h2>
+<p>O salário de admissão varia muito entre estados. As páginas de <a href="/salarios/">salários</a> mostram a mediana de contratação por profissão e as cidades que mais contratam, a partir do Novo CAGED.</p>
+
+<h2>Resumo</h2>
+<ol><li>Escolha a carreira comparando salário, contratações e desistência.</li><li>Na cidade, compare Enade, IDD e evasão de cada faculdade.</li><li>Some o custo total e veja Sisu, ProUni e FIES.</li><li>Confirme o reconhecimento no MEC.</li></ol>
+</article>
+{{ g.ld(titulo, resumo, url) }}
+{% endblock %}
