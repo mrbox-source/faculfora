@@ -99,7 +99,7 @@ def redirecionar_antigas(www: Path, data_dir: Path) -> int:
     atuais = {u for u, _ in _paginas(www) if not u.startswith("/embed/")}
     n = 0
     for u in sorted(hist - atuais):
-        if not u.startswith("/") or ".." in u:
+        if not u.startswith("/") or ".." in u or "//" in u or not u.endswith("/"):
             continue
         p = u.rstrip("/").rsplit("/", 1)[0] + "/"
         while p != "/" and not _existe(www, p):
@@ -113,7 +113,7 @@ def redirecionar_antigas(www: Path, data_dir: Path) -> int:
             log.warning("redirecionamento %s: %s", u, e)
     stubs = {u for u, f in _paginas(www) if 'http-equiv="refresh"' in f.read_text(encoding="utf-8", errors="replace")[:600]}
     try:
-        hist_f.write_text("\n".join(sorted(hist | (atuais - stubs))))
+        hist_f.write_text("\n".join(sorted(hist | (atuais - stubs))) + "\n")
     except Exception as e:  # noqa: BLE001
         log.warning("histórico de URLs: %s", e)
     log.info("URLs antigas redirecionadas: %d", n)
