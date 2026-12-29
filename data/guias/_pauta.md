@@ -5,7 +5,6 @@ Regras: um guia por tema, sem repetir os existentes em data/guias/*.md nem os gu
 Marque com [x] e a data quando publicar. Mantenha pelo menos 15 temas em aberto.
 
 ## Fila
-- [ ] lista-de-espera-do-sisu: como funciona a lista de espera do Sisu e as chamadas
 - [ ] nota-de-corte-parcial-sisu: como interpretar a nota de corte parcial durante as inscrições
 - [ ] treineiro-enem: o que o treineiro pode e não pode fazer com a nota
 - [ ] prouni-documentos: documentos para comprovar renda no ProUni
@@ -27,6 +26,7 @@ Marque com [x] e a data quando publicar. Mantenha pelo menos 15 temas em aberto.
 - [ ] escolher-curso-mercado-de-trabalho: como usar salários de admissão e contratações por estado
 
 ## Feitos
+- [x] 2026-12-29 lista-de-espera-do-sisu
 - [x] 2026-12-28 cotas-no-sisu
 - [x] 2026-12-28 como-calcular-a-nota-do-sisu
 - [x] 2026-12-28 estudar-em-portugal-com-o-enem
